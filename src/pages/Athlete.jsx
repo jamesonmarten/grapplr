@@ -109,7 +109,7 @@ export default function Athlete() {
     Promise.all([api.getProfile(uid), api.listRatings(uid), api.getMatches(user.uid), api.listProfiles()])
       .then(async ([person, ratings, matches, all]) => {
         const gym = person?.gymId ? await api.getGym(person.gymId) : null
-        const names = Object.fromEntries(all.map((p) => [p.uid, p.name]))
+        const names = Object.fromEntries(all.map((p) => [p.uid, p]))
         setData({ person, gym, ratings, names, matched: matches.some((m) => m.uid === uid) })
       })
       .catch((err) => {
@@ -164,10 +164,10 @@ export default function Athlete() {
               <ul className="mt-4 space-y-4">
                 {sorted.map((r) => (
                   <li key={r.from} className="flex gap-3">
-                    <Avatar name={names[r.from]} size="sm" />
+                    <Avatar name={names[r.from]?.name} photo={names[r.from]?.photo} size="sm" />
                     <div className="min-w-0">
                       <p className="flex items-center gap-2 text-sm font-semibold">
-                        {r.from === user.uid ? 'You' : names[r.from] ?? 'Former member'} <Stars value={r.stars} size="h-3.5 w-3.5" />
+                        {r.from === user.uid ? 'You' : names[r.from]?.name ?? 'Former member'} <Stars value={r.stars} size="h-3.5 w-3.5" />
                       </p>
                       {r.note && <p className="mt-0.5 text-sm text-slate-600">{r.note}</p>}
                     </div>

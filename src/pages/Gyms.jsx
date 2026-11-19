@@ -126,7 +126,7 @@ export default function Gyms() {
         <div className="grid gap-4 md:grid-cols-2">
           {list.map((g) => (
             <Link key={g.id} to={`/gyms/${g.id}`} className="card group flex gap-4 p-5 transition hover:border-blue-200 hover:shadow-md">
-              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-linear-to-br from-blue-600 to-sky-400 text-lg font-bold text-white">
+              <span className="grid h-14 w-14 shrink-0 -skew-x-6 place-items-center rounded-2xl bg-linear-to-br from-blue-500 to-blue-950 font-display text-2xl text-white">
                 {initials(g.name)}
               </span>
               <div className="min-w-0 flex-1">

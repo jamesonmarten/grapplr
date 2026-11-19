@@ -22,6 +22,7 @@ import {
   getDoc,
   getDocs,
   getFirestore,
+  limit,
   onSnapshot,
   orderBy,
   query,
@@ -134,6 +135,11 @@ export const toggleRsvp = (eventId, uid, going) =>
 // Ratings
 export async function listRatings(uid) {
   const snap = await getDocs(query(collection(db, 'ratings'), where('to', '==', uid)))
+  return snap.docs.map((d) => d.data())
+}
+
+export async function listRecentRatings() {
+  const snap = await getDocs(query(collection(db, 'ratings'), orderBy('at', 'desc'), limit(200)))
   return snap.docs.map((d) => d.data())
 }
 

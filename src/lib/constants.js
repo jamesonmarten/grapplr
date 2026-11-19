@@ -25,7 +25,9 @@ export const AVAILABILITY = ['Early mornings', 'Lunch', 'Evenings', 'Weekends']
 
 export const WEIGHTS = ['Under 150 lb', '150–170 lb', '170–190 lb', '190–210 lb', '210+ lb']
 
-export const EVENT_TYPES = ['Open Mat', 'Seminar', 'Competition', 'Drilling']
+export const EVENT_TYPES = ['Open Mat', 'Sparring', 'Seminar', 'Competition', 'Drilling']
+
+export const DISCIPLINES = ['BJJ', 'MMA', 'Muay Thai', 'Wrestling', 'Boxing', 'Judo', 'Kickboxing']
 
 export const ROLES = [
   { id: 'member', label: 'Member', hint: 'I train and want partners' },

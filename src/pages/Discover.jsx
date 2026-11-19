@@ -21,28 +21,47 @@ const DISTANCES = [
 function MatchModal({ me, partner, onMessage, onClose }) {
   return (
     <motion.div
-      className="fixed inset-0 z-50 grid place-items-center bg-slate-900/60 p-6 backdrop-blur-sm"
+      className="slash-bg fixed inset-0 z-50 grid place-items-center overflow-hidden bg-black/90 p-6 backdrop-blur"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       onClick={onClose}
     >
-      <motion.div
-        className="w-full max-w-sm rounded-3xl bg-white p-8 text-center shadow-2xl"
-        initial={{ scale: 0.85, y: 20 }}
-        animate={{ scale: 1, y: 0 }}
-        transition={{ type: 'spring', stiffness: 300, damping: 22 }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex justify-center -space-x-4">
-          <Avatar name={me.name} size="lg" className="ring-4 ring-white" />
-          <Avatar name={partner.name} size="lg" className="ring-4 ring-white" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgb(37_99_235/0.35),transparent_60%)]" />
+      <motion.div className="relative w-full max-w-md text-center" onClick={(e) => e.stopPropagation()}>
+        <motion.p
+          className="display text-shine text-7xl md:text-8xl"
+          initial={{ scale: 3, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ type: 'spring', stiffness: 260, damping: 14, delay: 0.5 }}
+        >
+          It’s on!
+        </motion.p>
+        <div className="mt-6 flex items-center justify-center">
+          {[me, partner].map((p, i) => (
+            <motion.div
+              key={p.uid ?? i}
+              initial={{ x: i ? 300 : -300, rotate: i ? 20 : -20 }}
+              animate={{ x: 0, rotate: i ? 4 : -4 }}
+              transition={{ type: 'spring', stiffness: 400, damping: 18 }}
+              className="relative"
+            >
+              <Avatar name={p.name} photo={p.photo} size="xl" className="h-36! w-36! rounded-2xl! ring-4 ring-blue-500" />
+              <p className="display mt-2 text-2xl text-white">{p.name.split(' ')[0]}</p>
+            </motion.div>
+          ))}
         </div>
-        <p className="mt-5 text-xs font-bold uppercase tracking-widest text-blue-600">New training partner</p>
-        <h2 className="mt-1 text-2xl font-bold tracking-tight">You and {partner.name.split(' ')[0]} want to roll</h2>
-        <p className="mt-2 text-sm text-slate-500">They’re in your crew now. Set up a session or meet at the next open mat.</p>
+        <motion.span
+          className="display absolute left-1/2 top-[58%] -translate-x-1/2 text-6xl text-blue-500 drop-shadow-[0_0_20px_rgb(59_130_246)]"
+          initial={{ scale: 0 }}
+          animate={{ scale: [0, 1.6, 1] }}
+          transition={{ delay: 0.35, duration: 0.4 }}
+        >
+          VS
+        </motion.span>
+        <p className="mt-4 text-slate-500">You both want to train. Set up rounds or meet at the next open mat.</p>
         <div className="mt-6 grid gap-2">
-          <button className="btn btn-primary py-3" onClick={onMessage}>Send a message</button>
-          <button className="btn btn-outline py-3" onClick={onClose}>Keep swiping</button>
+          <button className="btn btn-primary py-3 text-base" onClick={onMessage}>Send a message</button>
+          <button className="btn btn-ghost py-3" onClick={onClose}>Keep swiping</button>
         </div>
       </motion.div>
     </motion.div>
@@ -109,8 +128,9 @@ export default function Discover() {
     <div className="mx-auto max-w-md">
       <div className="mb-4 flex items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Find training partners</h1>
-          <p className="text-sm text-slate-500">Swipe right to roll, left to pass.</p>
+          <p className="kicker">{deck.length} fighters near you</p>
+          <h1 className="display text-4xl sm:text-5xl">Find your partner</h1>
+          <p className="hidden text-sm text-slate-500 sm:block">Swipe right to roll, left to pass.</p>
         </div>
         <button className={`btn btn-outline ${showFilters ? 'border-blue-300 text-blue-700' : ''}`} onClick={() => setShowFilters((s) => !s)}>
           <SlidersHorizontal className="h-4 w-4" /> Filters
@@ -170,14 +190,14 @@ export default function Discover() {
       {top && (
         <div className="mt-6 flex items-center justify-center gap-6">
           <button
-            className="grid h-16 w-16 place-items-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-lg shadow-slate-900/5 transition hover:scale-105 hover:text-slate-800 active:scale-95"
+            className="grid h-16 w-16 place-items-center rounded-full border border-slate-200 bg-surface text-slate-500 shadow-lg shadow-slate-900/5 transition hover:scale-105 hover:text-slate-800 active:scale-95"
             onClick={() => handleSwipe(top, false)}
             aria-label="Pass"
           >
             <X className="h-7 w-7" />
           </button>
           <button
-            className="grid h-20 w-20 place-items-center rounded-full bg-blue-600 text-white shadow-xl shadow-blue-600/30 transition hover:scale-105 hover:bg-blue-700 active:scale-95"
+            className="grid h-20 w-20 place-items-center rounded-full bg-blue-600 text-white shadow-xl shadow-blue-600/50 transition hover:scale-105 hover:bg-blue-500 active:scale-95"
             onClick={() => handleSwipe(top, true)}
             aria-label="Roll"
           >

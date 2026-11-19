@@ -1,10 +1,11 @@
-import { Building2, CalendarDays, Layers, UserRound, Users } from 'lucide-react'
+import { Building2, CalendarDays, Flame, Layers, UserRound, Users } from 'lucide-react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import Avatar from './Avatar.jsx'
 import Logo from './Logo.jsx'
 
 const NAV = [
+  { to: '/feed', label: 'Home', icon: Flame },
   { to: '/discover', label: 'Discover', icon: Layers },
   { to: '/crew', label: 'Crew', icon: Users },
   { to: '/gyms', label: 'Gyms', icon: Building2 },
@@ -16,9 +17,9 @@ export default function Layout() {
   const { profile } = useAuth()
   return (
     <div className="min-h-dvh bg-slate-50">
-      <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/80 pt-[env(safe-area-inset-top)] backdrop-blur-lg">
+      <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-surface/80 pt-[env(safe-area-inset-top)] backdrop-blur-lg">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4">
-          <Link to="/discover" aria-label="Grapplr home">
+          <Link to="/feed" aria-label="Grapplr home">
             <Logo />
           </Link>
           <nav className="hidden items-center gap-1 md:flex">
@@ -38,7 +39,7 @@ export default function Layout() {
             ))}
           </nav>
           <Link to="/me" className="md:hidden" aria-label="Your profile">
-            <Avatar name={profile?.name} size="sm" />
+            <Avatar name={profile?.name} photo={profile?.photo} size="sm" />
           </Link>
         </div>
       </header>
@@ -47,15 +48,15 @@ export default function Layout() {
         <Outlet />
       </main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg md:hidden">
-        <div className="grid grid-cols-5">
+      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg md:hidden">
+        <div className="grid grid-cols-6">
           {NAV.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
               className={({ isActive }) =>
-                `flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold ${
-                  isActive ? 'text-blue-600' : 'text-slate-400'
+                `flex flex-col items-center gap-1 py-2.5 text-[10px] font-bold uppercase tracking-wide ${
+                  isActive ? 'text-blue-500' : 'text-slate-400'
                 }`
               }
             >

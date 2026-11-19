@@ -61,9 +61,9 @@ export default function GymDetail() {
       </Link>
 
       <div className="card overflow-hidden">
-        <div className="h-28 bg-linear-to-br from-blue-700 via-blue-600 to-sky-400" />
+        <div className="slash-bg h-28 bg-linear-to-br from-blue-600 via-blue-900 to-black" />
         <div className="px-6 pb-6">
-          <span className="-mt-10 grid h-20 w-20 place-items-center rounded-2xl border-4 border-white bg-blue-600 text-2xl font-bold text-white shadow">
+          <span className="-mt-10 grid h-20 w-20 place-items-center rounded-2xl border-4 border-surface bg-blue-600 font-display text-3xl text-white shadow">
             {initials(gym.name)}
           </span>
           <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -97,7 +97,7 @@ export default function GymDetail() {
               {members.map((m) => (
                 <li key={m.uid}>
                   <Link to={m.uid === user.uid ? '/me' : `/athletes/${m.uid}`} className="card flex items-center gap-3 p-3 transition hover:border-blue-200">
-                    <Avatar name={m.name} />
+                    <Avatar name={m.name} photo={m.photo} />
                     <div className="min-w-0">
                       <p className="truncate font-semibold">{m.name}{m.uid === user.uid && ' (you)'}</p>
                       <div className="mt-0.5 flex flex-wrap gap-1.5">

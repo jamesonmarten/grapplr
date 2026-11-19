@@ -22,7 +22,7 @@ export default function Legal() {
   }, [pathname, hash])
   const mail = <a className="font-semibold text-blue-600" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
   return (
-    <div className="min-h-dvh bg-white pt-[env(safe-area-inset-top)]">
+    <div className="min-h-dvh bg-surface pt-[env(safe-area-inset-top)]">
       <header className="mx-auto flex h-16 max-w-3xl items-center justify-between px-5">
         <Link to="/"><Logo /></Link>
         <button onClick={() => window.history.back()} className="btn btn-ghost"><ArrowLeft className="h-4 w-4" /> Back</button>

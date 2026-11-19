@@ -15,6 +15,7 @@ import Events from './pages/Events.jsx'
 import Me from './pages/Me.jsx'
 import Athlete from './pages/Athlete.jsx'
 import Legal from './pages/Legal.jsx'
+import Feed from './pages/Feed.jsx'
 
 function RequireAuth({ children, allowIncomplete = false }) {
   const { loading, user, profile } = useAuth()
@@ -28,7 +29,7 @@ function RequireAuth({ children, allowIncomplete = false }) {
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={Capacitor.isNativePlatform() ? <Navigate to="/discover" replace /> : <Landing />} />
+      <Route path="/" element={Capacitor.isNativePlatform() ? <Navigate to="/feed" replace /> : <Landing />} />
       <Route path="/login" element={<Login />} />
       <Route path="/terms" element={<Legal />} />
       <Route path="/privacy" element={<Legal />} />
@@ -47,6 +48,7 @@ export default function App() {
           </RequireAuth>
         }
       >
+        <Route path="/feed" element={<Feed />} />
         <Route path="/discover" element={<Discover />} />
         <Route path="/crew" element={<Crew />} />
         <Route path="/crew/:uid" element={<Chat />} />

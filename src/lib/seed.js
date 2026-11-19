@@ -1,4 +1,5 @@
-// Next occurrence of a weekday (0 = Sunday), optionally pushed out by extra weeks.
+// Demo roster for Central Florida. Deterministic so every visitor sees the same people.
+
 function at(weekday, hour, minute = 0, extraWeeks = 0) {
   const d = new Date()
   d.setDate(d.getDate() + (((weekday - d.getDay() + 7) % 7) || 7) + extraWeeks * 7)
@@ -8,189 +9,246 @@ function at(weekday, hour, minute = 0, extraWeeks = 0) {
 
 const daysAgo = (n) => Date.now() - n * 86400e3
 
+function rng(seed) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+const rand = rng(1337)
+const pick = (arr) => arr[Math.floor(rand() * arr.length)]
+const int = (min, max) => min + Math.floor(rand() * (max - min + 1))
+const sample = (arr, n) => [...arr].sort(() => rand() - 0.5).slice(0, n)
+const jitter = (v) => +(v + (rand() - 0.5) * 0.06).toFixed(2)
+const photo = (g, n) => `/fighters/${g}${String(n).padStart(2, '0')}.jpg`
+
 export const SEED_GYMS = [
-  {
-    id: 'g-longwood',
-    name: 'Longwood Jiu-Jitsu Collective',
-    city: 'Longwood, FL',
-    lat: 28.7,
-    lng: -81.35,
-    openMats: 'Sat 10:00am',
-    description: 'Family-first academy off 434. Gi and no-gi for all levels — beginners welcome every night.',
-  },
-  {
-    id: 'g-orlando',
-    name: 'Orlando Grappling Co.',
-    city: 'Orlando, FL',
-    lat: 28.55,
-    lng: -81.37,
-    openMats: 'Sun 11:00am',
-    description: 'Mills 50 competition team with a big hobbyist crew. Strong wrestling-based no-gi program.',
-  },
-  {
-    id: 'g-winterpark',
-    name: 'Winter Park Submission Club',
-    city: 'Winter Park, FL',
-    lat: 28.6,
-    lng: -81.34,
-    openMats: 'Fri 6:30pm',
-    description: 'Leg-lock heavy no-gi club with a laid-back, sweat-together vibe.',
-  },
-  {
-    id: 'g-sanford',
-    name: 'Sanford Mat Society',
-    city: 'Sanford, FL',
-    lat: 28.8,
-    lng: -81.27,
-    openMats: 'Wed 7:00pm',
-    description: 'Co-op style gym run by its members near the riverwalk. Drilling-focused, zero ego.',
-  },
-  {
-    id: 'g-oviedo',
-    name: 'Oviedo Grappling Academy',
-    city: 'Oviedo, FL',
-    lat: 28.67,
-    lng: -81.21,
-    openMats: 'Sat 1:00pm',
-    description: 'Early-bird classes, a strong masters division, and plenty of UCF students. Visitors always welcome.',
-  },
-  {
-    id: 'g-lakemary',
-    name: 'Lake Mary BJJ Family',
-    city: 'Lake Mary, FL',
-    lat: 28.76,
-    lng: -81.32,
-    openMats: 'Thu 12:00pm',
-    description: 'Lunch-hour classes for the office crowd and a thriving kids program.',
-  },
+  { id: 'g-longwood', name: 'Longwood Jiu-Jitsu Collective', city: 'Longwood, FL', lat: 28.7, lng: -81.35, openMats: 'Sat 10:00am', disciplines: ['BJJ'], description: 'Family-first academy off 434. Gi and no-gi for all levels — beginners welcome every night.' },
+  { id: 'g-orlando', name: 'Orlando Grappling Co.', city: 'Orlando, FL', lat: 28.55, lng: -81.37, openMats: 'Sun 11:00am', disciplines: ['BJJ', 'Wrestling'], description: 'Mills 50 competition team with a big hobbyist crew. Strong wrestling-based no-gi program.' },
+  { id: 'g-winterpark', name: 'Winter Park Submission Club', city: 'Winter Park, FL', lat: 28.6, lng: -81.34, openMats: 'Fri 6:30pm', disciplines: ['BJJ'], description: 'Leg-lock heavy no-gi club with a laid-back, sweat-together vibe.' },
+  { id: 'g-sanford', name: 'Sanford Mat Society', city: 'Sanford, FL', lat: 28.8, lng: -81.27, openMats: 'Wed 7:00pm', disciplines: ['BJJ', 'Judo'], description: 'Co-op style gym run by its members near the riverwalk. Drilling-focused, zero ego.' },
+  { id: 'g-oviedo', name: 'Oviedo Grappling Academy', city: 'Oviedo, FL', lat: 28.67, lng: -81.21, openMats: 'Sat 1:00pm', disciplines: ['BJJ'], description: 'Early-bird classes, a strong masters division, and plenty of UCF students. Visitors always welcome.' },
+  { id: 'g-lakemary', name: 'Lake Mary BJJ Family', city: 'Lake Mary, FL', lat: 28.76, lng: -81.32, openMats: 'Thu 12:00pm', disciplines: ['BJJ'], description: 'Lunch-hour classes for the office crowd and a thriving kids program.' },
+  { id: 'g-kissimmee', name: 'Kissimmee Fight Factory', city: 'Kissimmee, FL', lat: 28.29, lng: -81.41, openMats: 'Sat 9:00am', disciplines: ['MMA', 'Muay Thai', 'BJJ'], description: 'Amateur MMA fight team. Hard sparring Tuesdays, technical sparring Thursdays, family on Sundays.' },
+  { id: 'g-altamonte', name: 'Altamonte Muay Thai & MMA', city: 'Altamonte Springs, FL', lat: 28.66, lng: -81.39, openMats: 'Sun 2:00pm', disciplines: ['Muay Thai', 'MMA', 'Kickboxing'], description: 'Traditional Muay Thai with a modern MMA program. Pads, clinch, and conditioning that hits different.' },
+  { id: 'g-apopka', name: 'Apopka Combat Club', city: 'Apopka, FL', lat: 28.68, lng: -81.51, openMats: 'Tue 7:00pm', disciplines: ['Wrestling', 'MMA', 'BJJ'], description: 'Wrestling room first. If you want to learn to take people down and keep them there, this is home.' },
+  { id: 'g-clermont', name: 'Clermont Hills Jiu-Jitsu', city: 'Clermont, FL', lat: 28.55, lng: -81.77, openMats: 'Sat 11:00am', disciplines: ['BJJ'], description: 'Hill-sprint conditioning and old-school pressure passing. Strong women’s program.' },
+  { id: 'g-knights', name: 'Knights Grappling Club', city: 'Orlando (UCF), FL', lat: 28.6, lng: -81.2, openMats: 'Mon 8:00pm', disciplines: ['BJJ', 'Wrestling', 'Judo'], description: 'Student-run club by UCF. Free open mats for students, cheap drop-ins for everyone else.' },
+  { id: 'g-downtown', name: 'Downtown Orlando Boxing & MMA', city: 'Orlando, FL', lat: 28.54, lng: -81.38, openMats: 'Fri 7:00pm', disciplines: ['Boxing', 'MMA', 'Kickboxing'], description: 'Hands first. Pro and amateur boxers, MMA fight team, and a 6am bootcamp that never sleeps.' },
 ]
 
-const person = (p) => ({ seed: true, stripes: 0, role: 'member', ...p })
+const gymById = Object.fromEntries(SEED_GYMS.map((g) => [g.id, g]))
 
-export const SEED_PROFILES = [
+const person = (p) => ({ seed: true, stripes: 0, role: 'member', disciplines: ['BJJ'], ...p })
+
+const HANDCRAFTED = [
   person({
-    uid: 'p-marcus', name: 'Marcus Reyes', belt: 'blue', stripes: 2, weight: '170–190 lb', gymId: 'g-orlando',
-    city: 'Orlando, FL', lat: 28.55, lng: -81.36, focus: ['No-Gi', 'Competition', 'Wrestling'],
+    uid: 'p-marcus', name: 'Marcus Reyes', nickname: 'Night Train', photo: photo('m', 2), belt: 'blue', stripes: 2, weight: '170–190 lb', gymId: 'g-orlando',
+    city: 'Orlando, FL', lat: 28.55, lng: -81.36, focus: ['No-Gi', 'Competition', 'Wrestling'], disciplines: ['BJJ', 'Wrestling'], years: 4,
     availability: ['Evenings', 'Weekends'], likesYou: true,
     bio: 'Prepping for my first big no-gi tournament. Looking for hard rounds, honest feedback, and someone to drag me to morning cardio at Lake Eola.',
     reply: "Oss! I'm at Orlando Grappling most nights — come through Thursday and we'll get rounds in.",
   }),
   person({
-    uid: 'p-sara', name: 'Sara Lindqvist', belt: 'purple', stripes: 1, weight: 'Under 150 lb', gymId: 'g-longwood',
-    city: 'Longwood, FL', lat: 28.7, lng: -81.34, focus: ['Gi', 'Drilling', 'Competition'],
+    uid: 'p-sara', name: 'Sara Lindqvist', nickname: 'Lasso', photo: photo('w', 1), belt: 'purple', stripes: 1, weight: 'Under 150 lb', gymId: 'g-longwood',
+    city: 'Longwood, FL', lat: 28.7, lng: -81.34, focus: ['Gi', 'Drilling', 'Competition'], years: 6,
     availability: ['Early mornings', 'Weekends'], likesYou: true,
     bio: 'Spider guard nerd. Happy to help newer folks with guard retention — I just ask for good drilling reps in return.',
     reply: 'Hey! Saturday open mat in Longwood? I can show you the lasso stuff I mentioned.',
   }),
   person({
-    uid: 'p-rafael', name: 'Rafael Souza', role: 'instructor', belt: 'black', stripes: 3, weight: '170–190 lb',
-    gymId: 'g-longwood', city: 'Longwood, FL', lat: 28.71, lng: -81.35, focus: ['Gi', 'Self-Defense', 'Competition'],
+    uid: 'p-rafael', name: 'Rafael Souza', nickname: 'Professor', photo: photo('m', 65), role: 'instructor', belt: 'black', stripes: 3, weight: '170–190 lb',
+    gymId: 'g-longwood', city: 'Longwood, FL', lat: 28.71, lng: -81.35, focus: ['Gi', 'Self-Defense', 'Competition'], years: 20,
     availability: ['Evenings', 'Weekends'], likesYou: true,
     bio: 'Head coach at Longwood Jiu-Jitsu Collective. 20 years on the mats. Drop-ins and travelers always have a home here.',
     reply: 'Welcome to the family! Come to the 6pm fundamentals class and introduce yourself.',
   }),
   person({
-    uid: 'p-devon', name: 'Devon Carter', belt: 'white', stripes: 3, weight: '190–210 lb', gymId: 'g-winterpark',
-    city: 'Winter Park, FL', lat: 28.6, lng: -81.35, focus: ['No-Gi', 'Hobbyist', 'Conditioning'],
+    uid: 'p-devon', name: 'Devon Carter', nickname: 'Big Dev', photo: photo('m', 5), belt: 'white', stripes: 3, weight: '190–210 lb', gymId: 'g-winterpark',
+    city: 'Winter Park, FL', lat: 28.6, lng: -81.35, focus: ['No-Gi', 'Hobbyist', 'Conditioning'], years: 1,
     availability: ['Lunch', 'Evenings'], likesYou: true,
     bio: 'Dad of two, rolling to stay sane. Looking for chill, technical rounds and a lunch-hour crew.',
   }),
   person({
-    uid: 'p-ana', name: 'Ana Gutierrez', role: 'instructor', belt: 'brown', weight: '150–170 lb', gymId: 'g-sanford',
-    city: 'Sanford, FL', lat: 28.8, lng: -81.27, focus: ['Gi', 'Self-Defense', 'Drilling'],
+    uid: 'p-ana', name: 'Ana Gutierrez', nickname: 'La Tormenta', photo: photo('w', 3), role: 'instructor', belt: 'brown', weight: '150–170 lb', gymId: 'g-sanford',
+    city: 'Sanford, FL', lat: 28.8, lng: -81.27, focus: ['Gi', 'Self-Defense', 'Drilling'], disciplines: ['BJJ', 'Judo'], years: 9,
     availability: ['Evenings'], likesYou: false,
     bio: 'Assistant coach and women’s program lead. I love positional sparring and building game plans with people.',
   }),
   person({
-    uid: 'p-jordan', name: 'Jordan Kim', belt: 'blue', weight: 'Under 150 lb', gymId: 'g-oviedo',
-    city: 'Oviedo, FL', lat: 28.67, lng: -81.2, focus: ['No-Gi', 'Leg Locks', 'Competition'],
+    uid: 'p-jordan', name: 'Jordan Kim', nickname: 'Heel Hook', photo: photo('m', 10), belt: 'blue', weight: 'Under 150 lb', gymId: 'g-oviedo',
+    city: 'Oviedo, FL', lat: 28.67, lng: -81.2, focus: ['No-Gi', 'Leg Locks', 'Competition'], years: 3,
     availability: ['Early mornings', 'Lunch'], likesYou: true,
     bio: 'UCF grad student and leg lock enthusiast looking for people who want to play the footlock game — safely.',
   }),
   person({
-    uid: 'p-mike', name: "Mike O'Brien", role: 'instructor', belt: 'black', stripes: 2, weight: '210+ lb', gymId: 'g-orlando',
-    city: 'Orlando, FL', lat: 28.54, lng: -81.38, focus: ['Gi', 'Competition', 'Judo'],
+    uid: 'p-mike', name: "Mike O'Brien", nickname: 'The Mountain', photo: photo('m', 64), role: 'instructor', belt: 'black', stripes: 2, weight: '210+ lb', gymId: 'g-orlando',
+    city: 'Orlando, FL', lat: 28.54, lng: -81.38, focus: ['Gi', 'Competition', 'Judo'], disciplines: ['BJJ', 'Judo'], years: 18,
     availability: ['Weekends'], likesYou: false,
     bio: "Coach and masters competitor. Big guys: I see you. Let's work.",
   }),
   person({
-    uid: 'p-lena', name: 'Lena Park', belt: 'white', stripes: 1, weight: 'Under 150 lb', gymId: 'g-longwood',
-    city: 'Altamonte Springs, FL', lat: 28.66, lng: -81.37, focus: ['Gi', 'Hobbyist', 'Self-Defense'],
+    uid: 'p-lena', name: 'Lena Park', photo: photo('w', 5), belt: 'white', stripes: 1, weight: 'Under 150 lb', gymId: 'g-longwood',
+    city: 'Altamonte Springs, FL', lat: 28.66, lng: -81.37, focus: ['Gi', 'Hobbyist', 'Self-Defense'], years: 1,
     availability: ['Evenings', 'Weekends'], likesYou: true,
     bio: 'Six months in and completely hooked. Looking for training buddies to drill fundamentals with.',
   }),
   person({
-    uid: 'p-tre', name: 'Tre Williams', belt: 'purple', stripes: 3, weight: '170–190 lb', gymId: 'g-winterpark',
-    city: 'Maitland, FL', lat: 28.63, lng: -81.36, focus: ['No-Gi', 'Wrestling', 'Conditioning'],
+    uid: 'p-tre', name: 'Tre Williams', nickname: 'Wrecking Ball', photo: photo('m', 12), belt: 'purple', stripes: 3, weight: '170–190 lb', gymId: 'g-winterpark',
+    city: 'Maitland, FL', lat: 28.63, lng: -81.36, focus: ['No-Gi', 'Wrestling', 'Conditioning'], disciplines: ['BJJ', 'Wrestling', 'MMA'], record: '4-1', years: 7,
     availability: ['Early mornings', 'Evenings'], likesYou: true,
-    bio: 'Former wrestler turned guard player (sort of). Down for wrestle-up drills anytime.',
+    bio: 'Former wrestler turned guard player (sort of). 4-1 as an amateur. Down for wrestle-up drills anytime.',
   }),
   person({
-    uid: 'p-nick', name: 'Nick Rossi', belt: 'blue', stripes: 4, weight: '190–210 lb', gymId: 'g-sanford',
-    city: 'Sanford, FL', lat: 28.79, lng: -81.28, focus: ['Gi', 'No-Gi', 'Drilling'],
+    uid: 'p-nick', name: 'Nick Rossi', photo: photo('m', 15), belt: 'blue', stripes: 4, weight: '190–210 lb', gymId: 'g-sanford',
+    city: 'Sanford, FL', lat: 28.79, lng: -81.28, focus: ['Gi', 'No-Gi', 'Drilling'], years: 5,
     availability: ['Lunch', 'Weekends'], likesYou: false,
     bio: 'Purple belt soon (hopefully). Looking for consistent drilling partners on Sundays.',
   }),
   person({
-    uid: 'p-maya', name: 'Maya Johnson', belt: 'blue', stripes: 1, weight: '150–170 lb', gymId: 'g-lakemary',
-    city: 'Lake Mary, FL', lat: 28.76, lng: -81.33, focus: ['Gi', 'Competition', 'Conditioning'],
+    uid: 'p-maya', name: 'Maya Johnson', nickname: '5AM', photo: photo('w', 7), belt: 'blue', stripes: 1, weight: '150–170 lb', gymId: 'g-lakemary',
+    city: 'Lake Mary, FL', lat: 28.76, lng: -81.33, focus: ['Gi', 'Competition', 'Conditioning'], years: 3,
     availability: ['Early mornings'], likesYou: true,
     bio: "5:30am crew captain. If you're up, I'm up.",
   }),
   person({
-    uid: 'p-carlos', name: 'Carlos Mendez', belt: 'brown', stripes: 3, weight: '170–190 lb', gymId: '',
-    city: 'Winter Springs, FL', lat: 28.7, lng: -81.28, focus: ['No-Gi', 'Leg Locks', 'Wrestling'],
+    uid: 'p-carlos', name: 'Carlos Mendez', nickname: 'El Toro', photo: photo('m', 20), belt: 'brown', stripes: 3, weight: '170–190 lb', gymId: '',
+    city: 'Winter Springs, FL', lat: 28.7, lng: -81.28, focus: ['No-Gi', 'Leg Locks', 'Wrestling'], disciplines: ['BJJ', 'MMA'], record: '6-2', years: 10,
     availability: ['Evenings', 'Weekends'], likesYou: true,
-    bio: 'Just moved here from Tampa. Looking for a new home gym and a crew to train with.',
+    bio: 'Just moved here from Tampa. 6-2 amateur MMA. Looking for a new home gym and a crew to train with.',
   }),
   person({
-    uid: 'p-ellie', name: 'Ellie Novak', belt: 'white', weight: '150–170 lb', gymId: 'g-orlando',
-    city: 'Orlando, FL', lat: 28.56, lng: -81.37, focus: ['Hobbyist', 'Self-Defense', 'Gi'],
+    uid: 'p-ellie', name: 'Ellie Novak', photo: photo('w', 9), belt: 'white', weight: '150–170 lb', gymId: 'g-orlando',
+    city: 'Orlando, FL', lat: 28.56, lng: -81.37, focus: ['Hobbyist', 'Self-Defense', 'Gi'], years: 0,
     availability: ['Lunch'], likesYou: true,
     bio: 'Brand new and a little nervous. Looking for patient partners!',
   }),
 ]
 
-export const SEED_RATINGS = [
-  { from: 'p-sara', to: 'p-rafael', stars: 5, note: 'Best fundamentals coach in Seminole County. Every detail matters.', at: daysAgo(12) },
-  { from: 'p-lena', to: 'p-rafael', stars: 5, note: 'Made me feel welcome from day one.', at: daysAgo(30) },
-  { from: 'p-rafael', to: 'p-sara', stars: 5, note: 'Always helps the new white belts. Great teammate.', at: daysAgo(8) },
-  { from: 'p-marcus', to: 'p-mike', stars: 5, note: 'Tough but fair. My comp game is way better.', at: daysAgo(20) },
-  { from: 'p-ellie', to: 'p-mike', stars: 4, note: 'Patient with beginners, great explanations.', at: daysAgo(5) },
-  { from: 'p-mike', to: 'p-marcus', stars: 4, note: 'Hard worker, controlled rounds.', at: daysAgo(15) },
-  { from: 'p-nick', to: 'p-ana', stars: 5, note: 'Her positional sparring classes are gold.', at: daysAgo(9) },
-  { from: 'p-tre', to: 'p-devon', stars: 5, note: 'Safe, chill partner. Taps early, rolls smart.', at: daysAgo(4) },
+const MALE = ['Jake', 'Luis', 'Andre', 'Tyler', 'Brandon', 'Kevin', 'Diego', 'Malik', 'Chris', 'Josh', 'Ryan', 'Eric', 'Zach', 'Derek', 'Omar', 'Victor', 'Gabe', 'Isaiah', 'Hector', 'Cole', 'Dante', 'Kyle', 'Javier', 'Austin', 'Terrell', 'Sean', 'Nate', 'Mateo', 'Jalen', 'Bryce', 'Ethan', 'Logan', 'Caleb', 'Xavier', 'Rico', 'Damian', 'Trevor', 'Miles', 'Hunter', 'Andres', 'Paulo', 'Kenji', 'Darius', 'Wes', 'Ray', 'Elijah', 'Owen', 'Sam', 'Leo', 'Marco', 'Dominic', 'Tony', 'Vince', 'Alex', 'Pete', 'Quentin', 'Rashad', 'Brett', 'Felipe']
+const FEMALE = ['Jess', 'Bianca', 'Kayla', 'Nina', 'Sofia', 'Taylor', 'Alexis', 'Gabi', 'Destiny', 'Hannah', 'Priya', 'Rosa', 'Brooke', 'Camila', 'Jade', 'Valeria']
+const LAST = ['Alvarez', 'Brooks', 'Castillo', 'Dawson', 'Ellis', 'Flores', 'Grant', 'Harper', 'Ibarra', 'Jenkins', 'Knight', 'Lopez', 'Moreno', 'Nguyen', 'Ortiz', 'Pierce', 'Quinn', 'Ramos', 'Santos', 'Torres', 'Vega', 'Walker', 'Young', 'Zamora', 'Bennett', 'Cruz', 'Diaz', 'Fischer', 'Garcia', 'Hayes', 'Jackson', 'Kowalski', 'Lee', 'Mitchell', 'Navarro', 'Owens', 'Patel', 'Rivera', 'Silva', 'Thompson', 'Vasquez', 'Washington', 'Bishop', 'Coleman', 'Delgado', 'Foster', 'Gomez', 'Holt', 'Medina', 'Okafor', 'Reyes', 'Sato']
+const NICKNAMES = ['The Hammer', 'Kimura', 'Bulldog', 'Pitbull', 'The Python', 'Ice', 'Tank', 'Spider', 'Hurricane', 'Bones', 'The Gator', 'Smash', 'Lockdown', 'Triangle', 'Iron', 'Blitz', 'The Machine', 'Viper', 'Cobra', 'Storm', 'Sledge', 'Tornado', 'Mako', 'Diesel', 'Flash', 'Choke Artist', 'Rhino', 'Silent', 'Pressure', 'Sandman', 'Buzzsaw', 'Gunner', 'Shark', 'Hitman', 'Lightning']
+const CITIES = [
+  ['Longwood, FL', 28.7, -81.35], ['Orlando, FL', 28.54, -81.38], ['Winter Park, FL', 28.6, -81.34], ['Sanford, FL', 28.8, -81.27],
+  ['Oviedo, FL', 28.67, -81.21], ['Lake Mary, FL', 28.76, -81.32], ['Kissimmee, FL', 28.29, -81.41], ['Altamonte Springs, FL', 28.66, -81.39],
+  ['Apopka, FL', 28.68, -81.51], ['Clermont, FL', 28.55, -81.77], ['Winter Springs, FL', 28.7, -81.28], ['Casselberry, FL', 28.68, -81.33],
+  ['Maitland, FL', 28.63, -81.36], ['Ocoee, FL', 28.57, -81.54], ['Winter Garden, FL', 28.57, -81.59], ['Deltona, FL', 28.9, -81.26],
 ]
+const GOALS = [
+  'Prepping for my first amateur MMA bout.', 'Training for the next big Orlando open.', 'Looking for hard rounds and honest feedback.',
+  'Back on the mats after knee rehab and hungry.', 'Building my wrestling so I stop pulling guard.', 'Need sparring partners who go 60%, not 100%.',
+  'Chasing my blue belt this year.', 'Cutting to 155 for my next fight.', 'Drilling leg locks every chance I get.',
+  'Fight camp starts in six weeks — I need rounds.', 'Dad of three, training to stay sharp.', 'Nurse by day, grappler by night.',
+  'UCF student looking for an early-morning crew.', 'Firefighter — I train on my off days.', 'Former high school wrestler finding my guard game.',
+  'Muay Thai convert learning the ground game.', 'Teacher by day. Sweep machine by night.', 'Training for the masters division at 41.',
+  'Want to compete in gi and no-gi this season.', 'Lost 40 lbs since I started. Not stopping now.',
+]
+const ASKS = ["Let's drill.", 'Open mat this weekend?', 'Down to roll anytime.', 'Hit me up for Saturday rounds.', 'Iron sharpens iron.', 'No ego, just work.', 'Will trade guard passes for takedowns.', 'Bring the pressure.']
+const COACH_BIOS = [
+  (g, y) => `Head coach at ${g}. ${y} years on the mats. My job is making you better than me.`,
+  (g, y) => `${y} years teaching. Fundamentals, pressure, and showing up. Find me at ${g}.`,
+  (g, y) => `Fight team coach at ${g}. ${y} years in combat sports. Amateur fighters, let's build your camp.`,
+  (g, y) => `Instructor at ${g}. ${y} years in. Beginners get the same attention as the comp team.`,
+]
+const FOCUS_BY_DISCIPLINE = {
+  BJJ: ['Gi', 'No-Gi', 'Drilling', 'Competition', 'Leg Locks'],
+  MMA: ['No-Gi', 'Competition', 'Wrestling', 'Conditioning'],
+  'Muay Thai': ['Conditioning', 'Competition', 'Self-Defense'],
+  Wrestling: ['Wrestling', 'No-Gi', 'Conditioning'],
+  Boxing: ['Conditioning', 'Competition'],
+  Judo: ['Gi', 'Judo', 'Drilling'],
+  Kickboxing: ['Conditioning', 'Self-Defense'],
+}
+const WEIGHTS = ['Under 150 lb', '150–170 lb', '170–190 lb', '190–210 lb', '210+ lb']
+const AVAIL = ['Early mornings', 'Lunch', 'Evenings', 'Weekends']
+const BELT_FOR = (years) => (years < 2 ? 'white' : years < 5 ? 'blue' : years < 8 ? 'purple' : years < 11 ? 'brown' : 'black')
+const STRIKING = ['MMA', 'Muay Thai', 'Boxing', 'Kickboxing']
+
+function generate() {
+  const out = []
+  const used = new Set(HANDCRAFTED.map((p) => p.name))
+  const menPhotos = Array.from({ length: 67 }, (_, i) => i + 1).filter((n) => ![2, 5, 10, 12, 15, 20, 64, 65].includes(n))
+  const womenPhotos = Array.from({ length: 21 }, (_, i) => i + 1).filter((n) => ![1, 3, 5, 7, 9].includes(n))
+  const coachGyms = SEED_GYMS.filter((g) => !['g-longwood', 'g-orlando', 'g-sanford'].includes(g.id))
+  const roster = [...menPhotos.map((n) => ['m', n]), ...womenPhotos.map((n) => ['w', n])].sort(() => rand() - 0.5)
+
+  roster.forEach(([g, n], i) => {
+    let name
+    do name = `${pick(g === 'm' ? MALE : FEMALE)} ${pick(LAST)}`
+    while (used.has(name))
+    used.add(name)
+    const coachGym = i < coachGyms.length ? coachGyms[i] : null
+    const gym = coachGym ?? (rand() < 0.9 ? pick(SEED_GYMS) : null)
+    const years = coachGym ? int(9, 24) : int(0, 12)
+    const disciplines = [...new Set([pick(gym?.disciplines ?? ['BJJ']), ...(rand() < 0.4 ? [pick(Object.keys(FOCUS_BY_DISCIPLINE))] : [])])]
+    const fights = disciplines.some((d) => STRIKING.includes(d))
+    const [cityName, lat, lng] = gym ? [gym.city, gym.lat, gym.lng] : pick(CITIES)
+    out.push(
+      person({
+        uid: `f-${String(i + 1).padStart(3, '0')}`,
+        name,
+        nickname: rand() < 0.55 ? pick(NICKNAMES) : '',
+        photo: photo(g, n),
+        role: coachGym ? 'instructor' : 'member',
+        belt: BELT_FOR(years),
+        stripes: int(0, 4),
+        weight: g === 'w' ? pick(WEIGHTS.slice(0, 3)) : pick(WEIGHTS.slice(1)),
+        gymId: gym?.id ?? '',
+        city: cityName.replace(' (UCF)', ''),
+        lat: jitter(lat),
+        lng: jitter(lng),
+        disciplines,
+        focus: sample([...new Set(disciplines.flatMap((d) => FOCUS_BY_DISCIPLINE[d]))], int(2, 3)),
+        record: fights && !coachGym && rand() < 0.7 ? `${int(0, 9)}-${int(0, 4)}` : '',
+        years,
+        availability: sample(AVAIL, int(1, 3)),
+        likesYou: rand() < 0.6,
+        joinedAt: daysAgo(int(0, 120)),
+        bio: coachGym ? pick(COACH_BIOS)(coachGym.name, years) : `${pick(GOALS)} ${pick(ASKS)}`,
+      }),
+    )
+  })
+  return out
+}
+
+export const SEED_PROFILES = [...HANDCRAFTED.map((p, i) => ({ ...p, joinedAt: daysAgo(30 + i * 9) })), ...generate()]
+
+const NOTES = {
+  instructor: ['Best fundamentals coach around. Every detail matters.', 'Made me feel welcome from day one.', 'Tough but fair — my game leveled up fast.', 'Patient with beginners, great explanations.', 'Cornered me for my first fight. Absolute pro.', 'Classes are organized and the room is safe.'],
+  member: ['Safe, technical partner. Taps early, rolls smart.', 'Always pushes the pace. Great for comp prep.', 'Helps the new white belts every class.', 'Controlled sparring partner, zero ego.', 'Shows up every single day. Inspiring.'],
+}
+
+function generateRatings() {
+  const ratings = []
+  const coaches = SEED_PROFILES.filter((p) => p.role === 'instructor')
+  const members = SEED_PROFILES.filter((p) => p.role === 'member')
+  for (const target of [...coaches, ...sample(members, 30)]) {
+    const raters = sample(SEED_PROFILES.filter((p) => p.uid !== target.uid), target.role === 'instructor' ? int(4, 9) : int(1, 4))
+    for (const from of raters) {
+      ratings.push({ from: from.uid, to: target.uid, stars: rand() < 0.75 ? 5 : 4, note: rand() < 0.7 ? pick(NOTES[target.role]) : '', at: daysAgo(int(1, 90)) })
+    }
+  }
+  return ratings
+}
+
+export const SEED_RATINGS = generateRatings()
+
+const uidsAt = (gymId, n) => sample(SEED_PROFILES.filter((p) => !gymId || p.gymId === gymId).map((p) => p.uid), n)
 
 export const seedEvents = () => [
-  {
-    id: 'e-1', title: '5:30am Shark Tank', type: 'Open Mat', gymId: 'g-lakemary', start: at(2, 5, 30),
-    description: 'Early rounds before work. Coffee after. All belts welcome.', hostUid: 'p-maya',
-    rsvps: ['p-maya', 'p-jordan'],
-  },
-  {
-    id: 'e-2', title: 'Seminole County Community Open Mat', type: 'Open Mat', gymId: 'g-longwood', start: at(6, 10),
-    description: 'Every gym, every belt. Bring gi and no-gi gear — we run both.', hostUid: 'p-rafael',
-    rsvps: ['p-rafael', 'p-sara', 'p-lena', 'p-devon'],
-  },
-  {
-    id: 'e-3', title: 'Leg Lock Lab', type: 'Drilling', gymId: 'g-winterpark', start: at(4, 18, 30),
-    description: 'Positional rounds from saddle and 50/50. Tap early, tap often.', hostUid: 'p-tre',
-    rsvps: ['p-tre', 'p-jordan', 'p-carlos'],
-  },
-  {
-    id: 'e-4', title: 'Sunday Funday Open Mat', type: 'Open Mat', gymId: 'g-orlando', start: at(0, 11),
-    description: 'Relaxed rounds, good music, potluck after.', hostUid: 'p-mike',
-    rsvps: ['p-mike', 'p-marcus', 'p-ellie'],
-  },
-  {
-    id: 'e-5', title: 'Guard Retention Seminar with Ana Gutierrez', type: 'Seminar', gymId: 'g-sanford',
-    start: at(6, 13, 0, 1), description: 'Two hours on frames, hip escapes, and re-guarding. $20 drop-in, free for members.',
-    hostUid: 'p-ana', rsvps: ['p-ana', 'p-nick', 'p-sara'],
-  },
-  {
-    id: 'e-6', title: 'Central Florida Grappling Open', type: 'Competition', gymId: '', location: 'Orlando, FL',
-    start: at(6, 8, 0, 2), description: 'Gi and no-gi divisions for kids, adults, and masters. Register early.',
-    hostUid: 'p-mike', rsvps: ['p-marcus', 'p-jordan', 'p-maya'],
-  },
+  { id: 'e-1', title: '5:30am Shark Tank', type: 'Open Mat', gymId: 'g-lakemary', start: at(2, 5, 30), description: 'Early rounds before work. Coffee after. All belts welcome.', hostUid: 'p-maya', rsvps: ['p-maya', 'p-jordan', ...uidsAt('g-lakemary', 6)] },
+  { id: 'e-2', title: 'Seminole County Community Open Mat', type: 'Open Mat', gymId: 'g-longwood', start: at(6, 10), description: 'Every gym, every belt. Bring gi and no-gi gear — we run both.', hostUid: 'p-rafael', rsvps: ['p-rafael', 'p-sara', 'p-lena', 'p-devon', ...uidsAt('', 18)] },
+  { id: 'e-3', title: 'Leg Lock Lab', type: 'Drilling', gymId: 'g-winterpark', start: at(4, 18, 30), description: 'Positional rounds from saddle and 50/50. Tap early, tap often.', hostUid: 'p-tre', rsvps: ['p-tre', 'p-jordan', 'p-carlos', ...uidsAt('g-winterpark', 5)] },
+  { id: 'e-4', title: 'Sunday Funday Open Mat', type: 'Open Mat', gymId: 'g-orlando', start: at(0, 11), description: 'Relaxed rounds, good music, potluck after.', hostUid: 'p-mike', rsvps: ['p-mike', 'p-marcus', 'p-ellie', ...uidsAt('g-orlando', 8)] },
+  { id: 'e-5', title: 'Guard Retention Seminar with Ana Gutierrez', type: 'Seminar', gymId: 'g-sanford', start: at(6, 13, 0, 1), description: 'Two hours on frames, hip escapes, and re-guarding. $20 drop-in, free for members.', hostUid: 'p-ana', rsvps: ['p-ana', 'p-nick', 'p-sara', ...uidsAt('', 12)] },
+  { id: 'e-6', title: 'Central Florida Grappling Open', type: 'Competition', gymId: '', location: 'Orlando, FL', start: at(6, 8, 0, 2), description: 'Gi and no-gi divisions for kids, adults, and masters. Register early.', hostUid: 'p-mike', rsvps: ['p-marcus', 'p-jordan', 'p-maya', ...uidsAt('', 34)] },
+  { id: 'e-7', title: 'Fight Camp Hard Sparring', type: 'Sparring', gymId: 'g-kissimmee', start: at(2, 19), description: 'Amateur fight team rounds. Mouthpiece, cup, 16oz gloves, shin guards. Coach approval required.', hostUid: uidsAt('g-kissimmee', 1)[0], rsvps: uidsAt('g-kissimmee', 9) },
+  { id: 'e-8', title: 'Muay Thai Clinch Clinic', type: 'Seminar', gymId: 'g-altamonte', start: at(6, 15), description: 'Plum, collar ties, knees, and off-balancing. Great for MMA and BJJ folks who want to stand.', hostUid: uidsAt('g-altamonte', 1)[0], rsvps: uidsAt('', 14) },
+  { id: 'e-9', title: 'Wrestling for Jiu-Jitsu', type: 'Drilling', gymId: 'g-apopka', start: at(3, 19), description: 'Singles, doubles, and sprawls for grapplers who are tired of pulling guard.', hostUid: uidsAt('g-apopka', 1)[0], rsvps: uidsAt('', 11) },
+  { id: 'e-10', title: 'Knights No-Gi Open Mat', type: 'Open Mat', gymId: 'g-knights', start: at(1, 20), description: 'Free for students. $10 drop-in for everyone else. Rounds until they kick us out.', hostUid: uidsAt('g-knights', 1)[0], rsvps: uidsAt('', 22) },
+  { id: 'e-11', title: 'Women’s Open Mat', type: 'Open Mat', gymId: 'g-clermont', start: at(0, 10), description: 'All women, all levels, all gyms. Gi or no-gi.', hostUid: 'p-ana', rsvps: ['p-ana', 'p-sara', 'p-maya', 'p-lena', 'p-ellie'] },
+  { id: 'e-12', title: 'Friday Night Fights: Rounds + Watch Party', type: 'Sparring', gymId: 'g-downtown', start: at(5, 19), description: 'Technical sparring at 7, fights on the big screen at 9. Bring a friend.', hostUid: uidsAt('g-downtown', 1)[0], rsvps: uidsAt('', 26) },
 ]

@@ -1,9 +1,9 @@
 const GRADIENTS = [
-  'from-blue-600 to-sky-400',
-  'from-sky-500 to-cyan-400',
-  'from-indigo-500 to-blue-400',
-  'from-blue-700 to-indigo-400',
-  'from-cyan-500 to-blue-500',
+  'from-blue-600 to-blue-950',
+  'from-sky-500 to-blue-900',
+  'from-indigo-500 to-blue-950',
+  'from-blue-500 to-indigo-950',
+  'from-cyan-500 to-blue-900',
 ]
 const SIZES = {
   sm: 'h-9 w-9 text-xs',
@@ -20,7 +20,10 @@ export const initials = (name) =>
     .map((w) => w[0].toUpperCase())
     .join('')
 
-export default function Avatar({ name, size = 'md', className = '' }) {
+export default function Avatar({ name, photo, size = 'md', className = '' }) {
+  if (photo) {
+    return <img src={photo} alt={name ?? ''} loading="lazy" className={`shrink-0 rounded-full object-cover ${SIZES[size]} ${className}`} />
+  }
   const hash = [...(name || '')].reduce((h, c) => h + c.charCodeAt(0), 0)
   return (
     <span

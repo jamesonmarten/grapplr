@@ -1,6 +1,6 @@
 import { SEED_GYMS, SEED_PROFILES, SEED_RATINGS, seedEvents } from './seed.js'
 
-const KEY = 'grapplr:demo:v2'
+const KEY = 'grapplr:demo:v3'
 const threadListeners = new Map()
 const pendingReplies = new Set()
 let authListener = null
@@ -138,6 +138,7 @@ export async function toggleRsvp(eventId, uid, going) {
 
 // Ratings
 export const listRatings = async (uid) => load().ratings.filter((r) => r.to === uid)
+export const listRecentRatings = async () => [...load().ratings].sort((a, b) => b.at - a.at).slice(0, 200)
 
 export async function rate(from, to, stars, note) {
   const db = load()

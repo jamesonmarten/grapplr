@@ -29,13 +29,13 @@ export default function SwipeCard({ person, gym, index, onSwipe }) {
       <PersonCard person={person} gym={gym} miles={person.miles} teammate={person.teammate} />
       <motion.span
         style={{ opacity: rollOpacity }}
-        className="pointer-events-none absolute left-6 top-24 -rotate-12 rounded-xl border-4 border-blue-500 bg-white/90 px-3 py-1 text-2xl font-black tracking-widest text-blue-600"
+        className="pointer-events-none absolute left-6 top-24 -rotate-12 rounded-xl border-4 border-blue-500 bg-black/60 px-4 py-1 font-display text-5xl tracking-widest text-blue-400 backdrop-blur"
       >
         ROLL
       </motion.span>
       <motion.span
         style={{ opacity: passOpacity }}
-        className="pointer-events-none absolute right-6 top-24 rotate-12 rounded-xl border-4 border-slate-400 bg-white/90 px-3 py-1 text-2xl font-black tracking-widest text-slate-500"
+        className="pointer-events-none absolute right-6 top-24 rotate-12 rounded-xl border-4 border-slate-500 bg-black/60 px-4 py-1 font-display text-5xl tracking-widest text-slate-600 backdrop-blur"
       >
         PASS
       </motion.span>

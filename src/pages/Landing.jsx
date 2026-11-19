@@ -1,160 +1,456 @@
-import { ArrowRight, Building2, CalendarDays, Check, Handshake, ShieldCheck, Star, Users } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { AnimatePresence, motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from 'framer-motion'
+import { ArrowRight, Building2, CalendarDays, Check, Flame, Handshake, Shuffle, ShieldCheck, Star, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import Logo from '../components/Logo.jsx'
 import PersonCard from '../components/PersonCard.jsx'
-import { SEED_GYMS, SEED_PROFILES } from '../lib/seed.js'
+import BeltBadge from '../components/BeltBadge.jsx'
+import { CountUp, JournalGrid, QuoteMarquee } from '../components/Media.jsx'
+import { QUOTES } from '../lib/content.js'
+import { DISCIPLINES, beltById } from '../lib/constants.js'
+import { SEED_GYMS, SEED_PROFILES, SEED_RATINGS, seedEvents } from '../lib/seed.js'
+
+const gymOf = (p) => SEED_GYMS.find((g) => g.id === p.gymId)
+const FIGHTERS = SEED_PROFILES.filter((p) => p.photo)
 
 const FEATURES = [
-  {
-    icon: Handshake,
-    title: 'Swipe for partners',
-    body: 'Match by belt, weight, schedule, and style. Swipe right to roll — when it’s mutual, you’re partners.',
-  },
-  {
-    icon: Users,
-    title: 'Build your crew',
-    body: 'Your matches and teammates live in one place. Message, plan sessions, and keep each other accountable.',
-  },
-  {
-    icon: Building2,
-    title: 'Rep your gym',
-    body: 'Every academy gets a free page with its members, open mats, and events. Bring the whole team.',
-  },
-  {
-    icon: CalendarDays,
-    title: 'Show up together',
-    body: 'Find open mats, seminars, and comps nearby. RSVP so your crew knows who’s rolling.',
-  },
-  {
-    icon: Star,
-    title: 'Rate & vouch',
-    body: 'Members rate their coaches, coaches vouch for their students. Great teachers and great partners rise to the top.',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Safe by design',
-    body: 'Approximate location only, one-tap report and block, and a zero-tolerance code of conduct. Respect the mats.',
-  },
+  { icon: Handshake, title: 'Swipe for partners', body: 'Match by belt, weight, discipline, and schedule. Swipe right to roll — when it’s mutual, it’s on.' },
+  { icon: Users, title: 'Build your crew', body: 'Matches and teammates in one place. Message, plan rounds, and hold each other accountable.' },
+  { icon: Building2, title: 'Rep your gym', body: 'Every academy gets a free page with its roster, coaches, open mats, and events.' },
+  { icon: CalendarDays, title: 'Show up together', body: 'Open mats, sparring, seminars, and comps all over Central Florida. RSVP and bring the team.' },
+  { icon: Star, title: 'Rate & vouch', body: 'Members rate coaches, coaches vouch for students. Reputation earned on the mats follows you everywhere.' },
+  { icon: ShieldCheck, title: 'Respect the mats', body: 'Approximate location only, one-tap report and block, zero tolerance for disrespect.' },
 ]
 
-const GYM_PERKS = [
-  'Free gym page with members and schedule',
-  'Post open mats, seminars, and comps',
-  'Coaches collect reviews from real students',
-  'Welcome drop-ins and travelers',
-  'Turn new members into lifelong teammates',
+const STEPS = [
+  ['Build your fighter card', 'Belt, weight, disciplines, record, and the kind of rounds you want.'],
+  ['Swipe & match', 'Find partners your size and level nearby — or a coach who fits your game.'],
+  ['Get on the mats', 'Message your match, hit an open mat, and bring your crew next time.'],
 ]
+
+const WALL_COLUMNS = [0, 1, 2, 3, 4, 5].map((c) => FIGHTERS.filter((_, i) => i % 6 === c).slice(0, 8))
+
+function FighterWall() {
+  return (
+    <div className="pointer-events-none absolute inset-0 grid grid-cols-3 gap-3 opacity-25 md:grid-cols-6 [mask-image:linear-gradient(to_bottom,transparent,black_20%,black_60%,transparent)]">
+      {WALL_COLUMNS.map((col, i) => (
+        <motion.div
+          key={i}
+          className={`flex flex-col gap-3 ${i > 2 ? 'hidden md:flex' : ''}`}
+          animate={{ y: i % 2 ? ['-50%', '0%'] : ['0%', '-50%'] }}
+          transition={{ duration: 60 + i * 8, repeat: Infinity, ease: 'linear' }}
+        >
+          {[...col, ...col].map((p, k) => (
+            <img key={k} src={p.photo} alt="" className="aspect-[3/4] w-full rounded-xl object-cover grayscale" />
+          ))}
+        </motion.div>
+      ))}
+    </div>
+  )
+}
+
+function TiltDeck() {
+  const [i, setI] = useState(0)
+  const x = useMotionValue(0)
+  const y = useMotionValue(0)
+  const rotateX = useSpring(useTransform(y, [-0.5, 0.5], [12, -12]), { stiffness: 200, damping: 20 })
+  const rotateY = useSpring(useTransform(x, [-0.5, 0.5], [-14, 14]), { stiffness: 200, damping: 20 })
+  const glareX = useTransform(x, [-0.5, 0.5], ['0%', '100%'])
+  const glare = useMotionTemplate`radial-gradient(circle at ${glareX} 30%, rgb(255 255 255 / 0.18), transparent 50%)`
+  const p = FIGHTERS[i % FIGHTERS.length]
+  const behind = FIGHTERS[(i + 1) % FIGHTERS.length]
+
+  return (
+    <div
+      className="relative mx-auto h-[560px] w-full max-w-sm [perspective:1200px]"
+      onPointerMove={(e) => {
+        const r = e.currentTarget.getBoundingClientRect()
+        x.set((e.clientX - r.left) / r.width - 0.5)
+        y.set((e.clientY - r.top) / r.height - 0.5)
+      }}
+      onPointerLeave={() => {
+        x.set(0)
+        y.set(0)
+      }}
+    >
+      <div className="absolute inset-0 translate-x-8 translate-y-6 rotate-6 opacity-50 blur-[1px]">
+        <PersonCard person={behind} gym={gymOf(behind)} />
+      </div>
+      <AnimatePresence mode="popLayout">
+        <motion.button
+          key={p.uid}
+          type="button"
+          onClick={() => setI((n) => n + 1)}
+          className="absolute inset-0 cursor-pointer text-left"
+          style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
+          initial={{ x: 0, opacity: 0, scale: 0.9 }}
+          animate={{ x: 0, opacity: 1, scale: 1 }}
+          exit={{ x: 500, rotate: 20, opacity: 0, transition: { duration: 0.35 } }}
+          aria-label="Next fighter"
+        >
+          <PersonCard person={p} gym={gymOf(p)} miles={3 + (i % 9)} />
+          <motion.div className="pointer-events-none absolute inset-0 rounded-3xl" style={{ background: glare }} />
+        </motion.button>
+      </AnimatePresence>
+      <p className="absolute -bottom-8 inset-x-0 text-center text-xs font-bold uppercase tracking-widest text-slate-500">Tap the card · Move to tilt</p>
+    </div>
+  )
+}
+
+function TaleOfTheTape() {
+  const pool = useMemo(() => FIGHTERS.filter((p) => p.role === 'member'), [])
+  const [seed, setSeed] = useState(0)
+  const a = pool[(seed * 7) % pool.length]
+  const b = pool[(seed * 7 + 13) % pool.length]
+  const rows = [
+    ['Belt', (p) => beltById(p.belt).label],
+    ['Weight', (p) => p.weight],
+    ['Years', (p) => p.years],
+    ['Style', (p) => p.disciplines?.join(' / ')],
+    ['Record', (p) => p.record || '—'],
+  ]
+
+  return (
+    <section className="slash-bg relative overflow-hidden border-y border-slate-200 bg-black py-20">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgb(37_99_235/0.3),transparent_60%)]" />
+      <div className="relative mx-auto max-w-5xl px-5">
+        <p className="kicker text-center">Tonight’s matchup</p>
+        <h2 className="display mt-2 text-center text-6xl md:text-7xl">Tale of the tape</h2>
+        <p className="mx-auto mt-3 max-w-lg text-center text-slate-500">Grapplr pairs you with partners who make you better. Shuffle to see who might be across the mat.</p>
+
+        <div className="mt-12 grid grid-cols-[1fr_auto_1fr] items-center gap-3 md:gap-8">
+          {[a, b].map((p, side) => (
+            <motion.div
+              key={`${p.uid}-${side}`}
+              className={`text-center ${side ? 'order-3' : 'order-1'}`}
+              initial={{ opacity: 0, x: side ? 120 : -120 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: false }}
+              transition={{ type: 'spring', stiffness: 220, damping: 20 }}
+            >
+              <div className="relative mx-auto aspect-[3/4] w-full max-w-60 overflow-hidden rounded-2xl border-2 border-blue-600 shadow-2xl shadow-blue-600/30">
+                <img src={p.photo} alt={p.name} className="h-full w-full object-cover" />
+                <div className="absolute inset-0 bg-linear-to-t from-black via-transparent" />
+                <div className="absolute inset-x-0 bottom-0 p-3">
+                  {p.nickname && <p className="text-xs font-bold uppercase tracking-widest text-blue-400">“{p.nickname}”</p>}
+                  <p className="display text-3xl text-white md:text-4xl">{p.name}</p>
+                </div>
+              </div>
+              <div className="mt-3 flex justify-center"><BeltBadge belt={p.belt} stripes={p.stripes} /></div>
+            </motion.div>
+          ))}
+          <motion.div
+            key={`vs-${seed}`}
+            className="order-2 display text-6xl text-blue-500 drop-shadow-[0_0_24px_rgb(59_130_246)] md:text-8xl"
+            initial={{ scale: 0, rotate: -30 }}
+            whileInView={{ scale: [0, 1.5, 1], rotate: 0 }}
+            transition={{ delay: 0.3, duration: 0.5 }}
+          >
+            VS
+          </motion.div>
+        </div>
+
+        <div className="mx-auto mt-10 max-w-2xl divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-surface/80 backdrop-blur">
+          {rows.map(([label, get]) => (
+            <div key={label} className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 py-3 text-sm">
+              <span className="text-right font-semibold text-slate-900">{get(a)}</span>
+              <span className="w-20 text-center text-[10px] font-bold uppercase tracking-widest text-blue-500">{label}</span>
+              <span className="font-semibold text-slate-900">{get(b)}</span>
+            </div>
+          ))}
+        </div>
+        <div className="mt-8 flex justify-center">
+          <button className="btn btn-outline px-6 py-3" onClick={() => setSeed((s) => s + 1)}>
+            <Shuffle className="h-4 w-4" /> Shuffle matchup
+          </button>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function Roster() {
+  const [filter, setFilter] = useState('')
+  const list = FIGHTERS.filter((p) => !filter || p.disciplines?.includes(filter)).slice(0, 24)
+  return (
+    <section className="mx-auto max-w-6xl px-5 py-20">
+      <p className="kicker">The roster</p>
+      <h2 className="display mt-2 text-6xl">Meet the network</h2>
+      <p className="mt-3 max-w-xl text-slate-500">White belts to black belts, hobbyists to amateur fighters. Find your people.</p>
+      <div className="mt-6 flex flex-wrap gap-2">
+        {['', ...DISCIPLINES].map((d) => (
+          <button
+            key={d || 'all'}
+            onClick={() => setFilter(d)}
+            className={`-skew-x-6 rounded-md px-4 py-1.5 text-sm font-bold uppercase tracking-wide transition ${filter === d ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-500 hover:text-slate-900'}`}
+          >
+            <span className="inline-block skew-x-6">{d || 'All'}</span>
+          </button>
+        ))}
+      </div>
+      <motion.div layout className="mt-8 grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6">
+        <AnimatePresence mode="popLayout">
+          {list.map((p) => (
+            <motion.div
+              key={p.uid}
+              layout
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.8 }}
+              className="group relative aspect-[3/4] overflow-hidden rounded-xl border border-slate-200"
+            >
+              <img src={p.photo} alt={p.name} loading="lazy" className="h-full w-full object-cover grayscale transition duration-500 group-hover:scale-110 group-hover:grayscale-0" />
+              <div className="absolute inset-0 bg-linear-to-t from-black/90 via-transparent to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 translate-y-2 p-2 transition group-hover:translate-y-0">
+                <p className="display truncate text-lg text-white">{p.name}</p>
+                <p className="truncate text-[10px] font-bold uppercase tracking-wider text-blue-400 opacity-0 transition group-hover:opacity-100">
+                  {beltById(p.belt).label} · {p.disciplines?.[0]}
+                </p>
+              </div>
+              {p.role === 'instructor' && <span className="absolute left-1.5 top-1.5 rounded bg-blue-600 px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">Coach</span>}
+            </motion.div>
+          ))}
+        </AnimatePresence>
+      </motion.div>
+    </section>
+  )
+}
+
+function SpotlightCard({ icon: Icon, title, body, index }) {
+  const mx = useMotionValue(-200)
+  const my = useMotionValue(-200)
+  const bg = useMotionTemplate`radial-gradient(240px circle at ${mx}px ${my}px, rgb(37 99 235 / 0.25), transparent 70%)`
+  return (
+    <motion.div
+      className="card group relative overflow-hidden p-6"
+      onPointerMove={(e) => {
+        const r = e.currentTarget.getBoundingClientRect()
+        mx.set(e.clientX - r.left)
+        my.set(e.clientY - r.top)
+      }}
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ delay: index * 0.07 }}
+    >
+      <motion.div className="pointer-events-none absolute inset-0" style={{ background: bg }} />
+      <span className="relative grid h-12 w-12 -skew-x-6 place-items-center rounded-xl bg-blue-600 text-white shadow-lg shadow-blue-600/40">
+        <Icon className="h-6 w-6 skew-x-6" />
+      </span>
+      <h3 className="display relative mt-4 text-3xl">{title}</h3>
+      <p className="relative mt-1 text-sm leading-relaxed text-slate-500">{body}</p>
+    </motion.div>
+  )
+}
+
+function QuoteRotator() {
+  const [i, setI] = useState(0)
+  useEffect(() => {
+    const t = setTimeout(() => setI((n) => n + 1), 4000)
+    return () => clearTimeout(t)
+  }, [i])
+  return (
+    <section className="relative overflow-hidden py-24" onClick={() => setI((n) => n + 1)}>
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgb(37_99_235/0.18),transparent_65%)]" />
+      <div className="relative mx-auto max-w-5xl cursor-pointer px-5 text-center">
+        <Flame className="mx-auto h-10 w-10 text-blue-500" />
+        <AnimatePresence mode="wait">
+          <motion.p
+            key={i}
+            className="display mt-6 text-5xl md:text-8xl"
+            initial={{ opacity: 0, y: 40, filter: 'blur(8px)' }}
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            exit={{ opacity: 0, y: -40, filter: 'blur(8px)' }}
+            transition={{ duration: 0.45 }}
+          >
+            “{QUOTES[i % QUOTES.length]}”
+          </motion.p>
+        </AnimatePresence>
+        <p className="mt-6 text-xs font-bold uppercase tracking-widest text-slate-400">Tap for more fuel</p>
+      </div>
+    </section>
+  )
+}
 
 export default function Landing() {
   const { user } = useAuth()
-  const cta = user ? '/discover' : '/login'
-  const sample = SEED_PROFILES[0]
-  const behind = SEED_PROFILES[1]
-  const gymOf = (p) => SEED_GYMS.find((g) => g.id === p.gymId)
+  const cta = user ? '/feed' : '/login'
+  const mx = useMotionValue(50)
+  const my = useMotionValue(30)
+  const spotlight = useMotionTemplate`radial-gradient(600px circle at ${mx}% ${my}%, rgb(37 99 235 / 0.35), transparent 60%)`
+  const events = useMemo(seedEvents, [])
+  const stats = [
+    { label: 'Athletes', value: SEED_PROFILES.length, suffix: '+' },
+    { label: 'Gyms', value: SEED_GYMS.length },
+    { label: 'Open mats & events', value: events.length },
+    { label: 'Coach & partner reviews', value: SEED_RATINGS.length, suffix: '+' },
+  ]
+  const headline = ['Train', 'harder.', 'Roll', 'together.']
 
   return (
-    <div className="min-h-dvh bg-white">
-      <header className="mx-auto flex h-20 max-w-6xl items-center justify-between px-5">
-        <Logo />
-        <div className="flex items-center gap-2">
-          {!user && (
-            <Link to="/login" className="btn btn-ghost">
-              Sign in
-            </Link>
-          )}
-          <Link to={cta} className="btn btn-primary">
-            {user ? 'Open app' : 'Get started'}
-          </Link>
+    <div className="min-h-dvh overflow-x-hidden bg-black text-slate-900">
+      <header className="absolute inset-x-0 top-0 z-30 pt-[env(safe-area-inset-top)]">
+        <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-5">
+          <Logo />
+          <div className="flex items-center gap-2">
+            {!user && <Link to="/login" className="btn btn-ghost">Sign in</Link>}
+            <Link to={cta} className="btn btn-primary">{user ? 'Open app' : 'Join free'}</Link>
+          </div>
         </div>
       </header>
 
-      <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute -top-40 right-0 h-[520px] w-[520px] rounded-full bg-blue-100/70 blur-3xl" />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-8 md:grid-cols-2 md:pt-16">
+      <section
+        className="relative flex min-h-dvh items-center overflow-hidden pt-24"
+        onPointerMove={(e) => {
+          const r = e.currentTarget.getBoundingClientRect()
+          mx.set(((e.clientX - r.left) / r.width) * 100)
+          my.set(((e.clientY - r.top) / r.height) * 100)
+        }}
+      >
+        <FighterWall />
+        <motion.div className="pointer-events-none absolute inset-0" style={{ background: spotlight }} />
+        <div className="pointer-events-none absolute inset-0 bg-linear-to-r from-black via-black/80 to-black/30" />
+        <div className="relative mx-auto grid w-full max-w-6xl items-center gap-14 px-5 pb-24 md:grid-cols-[1.1fr_1fr]">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
-              <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />
-              Now live in Longwood, Orlando & Central Florida
-            </span>
-            <h1 className="mt-5 text-5xl font-extrabold leading-[1.05] tracking-tight text-slate-900 md:text-6xl">
-              Find your <span className="text-blue-600">training family.</span>
-            </h1>
-            <p className="mt-5 max-w-lg text-lg leading-relaxed text-slate-600">
-              Grapplr matches you with training partners who fit your belt, size, and schedule — then brings your
-              whole gym along. Swipe, roll, and show up to open mats together.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link to={cta} className="btn btn-primary px-6 py-3 text-base">
-                Find training partners <ArrowRight className="h-4 w-4" />
-              </Link>
-              <a href="#gyms" className="btn btn-outline px-6 py-3 text-base">
-                For gyms
-              </a>
-            </div>
-            <p className="mt-6 text-sm text-slate-400">Free forever for athletes. Oss.</p>
-          </div>
-
-          <div className="relative mx-auto h-[520px] w-full max-w-sm">
-            <div className="absolute inset-0 translate-x-6 translate-y-4 rotate-6 opacity-70">
-              <PersonCard person={behind} gym={gymOf(behind)} miles={6} />
-            </div>
-            <div className="absolute inset-0 -rotate-2">
-              <PersonCard person={sample} gym={gymOf(sample)} miles={3} />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="border-t border-slate-100 bg-slate-50 py-20">
-        <div className="mx-auto max-w-6xl px-5">
-          <h2 className="text-center text-3xl font-bold tracking-tight text-slate-900">Iron sharpens iron</h2>
-          <p className="mx-auto mt-3 max-w-xl text-center text-slate-600">
-            Jiu-jitsu is a team sport disguised as an individual one. Grapplr is built around the crew.
-          </p>
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map(({ icon: Icon, title, body }) => (
-              <div key={title} className="card p-6">
-                <span className="grid h-11 w-11 place-items-center rounded-xl bg-blue-50 text-blue-600">
-                  <Icon className="h-5 w-5" />
-                </span>
-                <h3 className="mt-4 font-semibold text-slate-900">{title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">{body}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="gyms" className="py-20">
-        <div className="mx-auto max-w-6xl px-5">
-          <div className="grid items-center gap-10 overflow-hidden rounded-3xl bg-linear-to-br from-blue-700 to-blue-500 p-8 text-white md:grid-cols-2 md:p-14">
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-widest text-blue-100">For gyms</p>
-              <h2 className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">Your academy, everywhere your students are.</h2>
-              <p className="mt-4 text-blue-100">
-                Grapplr helps your members find partners inside your walls first — and helps new people find their
-                way to your mats.
-              </p>
-              <Link to={cta} className="btn mt-8 bg-white px-6 py-3 text-base text-blue-700 hover:bg-blue-50">
-                List your gym free
-              </Link>
-            </div>
-            <ul className="space-y-3">
-              {GYM_PERKS.map((perk) => (
-                <li key={perk} className="flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-3.5 backdrop-blur">
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white text-blue-600">
-                    <Check className="h-4 w-4" />
-                  </span>
-                  {perk}
-                </li>
+            <motion.span
+              className="inline-flex items-center gap-2 rounded-full border border-blue-500/40 bg-blue-600/15 px-3 py-1 text-xs font-bold uppercase tracking-widest text-blue-300"
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+            >
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-pulse-ring rounded-full bg-blue-400" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-blue-400" />
+              </span>
+              Live in Longwood, Orlando & all of Central Florida
+            </motion.span>
+            <h1 className="display mt-6 text-7xl sm:text-8xl lg:text-[8rem]">
+              {headline.map((word, i) => (
+                <motion.span
+                  key={word}
+                  className={`mr-4 inline-block ${i % 2 ? 'text-shine' : 'text-white'}`}
+                  initial={{ opacity: 0, y: 80, skewY: 8 }}
+                  animate={{ opacity: 1, y: 0, skewY: 0 }}
+                  transition={{ delay: 0.1 + i * 0.12, type: 'spring', stiffness: 160, damping: 16 }}
+                >
+                  {word}
+                </motion.span>
               ))}
-            </ul>
+            </h1>
+            <motion.p className="mt-6 max-w-lg text-lg leading-relaxed text-slate-600" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7 }}>
+              The grappling and MMA network built for Jiu-Jitsu athletes, fighters, coaches, and gyms. Find partners your size,
+              coaches who fit your game, and a crew that shows up — every single day.
+            </motion.p>
+            <motion.div className="mt-8 flex flex-wrap gap-3" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.85 }}>
+              <Link to={cta} className="btn btn-primary group px-7 py-4 text-base">
+                Find your training partner <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+              </Link>
+              <a href="#gyms" className="btn btn-outline px-7 py-4 text-base">For gyms & coaches</a>
+            </motion.div>
+            <div className="mt-8 flex items-center gap-3">
+              <div className="flex -space-x-3">
+                {FIGHTERS.slice(14, 20).map((p) => (
+                  <img key={p.uid} src={p.photo} alt="" className="h-10 w-10 rounded-full object-cover ring-2 ring-black" />
+                ))}
+              </div>
+              <p className="text-sm text-slate-500"><span className="font-bold text-slate-900">New athletes join every week.</span> Free forever.</p>
+            </div>
+          </div>
+          <TiltDeck />
+        </div>
+      </section>
+
+      <QuoteMarquee />
+
+      <section className="border-b border-slate-200 bg-slate-50">
+        <div className="mx-auto grid max-w-6xl grid-cols-2 md:grid-cols-4">
+          {stats.map((s, i) => (
+            <div key={s.label} className={`px-5 py-10 text-center ${i ? 'border-l border-slate-200' : ''}`}>
+              <p className="display text-6xl text-blue-500 md:text-7xl"><CountUp to={s.value} suffix={s.suffix} /></p>
+              <p className="mt-1 text-xs font-bold uppercase tracking-widest text-slate-500">{s.label}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-5 py-20">
+        <p className="kicker">How it works</p>
+        <h2 className="display mt-2 text-6xl">Three rounds to your crew</h2>
+        <div className="mt-10 grid gap-6 md:grid-cols-3">
+          {STEPS.map(([title, body], i) => (
+            <motion.div
+              key={title}
+              className="relative overflow-hidden rounded-2xl border border-slate-200 bg-surface p-6"
+              initial={{ opacity: 0, x: -30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: i * 0.15 }}
+            >
+              <span className="display absolute -right-2 -top-6 text-[9rem] text-blue-600/15">{String(i + 1).padStart(2, '0')}</span>
+              <p className="display relative text-xl text-blue-500">Round {i + 1}</p>
+              <h3 className="display relative mt-1 text-4xl">{title}</h3>
+              <p className="relative mt-2 text-slate-500">{body}</p>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+
+      <TaleOfTheTape />
+      <Roster />
+
+      <section className="border-y border-slate-200 bg-slate-50 py-20">
+        <div className="mx-auto max-w-6xl px-5">
+          <p className="kicker">Built around the crew</p>
+          <h2 className="display mt-2 text-6xl">Iron sharpens iron</h2>
+          <p className="mt-3 max-w-xl text-slate-500">Jiu-jitsu and MMA are team sports disguised as individual ones. Everything in Grapplr is built for your training family.</p>
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {FEATURES.map((f, i) => <SpotlightCard key={f.title} {...f} index={i} />)}
           </div>
         </div>
       </section>
 
-      <footer className="border-t border-slate-100 py-10">
+      <QuoteRotator />
+
+      <section className="mx-auto max-w-6xl px-5 pb-20">
+        <p className="kicker">Fight journal</p>
+        <h2 className="display mt-2 text-6xl">Level up off the mats</h2>
+        <div className="mt-8"><JournalGrid limit={3} /></div>
+      </section>
+
+      <section id="gyms" className="px-5 pb-20">
+        <div className="slash-bg relative mx-auto grid max-w-6xl items-center gap-10 overflow-hidden rounded-3xl bg-linear-to-br from-blue-600 to-blue-950 p-8 md:grid-cols-2 md:p-14">
+          <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-white/10 blur-3xl" />
+          <div className="relative">
+            <p className="text-xs font-bold uppercase tracking-[0.25em] text-white/70">For gyms & coaches</p>
+            <h2 className="display mt-2 text-5xl text-white md:text-6xl">Fill your mats. Grow your team.</h2>
+            <p className="mt-4 text-white/80">Grapplr helps your members find partners inside your walls first — and puts your academy in front of every grappler and fighter in the area.</p>
+            <Link to={cta} className="btn mt-8 bg-white px-6 py-3 text-base text-blue-600 hover:bg-white/90">List your gym free</Link>
+          </div>
+          <ul className="relative space-y-3">
+            {['Free gym page with roster and schedule', 'Post open mats, sparring, seminars, and comps', 'Coaches collect reviews from real students', 'Welcome drop-ins, travelers, and fighters in camp', 'Turn new members into lifelong teammates'].map((perk, i) => (
+              <motion.li
+                key={perk}
+                className="flex items-center gap-3 rounded-2xl bg-black/25 px-4 py-3.5 text-white backdrop-blur"
+                initial={{ opacity: 0, x: 30 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.08 }}
+              >
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white text-blue-600"><Check className="h-4 w-4" /></span>
+                {perk}
+              </motion.li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="relative overflow-hidden px-5 pb-24 text-center">
+        <h2 className="display text-6xl md:text-8xl">Your corner is <span className="text-shine">waiting.</span></h2>
+        <p className="mx-auto mt-4 max-w-md text-slate-500">Free on the web today. iPhone and Android apps coming soon.</p>
+        <Link to={cta} className="btn btn-primary mt-8 px-8 py-4 text-lg">Join Grapplr free <ArrowRight className="h-5 w-5" /></Link>
+      </section>
+
+      <footer className="border-t border-slate-200 py-10">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 text-sm text-slate-500 md:flex-row">
           <Logo />
           <nav className="flex gap-5">

@@ -45,7 +45,7 @@ export default function Chat() {
           <ArrowLeft className="h-5 w-5" />
         </Link>
         <Link to={`/athletes/${uid}`} className="flex min-w-0 items-center gap-3">
-          <Avatar name={other.name} size="sm" />
+          <Avatar name={other.name} photo={other.photo} size="sm" />
           <div className="min-w-0">
             <p className="truncate font-semibold">{other.name}</p>
             <BeltBadge belt={other.belt} stripes={other.stripes} />
@@ -59,7 +59,7 @@ export default function Chat() {
             <p className="text-sm text-slate-500">Say hi and set up your first session.</p>
             <div className="mt-4 flex flex-wrap justify-center gap-2">
               {STARTERS.map((s) => (
-                <button key={s} className="rounded-full border border-blue-200 bg-white px-3 py-1.5 text-sm text-blue-700 hover:bg-blue-50" onClick={() => send(s)}>
+                <button key={s} className="rounded-full border border-blue-200 bg-surface px-3 py-1.5 text-sm text-blue-700 hover:bg-blue-50" onClick={() => send(s)}>
                   {s}
                 </button>
               ))}
@@ -72,7 +72,7 @@ export default function Chat() {
             <div key={m.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
               <p
                 className={`max-w-[78%] whitespace-pre-wrap break-words rounded-2xl px-4 py-2 text-sm ${
-                  mine ? 'rounded-br-md bg-blue-600 text-white' : 'rounded-bl-md border border-slate-200 bg-white text-slate-800'
+                  mine ? 'rounded-br-md bg-blue-600 text-white' : 'rounded-bl-md border border-slate-200 bg-surface text-slate-800'
                 }`}
               >
                 {m.text}

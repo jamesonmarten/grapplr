@@ -4,6 +4,7 @@ import { Link, Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import Logo from '../components/Logo.jsx'
 import api, { isFirebase } from '../lib/api.js'
+import { SEED_PROFILES } from '../lib/seed.js'
 
 const ERRORS = {
   'auth/invalid-credential': 'Email or password is incorrect.',
@@ -36,7 +37,7 @@ export default function Login() {
   const [busy, setBusy] = useState(false)
 
   if (!loading && user) {
-    return <Navigate to={profile?.name ? (location.state?.from ?? '/discover') : '/onboarding'} replace />
+    return <Navigate to={profile?.name ? (location.state?.from ?? '/feed') : '/onboarding'} replace />
   }
 
   async function run(fn) {
@@ -58,18 +59,24 @@ export default function Login() {
 
   return (
     <div className="grid min-h-dvh md:grid-cols-2">
-      <div className="relative hidden flex-col justify-between overflow-hidden bg-linear-to-br from-blue-700 to-blue-500 p-12 text-white md:flex">
-        <div className="absolute inset-0 opacity-15 [background-image:radial-gradient(white_1px,transparent_1px)] [background-size:20px_20px]" />
+      <div className="relative hidden flex-col justify-between overflow-hidden bg-black p-12 text-white md:flex">
+        <div className="absolute inset-0 grid grid-cols-4 gap-1 opacity-40">
+          {SEED_PROFILES.filter((p) => p.photo).slice(0, 20).map((p) => (
+            <img key={p.uid} src={p.photo} alt="" className="h-full w-full object-cover grayscale" />
+          ))}
+        </div>
+        <div className="absolute inset-0 bg-linear-to-t from-black via-black/70 to-blue-900/40" />
         <Link to="/" className="relative">
-          <Logo light />
+          <Logo />
         </Link>
         <div className="relative">
-          <h2 className="text-4xl font-bold leading-tight tracking-tight">Nobody gets good alone.</h2>
-          <p className="mt-4 max-w-md text-blue-100">
-            Find partners who push you, teammates who show up, and a gym that feels like home.
+          <p className="kicker">Central Florida’s grappling network</p>
+          <h2 className="display mt-2 text-7xl">Nobody gets <span className="text-shine">good alone.</span></h2>
+          <p className="mt-4 max-w-md text-white/75">
+            Find partners who push you, coaches who build you, and a crew that shows up every day.
           </p>
         </div>
-        <p className="relative text-sm text-blue-200">Oss.</p>
+        <p className="display relative text-2xl text-blue-400">Oss.</p>
       </div>
 
       <div className="flex items-center justify-center px-5 py-12 pt-[max(3rem,env(safe-area-inset-top))]">
@@ -77,7 +84,7 @@ export default function Login() {
           <Link to="/" className="md:hidden">
             <Logo />
           </Link>
-          <h1 className="mt-8 text-3xl font-bold tracking-tight md:mt-0">
+          <h1 className="display mt-8 text-6xl md:mt-0">
             {signingUp ? 'Join the crew' : 'Welcome back'}
           </h1>
           <p className="mt-2 text-slate-500">

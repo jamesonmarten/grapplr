@@ -14,7 +14,7 @@ function PersonRow({ person, subtitle, children }) {
   return (
     <li className="flex items-center gap-3 p-4">
       <Link to={`/athletes/${person.uid}`} className="flex min-w-0 flex-1 items-center gap-3">
-        <Avatar name={person.name} />
+        <Avatar name={person.name} photo={person.photo} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <p className="truncate font-semibold text-slate-900">{person.name}</p>

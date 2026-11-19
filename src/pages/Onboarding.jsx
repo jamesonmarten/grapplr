@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react'
 import { Capacitor } from '@capacitor/core'
-import { ArrowLeft, LocateFixed } from 'lucide-react'
+import { ArrowLeft, Camera, LocateFixed } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import Chip from '../components/Chip.jsx'
 import Logo from '../components/Logo.jsx'
 import api from '../lib/api.js'
-import { AVAILABILITY, BELTS, FOCUS, ROLES, WEIGHTS } from '../lib/constants.js'
+import { AVAILABILITY, BELTS, DISCIPLINES, FOCUS, ROLES, WEIGHTS } from '../lib/constants.js'
 import { getPosition } from '../lib/geo.js'
+import { toHeadshot } from '../lib/photo.js'
+import Avatar from '../components/Avatar.jsx'
 
 const newTab = Capacitor.isNativePlatform() ? undefined : '_blank'
 
@@ -28,6 +30,11 @@ export default function Onboarding() {
   const [gyms, setGyms] = useState([])
   const [form, setForm] = useState(() => ({
     name: user.name || '',
+    nickname: '',
+    photo: '',
+    disciplines: ['BJJ'],
+    years: 0,
+    record: '',
     role: 'member',
     belt: 'white',
     stripes: 0,
@@ -56,6 +63,16 @@ export default function Onboarding() {
   const toggle = (key, value) =>
     setForm((f) => ({ ...f, [key]: f[key].includes(value) ? f[key].filter((x) => x !== value) : [...f[key], value] }))
 
+  async function pickPhoto(e) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    try {
+      set('photo', await toHeadshot(file))
+    } catch {
+      setError('That image couldn’t be read. Try a JPG or PNG.')
+    }
+  }
+
   async function locate() {
     setLocating(true)
     setError('')
@@ -83,7 +100,7 @@ export default function Onboarding() {
     if (!data.city && gym?.city) data.city = gym.city
     try {
       await saveProfile({ ...data, name: data.name.trim() })
-      navigate(editing ? '/me' : '/discover')
+      navigate(editing ? '/me' : '/feed')
     } catch (err) {
       setError(err.message)
       setSaving(false)
@@ -92,7 +109,7 @@ export default function Onboarding() {
 
   return (
     <div className="min-h-dvh bg-slate-50">
-      <header className="border-b border-slate-200/70 bg-white pt-[env(safe-area-inset-top)]">
+      <header className="border-b border-slate-200/70 bg-surface pt-[env(safe-area-inset-top)]">
         <div className="mx-auto flex h-16 max-w-2xl items-center justify-between px-4">
           {editing ? (
             <Link to="/me" className="btn btn-ghost -ml-3">
@@ -106,7 +123,7 @@ export default function Onboarding() {
 
       <form onSubmit={submit} className="mx-auto max-w-2xl space-y-4 px-4 py-8">
         <div className="mb-2">
-          <h1 className="text-3xl font-bold tracking-tight">{editing ? 'Edit your training card' : 'Build your training card'}</h1>
+          <h1 className="display text-5xl">{editing ? 'Edit your fighter card' : 'Build your fighter card'}</h1>
           <p className="mt-1 text-slate-500">This is what potential partners and teammates see.</p>
         </div>
 
@@ -128,9 +145,30 @@ export default function Onboarding() {
             ))}
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
+            <div className="flex items-center gap-4 sm:col-span-2">
+              <Avatar name={form.name} photo={form.photo} size="xl" className="ring-4 ring-blue-600" />
+              <label className="btn btn-outline cursor-pointer">
+                <Camera className="h-4 w-4" /> {form.photo ? 'Change headshot' : 'Add a headshot'}
+                <input type="file" accept="image/*" className="hidden" onChange={pickPhoto} />
+              </label>
+            </div>
             <div className="sm:col-span-2">
               <label className="label" htmlFor="name">Name</label>
               <input id="name" className="input" value={form.name} onChange={(e) => set('name', e.target.value)} placeholder="First and last name" />
+            </div>
+            <div>
+              <label className="label" htmlFor="nickname">Fight name (optional)</label>
+              <input id="nickname" className="input" maxLength={24} value={form.nickname} onChange={(e) => set('nickname', e.target.value)} placeholder="e.g. The Hammer" />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="label" htmlFor="years">Years training</label>
+                <input id="years" type="number" min={0} max={60} className="input" value={form.years} onChange={(e) => set('years', Math.max(0, +e.target.value))} />
+              </div>
+              <div>
+                <label className="label" htmlFor="record">Am. record</label>
+                <input id="record" className="input" maxLength={9} pattern="\d{1,3}-\d{1,3}(-\d{1,3})?" value={form.record} onChange={(e) => set('record', e.target.value)} placeholder="W-L" />
+              </div>
             </div>
             <div>
               <label className="label" htmlFor="weight">Weight class</label>
@@ -173,6 +211,13 @@ export default function Onboarding() {
         </Section>
 
         <Section title="How you train" hint="Pick everything that fits.">
+          <p className="label">Disciplines</p>
+          <div className="mb-5 flex flex-wrap gap-2">
+            {DISCIPLINES.map((d) => (
+              <Chip key={d} active={form.disciplines.includes(d)} onClick={() => toggle('disciplines', d)}>{d}</Chip>
+            ))}
+          </div>
+          <p className="label">Focus</p>
           <div className="flex flex-wrap gap-2">
             {FOCUS.map((f) => (
               <Chip key={f} active={form.focus.includes(f)} onClick={() => toggle('focus', f)}>{f}</Chip>
