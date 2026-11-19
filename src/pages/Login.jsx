@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Capacitor } from '@capacitor/core'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import Logo from '../components/Logo.jsx'
@@ -21,6 +22,9 @@ function GoogleIcon() {
     </svg>
   )
 }
+
+// Google blocks OAuth popups inside native webviews, so the apps use email sign-in.
+const showGoogle = !Capacitor.isNativePlatform()
 
 export default function Login() {
   const { loading, user, profile } = useAuth()
@@ -68,7 +72,7 @@ export default function Login() {
         <p className="relative text-sm text-blue-200">Oss.</p>
       </div>
 
-      <div className="flex items-center justify-center px-5 py-12">
+      <div className="flex items-center justify-center px-5 py-12 pt-[max(3rem,env(safe-area-inset-top))]">
         <div className="w-full max-w-sm">
           <Link to="/" className="md:hidden">
             <Logo />
@@ -86,20 +90,24 @@ export default function Login() {
             </div>
           )}
 
-          <button
-            type="button"
-            className="btn btn-outline mt-6 w-full py-3"
-            disabled={busy}
-            onClick={() => run(api.signInWithGoogle)}
-          >
-            <GoogleIcon /> Continue with Google
-          </button>
+          {showGoogle && (
+            <>
+              <button
+                type="button"
+                className="btn btn-outline mt-6 w-full py-3"
+                disabled={busy}
+                onClick={() => run(api.signInWithGoogle)}
+              >
+                <GoogleIcon /> Continue with Google
+              </button>
 
-          <div className="my-6 flex items-center gap-3 text-xs font-medium uppercase tracking-wider text-slate-400">
-            <span className="h-px flex-1 bg-slate-200" /> or <span className="h-px flex-1 bg-slate-200" />
-          </div>
+              <div className="my-6 flex items-center gap-3 text-xs font-medium uppercase tracking-wider text-slate-400">
+                <span className="h-px flex-1 bg-slate-200" /> or <span className="h-px flex-1 bg-slate-200" />
+              </div>
+            </>
+          )}
 
-          <form onSubmit={submit} className="space-y-4">
+          <form onSubmit={submit} className={`space-y-4 ${showGoogle ? '' : 'mt-6'}`}>
             <div>
               <label className="label" htmlFor="email">Email</label>
               <input id="email" type="email" required autoComplete="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -128,6 +136,9 @@ export default function Login() {
             <button type="button" className="font-semibold text-blue-600 hover:underline" onClick={() => setSigningUp((s) => !s)}>
               {signingUp ? 'Sign in' : 'Create an account'}
             </button>
+          </p>
+          <p className="mt-8 text-center text-xs text-slate-400">
+            <Link to="/terms" className="hover:text-slate-600">Terms</Link> · <Link to="/privacy" className="hover:text-slate-600">Privacy</Link>
           </p>
         </div>
       </div>

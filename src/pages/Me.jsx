@@ -1,24 +1,40 @@
 import { useEffect, useState } from 'react'
-import { LogOut, Pencil, RotateCcw, Share2 } from 'lucide-react'
+import { LogOut, Pencil, RotateCcw, Share2, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import PersonCard from '../components/PersonCard.jsx'
+import { average } from '../components/Stars.jsx'
 import api, { isFirebase } from '../lib/api.js'
 import { invite } from '../lib/links.js'
 
 export default function Me() {
-  const { user, profile, signOut } = useAuth()
+  const { user, profile, signOut, deleteAccount } = useAuth()
   const [gym, setGym] = useState(null)
+  const [ratings, setRatings] = useState([])
+  const [error, setError] = useState('')
 
   useEffect(() => {
     if (profile.gymId) api.getGym(profile.gymId).then(setGym).catch(console.error)
     else setGym(null)
   }, [profile.gymId])
 
+  useEffect(() => {
+    api.listRatings(user.uid).then(setRatings).catch(console.error)
+  }, [user.uid])
+
+  async function remove() {
+    if (!window.confirm('Permanently delete your Grapplr account, profile, and ratings you wrote? This can’t be undone.')) return
+    try {
+      await deleteAccount()
+    } catch (err) {
+      setError(err.code === 'auth/requires-recent-login' ? 'For security, sign out and back in, then try again.' : err.message)
+    }
+  }
+
   return (
     <div className="grid gap-6 md:grid-cols-[minmax(0,380px)_1fr]">
       <div className="h-[560px]">
-        <PersonCard person={profile} gym={gym} />
+        <PersonCard person={profile} gym={gym} rating={{ avg: average(ratings), count: ratings.length }} />
       </div>
 
       <div className="space-y-4">
@@ -45,6 +61,18 @@ export default function Me() {
               <button className="btn btn-ghost" onClick={api.resetDemo}><RotateCcw className="h-4 w-4" /> Reset demo data</button>
             )}
           </div>
+        </div>
+
+        <div className="card p-5">
+          <h2 className="font-semibold">Privacy & safety</h2>
+          <p className="mt-1 text-sm text-slate-500">
+            Read our <Link to="/terms" className="font-semibold text-blue-600">Terms</Link> and{' '}
+            <Link to="/privacy" className="font-semibold text-blue-600">Privacy Policy</Link>. Report or block anyone from their profile.
+          </p>
+          {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
+          <button className="btn btn-ghost mt-3 -ml-3 text-red-600 hover:bg-red-50 hover:text-red-700" onClick={remove}>
+            <Trash2 className="h-4 w-4" /> Delete account
+          </button>
         </div>
       </div>
     </div>

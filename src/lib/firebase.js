@@ -1,9 +1,13 @@
 import { initializeApp } from 'firebase/app'
+import { Capacitor } from '@capacitor/core'
 import {
   GoogleAuthProvider,
   createUserWithEmailAndPassword,
+  deleteUser,
   signOut as fbSignOut,
   getAuth,
+  indexedDBLocalPersistence,
+  initializeAuth,
   onAuthStateChanged,
   signInWithEmailAndPassword,
   signInWithPopup,
@@ -13,6 +17,7 @@ import {
   arrayRemove,
   arrayUnion,
   collection,
+  deleteDoc,
   doc,
   getDoc,
   getDocs,
@@ -33,7 +38,8 @@ const app = initializeApp({
   messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 })
-const auth = getAuth(app)
+// getAuth() hangs inside iOS WKWebView, so native builds skip the popup resolver.
+const auth = Capacitor.isNativePlatform() ? initializeAuth(app, { persistence: indexedDBLocalPersistence }) : getAuth(app)
 const db = getFirestore(app)
 const withId = (d) => ({ ...d.data(), id: d.id })
 
@@ -124,6 +130,40 @@ export async function createEvent(uid, data) {
 
 export const toggleRsvp = (eventId, uid, going) =>
   updateDoc(doc(db, 'events', eventId), { rsvps: going ? arrayUnion(uid) : arrayRemove(uid) })
+
+// Ratings
+export async function listRatings(uid) {
+  const snap = await getDocs(query(collection(db, 'ratings'), where('to', '==', uid)))
+  return snap.docs.map((d) => d.data())
+}
+
+export const rate = (from, to, stars, note) =>
+  setDoc(doc(db, 'ratings', `${from}_${to}`), { from, to, stars, note, at: Date.now() })
+
+// Safety
+export async function listBlocks(uid) {
+  const blocks = collection(db, 'blocks')
+  const [mine, theirs] = await Promise.all([
+    getDocs(query(blocks, where('from', '==', uid))),
+    getDocs(query(blocks, where('to', '==', uid))),
+  ])
+  return [...mine.docs.map((d) => d.data().to), ...theirs.docs.map((d) => d.data().from)]
+}
+
+export const block = (from, to) => setDoc(doc(db, 'blocks', `${from}_${to}`), { from, to, at: Date.now() })
+
+export const report = (from, to, reason, details) =>
+  addDoc(collection(db, 'reports'), { from, to, reason, details, at: Date.now() })
+
+export async function deleteAccount(uid) {
+  const mine = await getDocs(query(collection(db, 'ratings'), where('from', '==', uid)))
+  await Promise.all([
+    ...mine.docs.map((d) => deleteDoc(d.ref)),
+    deleteDoc(doc(db, 'passes', uid)),
+    deleteDoc(doc(db, 'profiles', uid)),
+  ])
+  await deleteUser(auth.currentUser)
+}
 
 // Messages
 export const subscribeMessages = (threadId, cb) =>

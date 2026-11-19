@@ -3,8 +3,10 @@ import { beltById } from '../lib/constants.js'
 import { formatMiles } from '../lib/geo.js'
 import { initials } from './Avatar.jsx'
 import BeltBadge from './BeltBadge.jsx'
+import CoachBadge from './CoachBadge.jsx'
+import Stars from './Stars.jsx'
 
-export default function PersonCard({ person, gym, miles, teammate }) {
+export default function PersonCard({ person, gym, miles, teammate, rating }) {
   const belt = beltById(person.belt)
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-blue-950/5">
@@ -42,11 +44,17 @@ export default function PersonCard({ person, gym, miles, teammate }) {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {person.role === 'instructor' && <CoachBadge />}
           <BeltBadge belt={person.belt} stripes={person.stripes} />
           {person.weight && (
             <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600">
               <Scale className="h-3.5 w-3.5" />
               {person.weight}
+            </span>
+          )}
+          {rating?.count > 0 && (
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500">
+              <Stars value={rating.avg} size="h-3.5 w-3.5" /> {rating.avg.toFixed(1)} ({rating.count})
             </span>
           )}
         </div>

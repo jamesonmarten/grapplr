@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react'
+import { Capacitor } from '@capacitor/core'
 import { ArrowLeft, LocateFixed } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import Chip from '../components/Chip.jsx'
 import Logo from '../components/Logo.jsx'
 import api from '../lib/api.js'
-import { AVAILABILITY, BELTS, FOCUS, WEIGHTS } from '../lib/constants.js'
+import { AVAILABILITY, BELTS, FOCUS, ROLES, WEIGHTS } from '../lib/constants.js'
 import { getPosition } from '../lib/geo.js'
+
+const newTab = Capacitor.isNativePlatform() ? undefined : '_blank'
 
 function Section({ title, hint, children }) {
   return (
@@ -25,6 +28,7 @@ export default function Onboarding() {
   const [gyms, setGyms] = useState([])
   const [form, setForm] = useState(() => ({
     name: user.name || '',
+    role: 'member',
     belt: 'white',
     stripes: 0,
     weight: WEIGHTS[1],
@@ -40,6 +44,7 @@ export default function Onboarding() {
     ...profile,
   }))
   const [locating, setLocating] = useState(false)
+  const [agreed, setAgreed] = useState(editing)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
@@ -68,9 +73,11 @@ export default function Onboarding() {
     e.preventDefault()
     if (!form.name.trim()) return setError('Add your name so partners know who they’re rolling with.')
     if (!form.focus.length) return setError('Pick at least one training focus.')
+    if (!agreed) return setError('Please confirm you’re 18+ and agree to the Terms.')
     setSaving(true)
     setError('')
     const { uid, seed, likesYou, reply, ...data } = form
+    if (!editing) data.acceptedTermsAt = Date.now()
     const gym = gyms.find((g) => g.id === data.gymId)
     if (data.lat == null && gym?.lat != null) Object.assign(data, { lat: gym.lat, lng: gym.lng })
     if (!data.city && gym?.city) data.city = gym.city
@@ -85,7 +92,7 @@ export default function Onboarding() {
 
   return (
     <div className="min-h-dvh bg-slate-50">
-      <header className="border-b border-slate-200/70 bg-white">
+      <header className="border-b border-slate-200/70 bg-white pt-[env(safe-area-inset-top)]">
         <div className="mx-auto flex h-16 max-w-2xl items-center justify-between px-4">
           {editing ? (
             <Link to="/me" className="btn btn-ghost -ml-3">
@@ -104,6 +111,22 @@ export default function Onboarding() {
         </div>
 
         <Section title="The basics">
+          <p className="label">I’m a…</p>
+          <div className="mb-5 grid grid-cols-2 gap-2">
+            {ROLES.map((r) => (
+              <button
+                key={r.id}
+                type="button"
+                onClick={() => set('role', r.id)}
+                className={`rounded-xl border p-3 text-left transition ${
+                  form.role === r.id ? 'border-blue-600 bg-blue-50 ring-4 ring-blue-500/10' : 'border-slate-200 hover:border-blue-300'
+                }`}
+              >
+                <span className="block font-semibold">{r.label}</span>
+                <span className="text-xs text-slate-500">{r.hint}</span>
+              </button>
+            ))}
+          </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
               <label className="label" htmlFor="name">Name</label>
@@ -195,6 +218,17 @@ export default function Onboarding() {
             </div>
           </div>
         </Section>
+
+        {!editing && (
+          <label className="flex items-start gap-3 rounded-xl px-1 text-sm text-slate-600">
+            <input type="checkbox" className="mt-0.5 h-4 w-4 accent-blue-600" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+            <span>
+              I’m 18 or older and agree to the{' '}
+              <Link to="/terms" target={newTab} className="font-semibold text-blue-600">Terms & Community Guidelines</Link> and{' '}
+              <Link to="/privacy" target={newTab} className="font-semibold text-blue-600">Privacy Policy</Link>. No tolerance for harassment or abusive behavior.
+            </span>
+          </label>
+        )}
 
         {error && <p className="text-sm text-red-600">{error}</p>}
         <button type="submit" className="btn btn-primary w-full py-3 text-base" disabled={saving}>

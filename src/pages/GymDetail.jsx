@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import Avatar, { initials } from '../components/Avatar.jsx'
 import BeltBadge from '../components/BeltBadge.jsx'
+import CoachBadge from '../components/CoachBadge.jsx'
 import Spinner from '../components/Spinner.jsx'
 import api from '../lib/api.js'
 import { webUrl } from '../lib/links.js'
@@ -12,7 +13,7 @@ const BELT_ORDER = ['black', 'brown', 'purple', 'blue', 'white']
 
 export default function GymDetail() {
   const { id } = useParams()
-  const { user, profile, saveProfile } = useAuth()
+  const { user, profile, saveProfile, blocked } = useAuth()
   const [data, setData] = useState(null)
   const [saving, setSaving] = useState(false)
 
@@ -21,7 +22,7 @@ export default function GymDetail() {
       .then(([gym, people, events]) => {
         setData({
           gym,
-          members: people.filter((p) => p.gymId === id && p.uid !== user.uid),
+          members: people.filter((p) => p.gymId === id && p.uid !== user.uid && !blocked.has(p.uid)),
           events: events
             .filter((e) => e.gymId === id && new Date(e.start) > Date.now())
             .sort((a, b) => new Date(a.start) - new Date(b.start)),
@@ -31,7 +32,7 @@ export default function GymDetail() {
         console.error(err)
         setData({ gym: null, members: [], events: [] })
       })
-  }, [id, user.uid])
+  }, [id, user.uid, blocked])
 
   if (!data) return <Spinner />
   if (!data.gym) return <p className="py-20 text-center text-slate-500">Gym not found.</p>
@@ -39,7 +40,8 @@ export default function GymDetail() {
   const { gym, events } = data
   const isHome = profile.gymId === id
   const members = [...(isHome ? [profile] : []), ...data.members].sort(
-    (a, b) => BELT_ORDER.indexOf(a.belt) - BELT_ORDER.indexOf(b.belt),
+    (a, b) =>
+      (b.role === 'instructor') - (a.role === 'instructor') || BELT_ORDER.indexOf(a.belt) - BELT_ORDER.indexOf(b.belt),
   )
   const site = webUrl(gym.website)
 
@@ -93,12 +95,17 @@ export default function GymDetail() {
           {members.length ? (
             <ul className="grid gap-3 sm:grid-cols-2">
               {members.map((m) => (
-                <li key={m.uid} className="card flex items-center gap-3 p-3">
-                  <Avatar name={m.name} />
-                  <div className="min-w-0">
-                    <p className="truncate font-semibold">{m.name}{m.uid === user.uid && ' (you)'}</p>
-                    <BeltBadge belt={m.belt} stripes={m.stripes} />
-                  </div>
+                <li key={m.uid}>
+                  <Link to={m.uid === user.uid ? '/me' : `/athletes/${m.uid}`} className="card flex items-center gap-3 p-3 transition hover:border-blue-200">
+                    <Avatar name={m.name} />
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold">{m.name}{m.uid === user.uid && ' (you)'}</p>
+                      <div className="mt-0.5 flex flex-wrap gap-1.5">
+                        {m.role === 'instructor' && <CoachBadge />}
+                        <BeltBadge belt={m.belt} stripes={m.stripes} />
+                      </div>
+                    </div>
+                  </Link>
                 </li>
               ))}
             </ul>

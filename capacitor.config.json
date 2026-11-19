@@ -1,0 +1,14 @@
+{
+  "appId": "org.grapplr.app",
+  "appName": "Grapplr",
+  "webDir": "dist",
+  "ios": {
+    "contentInset": "never"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": true,
+      "backgroundColor": "#2563eb"
+    }
+  }
+}

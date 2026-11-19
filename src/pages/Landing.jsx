@@ -1,4 +1,4 @@
-import { ArrowRight, Building2, CalendarDays, Check, Handshake, Users } from 'lucide-react'
+import { ArrowRight, Building2, CalendarDays, Check, Handshake, ShieldCheck, Star, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import Logo from '../components/Logo.jsx'
@@ -26,11 +26,22 @@ const FEATURES = [
     title: 'Show up together',
     body: 'Find open mats, seminars, and comps nearby. RSVP so your crew knows who’s rolling.',
   },
+  {
+    icon: Star,
+    title: 'Rate & vouch',
+    body: 'Members rate their coaches, coaches vouch for their students. Great teachers and great partners rise to the top.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Safe by design',
+    body: 'Approximate location only, one-tap report and block, and a zero-tolerance code of conduct. Respect the mats.',
+  },
 ]
 
 const GYM_PERKS = [
   'Free gym page with members and schedule',
   'Post open mats, seminars, and comps',
+  'Coaches collect reviews from real students',
   'Welcome drop-ins and travelers',
   'Turn new members into lifelong teammates',
 ]
@@ -64,7 +75,7 @@ export default function Landing() {
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
               <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />
-              For athletes, coaches & gyms
+              Now live in Longwood, Orlando & Central Florida
             </span>
             <h1 className="mt-5 text-5xl font-extrabold leading-[1.05] tracking-tight text-slate-900 md:text-6xl">
               Find your <span className="text-blue-600">training family.</span>
@@ -101,7 +112,7 @@ export default function Landing() {
           <p className="mx-auto mt-3 max-w-xl text-center text-slate-600">
             Jiu-jitsu is a team sport disguised as an individual one. Grapplr is built around the crew.
           </p>
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map(({ icon: Icon, title, body }) => (
               <div key={title} className="card p-6">
                 <span className="grid h-11 w-11 place-items-center rounded-xl bg-blue-50 text-blue-600">
@@ -146,7 +157,12 @@ export default function Landing() {
       <footer className="border-t border-slate-100 py-10">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 text-sm text-slate-500 md:flex-row">
           <Logo />
-          <p>© {new Date().getFullYear()} grapplr.org — built on the mats.</p>
+          <nav className="flex gap-5">
+            <Link to="/terms" className="hover:text-slate-900">Terms</Link>
+            <Link to="/privacy" className="hover:text-slate-900">Privacy</Link>
+            <Link to="/terms#support" className="hover:text-slate-900">Support</Link>
+          </nav>
+          <p>© {new Date().getFullYear()} grapplr.org — built on the mats in Central Florida.</p>
         </div>
       </footer>
     </div>

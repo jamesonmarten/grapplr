@@ -1,6 +1,6 @@
-import { SEED_GYMS, SEED_PROFILES, seedEvents } from './seed.js'
+import { SEED_GYMS, SEED_PROFILES, SEED_RATINGS, seedEvents } from './seed.js'
 
-const KEY = 'grapplr:demo:v1'
+const KEY = 'grapplr:demo:v2'
 const threadListeners = new Map()
 const pendingReplies = new Set()
 let authListener = null
@@ -22,6 +22,9 @@ function load() {
     likes: [],
     passes: {},
     threads: {},
+    ratings: SEED_RATINGS,
+    blocks: [],
+    reports: [],
   }
   save(db)
   return db
@@ -131,6 +134,44 @@ export async function toggleRsvp(eventId, uid, going) {
   if (!event) return
   event.rsvps = going ? [...new Set([...(event.rsvps ?? []), uid])] : (event.rsvps ?? []).filter((id) => id !== uid)
   save(db)
+}
+
+// Ratings
+export const listRatings = async (uid) => load().ratings.filter((r) => r.to === uid)
+
+export async function rate(from, to, stars, note) {
+  const db = load()
+  db.ratings = [...db.ratings.filter((r) => !(r.from === from && r.to === to)), { from, to, stars, note, at: Date.now() }]
+  save(db)
+}
+
+// Safety
+export async function listBlocks(uid) {
+  return load()
+    .blocks.filter((b) => b.from === uid || b.to === uid)
+    .map((b) => (b.from === uid ? b.to : b.from))
+}
+
+export async function block(from, to) {
+  const db = load()
+  db.blocks.push({ from, to, at: Date.now() })
+  save(db)
+}
+
+export async function report(from, to, reason, details) {
+  const db = load()
+  db.reports.push({ from, to, reason, details, at: Date.now() })
+  save(db)
+}
+
+export async function deleteAccount(uid) {
+  const db = load()
+  delete db.profiles[uid]
+  delete db.passes[uid]
+  db.likes = db.likes.filter((l) => l.from !== uid && l.to !== uid)
+  db.ratings = db.ratings.filter((r) => r.from !== uid && r.to !== uid)
+  save(db)
+  await signOut()
 }
 
 // Messages

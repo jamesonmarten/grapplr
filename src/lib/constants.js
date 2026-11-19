@@ -26,3 +26,12 @@ export const AVAILABILITY = ['Early mornings', 'Lunch', 'Evenings', 'Weekends']
 export const WEIGHTS = ['Under 150 lb', '150–170 lb', '170–190 lb', '190–210 lb', '210+ lb']
 
 export const EVENT_TYPES = ['Open Mat', 'Seminar', 'Competition', 'Drilling']
+
+export const ROLES = [
+  { id: 'member', label: 'Member', hint: 'I train and want partners' },
+  { id: 'instructor', label: 'Instructor', hint: 'I coach or run classes' },
+]
+
+export const REPORT_REASONS = ['Harassment or bullying', 'Inappropriate content', 'Unsafe training behavior', 'Spam or scam', 'Fake profile', 'Other']
+
+export const SUPPORT_EMAIL = 'support@grapplr.org'

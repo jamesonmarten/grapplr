@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Capacitor } from '@capacitor/core'
 import { useAuth } from './context/AuthContext.jsx'
 import Layout from './components/Layout.jsx'
 import Spinner from './components/Spinner.jsx'
@@ -12,6 +13,8 @@ import Gyms from './pages/Gyms.jsx'
 import GymDetail from './pages/GymDetail.jsx'
 import Events from './pages/Events.jsx'
 import Me from './pages/Me.jsx'
+import Athlete from './pages/Athlete.jsx'
+import Legal from './pages/Legal.jsx'
 
 function RequireAuth({ children, allowIncomplete = false }) {
   const { loading, user, profile } = useAuth()
@@ -25,8 +28,10 @@ function RequireAuth({ children, allowIncomplete = false }) {
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<Landing />} />
+      <Route path="/" element={Capacitor.isNativePlatform() ? <Navigate to="/discover" replace /> : <Landing />} />
       <Route path="/login" element={<Login />} />
+      <Route path="/terms" element={<Legal />} />
+      <Route path="/privacy" element={<Legal />} />
       <Route
         path="/onboarding"
         element={
@@ -45,6 +50,7 @@ export default function App() {
         <Route path="/discover" element={<Discover />} />
         <Route path="/crew" element={<Crew />} />
         <Route path="/crew/:uid" element={<Chat />} />
+        <Route path="/athletes/:uid" element={<Athlete />} />
         <Route path="/gyms" element={<Gyms />} />
         <Route path="/gyms/:id" element={<GymDetail />} />
         <Route path="/events" element={<Events />} />

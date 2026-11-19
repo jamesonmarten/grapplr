@@ -50,11 +50,11 @@ function MatchModal({ me, partner, onMessage, onClose }) {
 }
 
 export default function Discover() {
-  const { user, profile } = useAuth()
+  const { user, profile, blocked } = useAuth()
   const navigate = useNavigate()
   const [people, setPeople] = useState(null)
   const [gyms, setGyms] = useState({})
-  const [filters, setFilters] = useState({ belt: '', focus: '', miles: 50 })
+  const [filters, setFilters] = useState({ belt: '', focus: '', miles: 50, role: '' })
   const [showFilters, setShowFilters] = useState(false)
   const [dir, setDir] = useState(1)
   const [match, setMatch] = useState(null)
@@ -66,7 +66,7 @@ export default function Discover() {
         if (!alive) return
         const seen = new Set(swiped)
         setGyms(Object.fromEntries(gymList.map((g) => [g.id, g])))
-        setPeople(all.filter((p) => p.uid !== user.uid && p.name && !seen.has(p.uid)))
+        setPeople(all.filter((p) => p.uid !== user.uid && p.name && !seen.has(p.uid) && !blocked.has(p.uid)))
       })
       .catch((err) => {
         console.error(err)
@@ -75,7 +75,7 @@ export default function Discover() {
     return () => {
       alive = false
     }
-  }, [user.uid])
+  }, [user.uid, blocked])
 
   const deck = useMemo(() => {
     if (!people) return []
@@ -84,6 +84,7 @@ export default function Discover() {
       .filter(
         (p) =>
           (!filters.belt || p.belt === filters.belt) &&
+          (!filters.role || (p.role ?? 'member') === filters.role) &&
           (!filters.focus || p.focus?.includes(filters.focus)) &&
           (!filters.miles || p.miles == null || p.miles <= filters.miles),
       )
@@ -117,7 +118,12 @@ export default function Discover() {
       </div>
 
       {showFilters && (
-        <div className="card mb-4 grid grid-cols-3 gap-2 p-3">
+        <div className="card mb-4 grid grid-cols-2 gap-2 p-3">
+          <select className="input px-2" value={filters.role} onChange={(e) => setFilters((f) => ({ ...f, role: e.target.value }))} aria-label="Role">
+            <option value="">Partners & coaches</option>
+            <option value="member">Training partners</option>
+            <option value="instructor">Coaches only</option>
+          </select>
           <select className="input px-2" value={filters.belt} onChange={(e) => setFilters((f) => ({ ...f, belt: e.target.value }))} aria-label="Belt">
             <option value="">Any belt</option>
             {BELTS.map((b) => <option key={b.id} value={b.id}>{b.label}</option>)}

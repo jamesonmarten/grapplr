@@ -11,7 +11,7 @@ const STARTERS = ['Want to drill this week?', 'Open mat this Saturday?', 'What a
 
 export default function Chat() {
   const { uid } = useParams()
-  const { user } = useAuth()
+  const { user, blocked } = useAuth()
   const [other, setOther] = useState(undefined)
   const [messages, setMessages] = useState([])
   const [text, setText] = useState('')
@@ -36,7 +36,7 @@ export default function Chat() {
   }
 
   if (other === undefined) return <Spinner />
-  if (!other) return <p className="py-20 text-center text-slate-500">This athlete couldn’t be found.</p>
+  if (!other || blocked.has(uid)) return <p className="py-20 text-center text-slate-500">This athlete isn’t available.</p>
 
   return (
     <div className="card mx-auto flex h-[calc(100dvh-11rem)] max-w-2xl flex-col overflow-hidden md:h-[calc(100dvh-8rem)]">
@@ -44,11 +44,13 @@ export default function Chat() {
         <Link to="/crew" className="btn btn-ghost -ml-2 px-2" aria-label="Back to crew">
           <ArrowLeft className="h-5 w-5" />
         </Link>
-        <Avatar name={other.name} size="sm" />
-        <div className="min-w-0">
-          <p className="truncate font-semibold">{other.name}</p>
-          <BeltBadge belt={other.belt} stripes={other.stripes} />
-        </div>
+        <Link to={`/athletes/${uid}`} className="flex min-w-0 items-center gap-3">
+          <Avatar name={other.name} size="sm" />
+          <div className="min-w-0">
+            <p className="truncate font-semibold">{other.name}</p>
+            <BeltBadge belt={other.belt} stripes={other.stripes} />
+          </div>
+        </Link>
       </div>
 
       <div className="flex-1 space-y-2 overflow-y-auto bg-slate-50/60 p-4">

@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import Avatar from '../components/Avatar.jsx'
 import BeltBadge from '../components/BeltBadge.jsx'
+import CoachBadge from '../components/CoachBadge.jsx'
 import ContactLinks from '../components/ContactLinks.jsx'
 import Spinner from '../components/Spinner.jsx'
 import api from '../lib/api.js'
@@ -12,35 +13,39 @@ import { invite } from '../lib/links.js'
 function PersonRow({ person, subtitle, children }) {
   return (
     <li className="flex items-center gap-3 p-4">
-      <Avatar name={person.name} />
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="truncate font-semibold text-slate-900">{person.name}</p>
-          <BeltBadge belt={person.belt} stripes={person.stripes} />
+      <Link to={`/athletes/${person.uid}`} className="flex min-w-0 flex-1 items-center gap-3">
+        <Avatar name={person.name} />
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="truncate font-semibold text-slate-900">{person.name}</p>
+            {person.role === 'instructor' && <CoachBadge />}
+            <BeltBadge belt={person.belt} stripes={person.stripes} />
+          </div>
+          <p className="mt-0.5 truncate text-sm text-slate-500">{subtitle}</p>
         </div>
-        <p className="mt-0.5 truncate text-sm text-slate-500">{subtitle}</p>
-      </div>
+      </Link>
       <div className="flex shrink-0 items-center gap-1">{children}</div>
     </li>
   )
 }
 
 export default function Crew() {
-  const { user, profile } = useAuth()
+  const { user, profile, blocked } = useAuth()
   const [data, setData] = useState(null)
 
   useEffect(() => {
     Promise.all([api.getMatches(user.uid), api.listProfiles(), api.listGyms()])
       .then(([matches, all, gyms]) => {
         const gymById = Object.fromEntries(gyms.map((g) => [g.id, g]))
-        const teammates = profile.gymId ? all.filter((p) => p.uid !== user.uid && p.gymId === profile.gymId) : []
-        setData({ matches, teammates, gymById })
+        const ok = (p) => p.uid !== user.uid && !blocked.has(p.uid)
+        const teammates = profile.gymId ? all.filter((p) => ok(p) && p.gymId === profile.gymId) : []
+        setData({ matches: matches.filter(ok), teammates, gymById })
       })
       .catch((err) => {
         console.error(err)
         setData({ matches: [], teammates: [], gymById: {} })
       })
-  }, [user.uid, profile.gymId])
+  }, [user.uid, profile.gymId, blocked])
 
   if (!data) return <Spinner />
   const { matches, teammates, gymById } = data
@@ -98,6 +103,9 @@ export default function Crew() {
             {teammates.map((p) => (
               <PersonRow key={p.uid} person={p} subtitle={p.focus?.slice(0, 3).join(' · ')}>
                 <ContactLinks person={p} />
+                <Link to={`/crew/${p.uid}`} className="btn btn-ghost px-2.5" aria-label={`Message ${p.name}`}>
+                  <MessageCircle className="h-4 w-4" />
+                </Link>
               </PersonRow>
             ))}
           </ul>

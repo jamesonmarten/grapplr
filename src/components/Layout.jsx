@@ -16,7 +16,7 @@ export default function Layout() {
   const { profile } = useAuth()
   return (
     <div className="min-h-dvh bg-slate-50">
-      <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/80 backdrop-blur-lg">
+      <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/80 pt-[env(safe-area-inset-top)] backdrop-blur-lg">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4">
           <Link to="/discover" aria-label="Grapplr home">
             <Logo />
