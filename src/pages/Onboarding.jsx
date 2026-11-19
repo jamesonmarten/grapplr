@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Capacitor } from '@capacitor/core'
-import { ArrowLeft, Camera, LocateFixed } from 'lucide-react'
+import { ArrowLeft, Camera } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import Chip from '../components/Chip.jsx'
 import Logo from '../components/Logo.jsx'
 import api from '../lib/api.js'
 import { AVAILABILITY, BELTS, DISCIPLINES, FOCUS, ROLES, WEIGHTS } from '../lib/constants.js'
-import { getPosition } from '../lib/geo.js'
 import { toHeadshot } from '../lib/photo.js'
+import CityInput, { resolveCity } from '../components/CityInput.jsx'
 import Avatar from '../components/Avatar.jsx'
 
 const newTab = Capacitor.isNativePlatform() ? undefined : '_blank'
@@ -50,7 +50,6 @@ export default function Onboarding() {
     contactEmail: '',
     ...profile,
   }))
-  const [locating, setLocating] = useState(false)
   const [agreed, setAgreed] = useState(editing)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -73,19 +72,6 @@ export default function Onboarding() {
     }
   }
 
-  async function locate() {
-    setLocating(true)
-    setError('')
-    try {
-      const pos = await getPosition()
-      setForm((f) => ({ ...f, ...pos }))
-    } catch {
-      setError('Couldn’t get your location — your gym’s area will be used instead.')
-    } finally {
-      setLocating(false)
-    }
-  }
-
   async function submit(e) {
     e.preventDefault()
     if (!form.name.trim()) return setError('Add your name so partners know who they’re rolling with.')
@@ -95,6 +81,14 @@ export default function Onboarding() {
     setError('')
     const { uid, seed, likesYou, reply, ...data } = form
     if (!editing) data.acceptedTermsAt = Date.now()
+    if (data.city.trim() && data.lat == null) {
+      const found = await resolveCity(data.city).catch(() => null)
+      if (!found) {
+        setSaving(false)
+        return setError('We couldn’t find that city. Pick one from the suggestions or use your location.')
+      }
+      Object.assign(data, found)
+    }
     const gym = gyms.find((g) => g.id === data.gymId)
     if (data.lat == null && gym?.lat != null) Object.assign(data, { lat: gym.lat, lng: gym.lng })
     if (!data.city && gym?.city) data.city = gym.city
@@ -241,14 +235,8 @@ export default function Onboarding() {
           />
         </Section>
 
-        <Section title="Location" hint="Used to show distance. We round it so your exact address is never stored.">
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <input className="input" value={form.city} onChange={(e) => set('city', e.target.value)} placeholder="City, State" />
-            <button type="button" className="btn btn-outline shrink-0" onClick={locate} disabled={locating}>
-              <LocateFixed className="h-4 w-4" />
-              {form.lat != null ? 'Location set ✓' : locating ? 'Locating…' : 'Use my location'}
-            </button>
-          </div>
+        <Section title="Location" hint="Used to show distance to partners and gyms. Rounded so your exact address is never stored.">
+          <CityInput city={form.city} lat={form.lat} onChange={(loc) => setForm((f) => ({ ...f, ...loc }))} />
         </Section>
 
         <Section title="Contact (optional)" hint="Shown to your crew so you can link up off the app.">

@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
-import { CalendarClock, LocateFixed, MapPin, Plus, Search, Users } from 'lucide-react'
+import { CalendarClock, MapPin, Plus, Search, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import Spinner from '../components/Spinner.jsx'
 import { initials } from '../components/Avatar.jsx'
 import api from '../lib/api.js'
-import { distanceMiles, formatMiles, getPosition } from '../lib/geo.js'
+import { distanceMiles, formatMiles } from '../lib/geo.js'
+import CityInput, { resolveCity } from '../components/CityInput.jsx'
 
 const EMPTY_GYM = { name: '', city: '', openMats: '', website: '', description: '', lat: null, lng: null }
 
@@ -16,20 +17,22 @@ function GymForm({ onCreated, onCancel }) {
   const [error, setError] = useState('')
   const set = (key, value) => setForm((f) => ({ ...f, [key]: value }))
 
-  async function locate() {
-    try {
-      setForm({ ...form, ...(await getPosition()) })
-    } catch {
-      setError('Couldn’t get location. You can still add the gym.')
-    }
-  }
-
   async function submit(e) {
     e.preventDefault()
     if (!form.name.trim() || !form.city.trim()) return setError('Gym name and city are required.')
     setSaving(true)
+    setError('')
+    const data = { ...form, name: form.name.trim(), city: form.city.trim() }
+    if (data.lat == null) {
+      const found = await resolveCity(data.city).catch(() => null)
+      if (!found) {
+        setSaving(false)
+        return setError('We couldn’t find that city. Pick one from the suggestions.')
+      }
+      Object.assign(data, found)
+    }
     try {
-      onCreated(await api.createGym(user.uid, { ...form, name: form.name.trim(), city: form.city.trim() }))
+      onCreated(await api.createGym(user.uid, data))
     } catch (err) {
       setError(err.message)
       setSaving(false)
@@ -40,15 +43,12 @@ function GymForm({ onCreated, onCancel }) {
     <form onSubmit={submit} className="card space-y-4 p-5">
       <h2 className="font-semibold">Add your gym</h2>
       <div className="grid gap-4 sm:grid-cols-2">
-        <input className="input" placeholder="Gym name" value={form.name} onChange={(e) => set('name', e.target.value)} />
-        <input className="input" placeholder="City, State" value={form.city} onChange={(e) => set('city', e.target.value)} />
+        <input className="input sm:col-span-2" placeholder="Gym name" value={form.name} onChange={(e) => set('name', e.target.value)} />
         <input className="input" placeholder="Open mats (e.g. Sat 10am)" value={form.openMats} onChange={(e) => set('openMats', e.target.value)} />
         <input className="input" placeholder="Website" value={form.website} onChange={(e) => set('website', e.target.value)} />
       </div>
+      <CityInput city={form.city} lat={form.lat} locateLabel="I’m at the gym" onChange={(loc) => setForm((f) => ({ ...f, ...loc }))} />
       <textarea className="input resize-none" rows={2} maxLength={300} placeholder="What makes your gym special?" value={form.description} onChange={(e) => set('description', e.target.value)} />
-      <button type="button" className="btn btn-outline" onClick={locate}>
-        <LocateFixed className="h-4 w-4" /> {form.lat != null ? 'Location set ✓' : 'I’m at the gym — use my location'}
-      </button>
       {error && <p className="text-sm text-red-600">{error}</p>}
       <div className="flex justify-end gap-2">
         <button type="button" className="btn btn-ghost" onClick={onCancel}>Cancel</button>
