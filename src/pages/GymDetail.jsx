@@ -1,0 +1,133 @@
+import { useEffect, useState } from 'react'
+import { ArrowLeft, CalendarClock, Check, ExternalLink, MapPin } from 'lucide-react'
+import { Link, useParams } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext.jsx'
+import Avatar, { initials } from '../components/Avatar.jsx'
+import BeltBadge from '../components/BeltBadge.jsx'
+import Spinner from '../components/Spinner.jsx'
+import api from '../lib/api.js'
+import { webUrl } from '../lib/links.js'
+
+const BELT_ORDER = ['black', 'brown', 'purple', 'blue', 'white']
+
+export default function GymDetail() {
+  const { id } = useParams()
+  const { user, profile, saveProfile } = useAuth()
+  const [data, setData] = useState(null)
+  const [saving, setSaving] = useState(false)
+
+  useEffect(() => {
+    Promise.all([api.getGym(id), api.listProfiles(), api.listEvents()])
+      .then(([gym, people, events]) => {
+        setData({
+          gym,
+          members: people.filter((p) => p.gymId === id && p.uid !== user.uid),
+          events: events
+            .filter((e) => e.gymId === id && new Date(e.start) > Date.now())
+            .sort((a, b) => new Date(a.start) - new Date(b.start)),
+        })
+      })
+      .catch((err) => {
+        console.error(err)
+        setData({ gym: null, members: [], events: [] })
+      })
+  }, [id, user.uid])
+
+  if (!data) return <Spinner />
+  if (!data.gym) return <p className="py-20 text-center text-slate-500">Gym not found.</p>
+
+  const { gym, events } = data
+  const isHome = profile.gymId === id
+  const members = [...(isHome ? [profile] : []), ...data.members].sort(
+    (a, b) => BELT_ORDER.indexOf(a.belt) - BELT_ORDER.indexOf(b.belt),
+  )
+  const site = webUrl(gym.website)
+
+  async function makeHome() {
+    setSaving(true)
+    try {
+      await saveProfile({ gymId: id })
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <Link to="/gyms" className="btn btn-ghost -ml-3">
+        <ArrowLeft className="h-4 w-4" /> All gyms
+      </Link>
+
+      <div className="card overflow-hidden">
+        <div className="h-28 bg-linear-to-br from-blue-700 via-blue-600 to-sky-400" />
+        <div className="px-6 pb-6">
+          <span className="-mt-10 grid h-20 w-20 place-items-center rounded-2xl border-4 border-white bg-blue-600 text-2xl font-bold text-white shadow">
+            {initials(gym.name)}
+          </span>
+          <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight">{gym.name}</h1>
+              <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-500">
+                <span className="inline-flex items-center gap-1"><MapPin className="h-4 w-4" /> {gym.city}</span>
+                {gym.openMats && <span className="inline-flex items-center gap-1"><CalendarClock className="h-4 w-4" /> Open mat {gym.openMats}</span>}
+                {site && (
+                  <a href={site} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-blue-600 hover:underline">
+                    <ExternalLink className="h-4 w-4" /> Website
+                  </a>
+                )}
+              </div>
+            </div>
+            {isHome ? (
+              <span className="btn shrink-0 bg-blue-50 text-blue-700"><Check className="h-4 w-4" /> Your home gym</span>
+            ) : (
+              <button className="btn btn-primary shrink-0" onClick={makeHome} disabled={saving}>Make this my home gym</button>
+            )}
+          </div>
+          {gym.description && <p className="mt-4 max-w-2xl text-slate-600">{gym.description}</p>}
+        </div>
+      </div>
+
+      <div className="grid gap-6 md:grid-cols-[1fr_320px]">
+        <section>
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-slate-400">The team · {members.length}</h2>
+          {members.length ? (
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {members.map((m) => (
+                <li key={m.uid} className="card flex items-center gap-3 p-3">
+                  <Avatar name={m.name} />
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold">{m.name}{m.uid === user.uid && ' (you)'}</p>
+                    <BeltBadge belt={m.belt} stripes={m.stripes} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="card p-6 text-center text-sm text-slate-500">No members yet — make it your home gym and invite the team.</p>
+          )}
+        </section>
+
+        <section>
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-slate-400">Upcoming</h2>
+          {events.length ? (
+            <ul className="space-y-3">
+              {events.map((e) => (
+                <li key={e.id} className="card p-4">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-blue-600">{e.type}</p>
+                  <p className="mt-0.5 font-semibold">{e.title}</p>
+                  <p className="mt-1 text-sm text-slate-500">
+                    {new Date(e.start).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="card p-6 text-center text-sm text-slate-500">
+              Nothing scheduled. <Link to="/events" className="font-semibold text-blue-600 hover:underline">Host an open mat</Link>
+            </p>
+          )}
+        </section>
+      </div>
+    </div>
+  )
+}

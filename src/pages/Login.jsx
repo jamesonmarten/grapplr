@@ -1,0 +1,136 @@
+import { useState } from 'react'
+import { Link, Navigate, useLocation } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext.jsx'
+import Logo from '../components/Logo.jsx'
+import api, { isFirebase } from '../lib/api.js'
+
+const ERRORS = {
+  'auth/invalid-credential': 'Email or password is incorrect.',
+  'auth/email-already-in-use': 'That email already has an account — try signing in.',
+  'auth/weak-password': 'Use at least 6 characters for your password.',
+  'auth/invalid-email': 'That email doesn’t look right.',
+}
+
+function GoogleIcon() {
+  return (
+    <svg viewBox="0 0 48 48" className="h-5 w-5" aria-hidden="true">
+      <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
+      <path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
+      <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z" />
+      <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" />
+    </svg>
+  )
+}
+
+export default function Login() {
+  const { loading, user, profile } = useAuth()
+  const location = useLocation()
+  const [signingUp, setSigningUp] = useState(false)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  if (!loading && user) {
+    return <Navigate to={profile?.name ? (location.state?.from ?? '/discover') : '/onboarding'} replace />
+  }
+
+  async function run(fn) {
+    setBusy(true)
+    setError('')
+    try {
+      await fn()
+    } catch (err) {
+      if (err.code !== 'auth/popup-closed-by-user') setError(ERRORS[err.code] ?? err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function submit(e) {
+    e.preventDefault()
+    run(() => (signingUp ? api.signUpWithEmail(email, password) : api.signInWithEmail(email, password)))
+  }
+
+  return (
+    <div className="grid min-h-dvh md:grid-cols-2">
+      <div className="relative hidden flex-col justify-between overflow-hidden bg-linear-to-br from-blue-700 to-blue-500 p-12 text-white md:flex">
+        <div className="absolute inset-0 opacity-15 [background-image:radial-gradient(white_1px,transparent_1px)] [background-size:20px_20px]" />
+        <Link to="/" className="relative">
+          <Logo light />
+        </Link>
+        <div className="relative">
+          <h2 className="text-4xl font-bold leading-tight tracking-tight">Nobody gets good alone.</h2>
+          <p className="mt-4 max-w-md text-blue-100">
+            Find partners who push you, teammates who show up, and a gym that feels like home.
+          </p>
+        </div>
+        <p className="relative text-sm text-blue-200">Oss.</p>
+      </div>
+
+      <div className="flex items-center justify-center px-5 py-12">
+        <div className="w-full max-w-sm">
+          <Link to="/" className="md:hidden">
+            <Logo />
+          </Link>
+          <h1 className="mt-8 text-3xl font-bold tracking-tight md:mt-0">
+            {signingUp ? 'Join the crew' : 'Welcome back'}
+          </h1>
+          <p className="mt-2 text-slate-500">
+            {signingUp ? 'Create your account to start matching.' : 'Sign in to find your next training partner.'}
+          </p>
+
+          {!isFirebase && (
+            <div className="mt-6 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-800">
+              <strong>Demo mode:</strong> any email works and data stays in this browser.
+            </div>
+          )}
+
+          <button
+            type="button"
+            className="btn btn-outline mt-6 w-full py-3"
+            disabled={busy}
+            onClick={() => run(api.signInWithGoogle)}
+          >
+            <GoogleIcon /> Continue with Google
+          </button>
+
+          <div className="my-6 flex items-center gap-3 text-xs font-medium uppercase tracking-wider text-slate-400">
+            <span className="h-px flex-1 bg-slate-200" /> or <span className="h-px flex-1 bg-slate-200" />
+          </div>
+
+          <form onSubmit={submit} className="space-y-4">
+            <div>
+              <label className="label" htmlFor="email">Email</label>
+              <input id="email" type="email" required autoComplete="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} />
+            </div>
+            <div>
+              <label className="label" htmlFor="password">Password</label>
+              <input
+                id="password"
+                type="password"
+                required={isFirebase}
+                minLength={isFirebase ? 6 : undefined}
+                autoComplete={signingUp ? 'new-password' : 'current-password'}
+                className="input"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </div>
+            {error && <p className="text-sm text-red-600">{error}</p>}
+            <button type="submit" className="btn btn-primary w-full py-3" disabled={busy}>
+              {signingUp ? 'Create account' : 'Sign in'}
+            </button>
+          </form>
+
+          <p className="mt-6 text-center text-sm text-slate-500">
+            {signingUp ? 'Already have an account?' : 'New to Grapplr?'}{' '}
+            <button type="button" className="font-semibold text-blue-600 hover:underline" onClick={() => setSigningUp((s) => !s)}>
+              {signingUp ? 'Sign in' : 'Create an account'}
+            </button>
+          </p>
+        </div>
+      </div>
+    </div>
+  )
+}

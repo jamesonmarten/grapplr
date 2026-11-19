@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+
+    match /profiles/{uid} {
+      allow read: if signedIn();
+      allow write: if signedIn() && request.auth.uid == uid;
+    }
+
+    match /likes/{id} {
+      allow read: if signedIn() && (resource == null
+        || resource.data.from == request.auth.uid
+        || resource.data.to == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.from == request.auth.uid
+        && id == request.auth.uid + '_' + request.resource.data.to;
+    }
+
+    match /passes/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    match /gyms/{id} {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
+      allow update, delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+    }
+
+    match /events/{id} {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.hostUid == request.auth.uid;
+      allow update: if signedIn() && (resource.data.hostUid == request.auth.uid
+        || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rsvps']));
+      allow delete: if signedIn() && resource.data.hostUid == request.auth.uid;
+    }
+
+    match /threads/{threadId}/messages/{msgId} {
+      allow read: if signedIn() && request.auth.uid in threadId.split('_');
+      allow create: if signedIn()
+        && request.auth.uid in threadId.split('_')
+        && request.resource.data.from == request.auth.uid;
+    }
+  }
+}

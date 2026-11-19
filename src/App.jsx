@@ -1,0 +1,56 @@
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { useAuth } from './context/AuthContext.jsx'
+import Layout from './components/Layout.jsx'
+import Spinner from './components/Spinner.jsx'
+import Landing from './pages/Landing.jsx'
+import Login from './pages/Login.jsx'
+import Onboarding from './pages/Onboarding.jsx'
+import Discover from './pages/Discover.jsx'
+import Crew from './pages/Crew.jsx'
+import Chat from './pages/Chat.jsx'
+import Gyms from './pages/Gyms.jsx'
+import GymDetail from './pages/GymDetail.jsx'
+import Events from './pages/Events.jsx'
+import Me from './pages/Me.jsx'
+
+function RequireAuth({ children, allowIncomplete = false }) {
+  const { loading, user, profile } = useAuth()
+  const location = useLocation()
+  if (loading) return <Spinner fullScreen />
+  if (!user) return <Navigate to="/login" state={{ from: location.pathname }} replace />
+  if (!profile?.name && !allowIncomplete) return <Navigate to="/onboarding" replace />
+  return children
+}
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<Landing />} />
+      <Route path="/login" element={<Login />} />
+      <Route
+        path="/onboarding"
+        element={
+          <RequireAuth allowIncomplete>
+            <Onboarding />
+          </RequireAuth>
+        }
+      />
+      <Route
+        element={
+          <RequireAuth>
+            <Layout />
+          </RequireAuth>
+        }
+      >
+        <Route path="/discover" element={<Discover />} />
+        <Route path="/crew" element={<Crew />} />
+        <Route path="/crew/:uid" element={<Chat />} />
+        <Route path="/gyms" element={<Gyms />} />
+        <Route path="/gyms/:id" element={<GymDetail />} />
+        <Route path="/events" element={<Events />} />
+        <Route path="/me" element={<Me />} />
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  )
+}

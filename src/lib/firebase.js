@@ -1,0 +1,135 @@
+import { initializeApp } from 'firebase/app'
+import {
+  GoogleAuthProvider,
+  createUserWithEmailAndPassword,
+  signOut as fbSignOut,
+  getAuth,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+} from 'firebase/auth'
+import {
+  addDoc,
+  arrayRemove,
+  arrayUnion,
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  getFirestore,
+  onSnapshot,
+  orderBy,
+  query,
+  setDoc,
+  updateDoc,
+  where,
+} from 'firebase/firestore'
+
+const app = initializeApp({
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+})
+const auth = getAuth(app)
+const db = getFirestore(app)
+const withId = (d) => ({ ...d.data(), id: d.id })
+
+export const mode = 'firebase'
+
+// Auth
+export const onAuthChange = (cb) =>
+  onAuthStateChanged(auth, (u) => cb(u ? { uid: u.uid, email: u.email, name: u.displayName ?? '' } : null))
+export const signInWithGoogle = () => signInWithPopup(auth, new GoogleAuthProvider())
+export const signInWithEmail = (email, password) => signInWithEmailAndPassword(auth, email, password)
+export const signUpWithEmail = (email, password) => createUserWithEmailAndPassword(auth, email, password)
+export const signOut = () => fbSignOut(auth)
+
+// Profiles
+export async function getProfile(uid) {
+  const snap = await getDoc(doc(db, 'profiles', uid))
+  return snap.exists() ? { ...snap.data(), uid } : null
+}
+
+export async function listProfiles() {
+  const snap = await getDocs(collection(db, 'profiles'))
+  return snap.docs.map((d) => ({ ...d.data(), uid: d.id }))
+}
+
+export async function saveProfile(uid, data) {
+  await setDoc(doc(db, 'profiles', uid), { ...data, uid }, { merge: true })
+  return getProfile(uid)
+}
+
+// Matching
+export async function getSwipedIds(uid) {
+  const [likes, passes] = await Promise.all([
+    getDocs(query(collection(db, 'likes'), where('from', '==', uid))),
+    getDoc(doc(db, 'passes', uid)),
+  ])
+  return [...likes.docs.map((d) => d.data().to), ...(passes.data()?.ids ?? [])]
+}
+
+export async function swipe(uid, targetUid, liked) {
+  if (!liked) {
+    await setDoc(doc(db, 'passes', uid), { ids: arrayUnion(targetUid) }, { merge: true })
+    return { match: false }
+  }
+  await setDoc(doc(db, 'likes', `${uid}_${targetUid}`), { from: uid, to: targetUid, at: Date.now() })
+  const back = await getDoc(doc(db, 'likes', `${targetUid}_${uid}`))
+  return { match: back.exists() }
+}
+
+export async function getMatches(uid) {
+  const likes = collection(db, 'likes')
+  const [sent, received] = await Promise.all([
+    getDocs(query(likes, where('from', '==', uid))),
+    getDocs(query(likes, where('to', '==', uid))),
+  ])
+  const liked = new Set(sent.docs.map((d) => d.data().to))
+  const ids = received.docs.map((d) => d.data().from).filter((id) => liked.has(id))
+  return (await Promise.all(ids.map(getProfile))).filter(Boolean)
+}
+
+// Gyms
+export async function listGyms() {
+  const snap = await getDocs(collection(db, 'gyms'))
+  return snap.docs.map(withId)
+}
+
+export async function getGym(id) {
+  const snap = await getDoc(doc(db, 'gyms', id))
+  return snap.exists() ? withId(snap) : null
+}
+
+export async function createGym(uid, data) {
+  const gym = { ...data, ownerUid: uid, createdAt: Date.now() }
+  const ref = await addDoc(collection(db, 'gyms'), gym)
+  return { ...gym, id: ref.id }
+}
+
+// Events
+export async function listEvents() {
+  const snap = await getDocs(collection(db, 'events'))
+  return snap.docs.map(withId)
+}
+
+export async function createEvent(uid, data) {
+  const event = { ...data, hostUid: uid, rsvps: [uid], createdAt: Date.now() }
+  const ref = await addDoc(collection(db, 'events'), event)
+  return { ...event, id: ref.id }
+}
+
+export const toggleRsvp = (eventId, uid, going) =>
+  updateDoc(doc(db, 'events', eventId), { rsvps: going ? arrayUnion(uid) : arrayRemove(uid) })
+
+// Messages
+export const subscribeMessages = (threadId, cb) =>
+  onSnapshot(query(collection(db, 'threads', threadId, 'messages'), orderBy('at')), (snap) =>
+    cb(snap.docs.map(withId)),
+  )
+
+export const sendMessage = (threadId, from, text) =>
+  addDoc(collection(db, 'threads', threadId, 'messages'), { from, text, at: Date.now() })
