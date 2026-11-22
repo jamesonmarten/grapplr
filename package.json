@@ -18,11 +18,13 @@
     "@capacitor/core": "^8.6.2",
     "@capacitor/ios": "^8.6.2",
     "@capacitor/status-bar": "^8.0.4",
+    "@maplibre/maplibre-gl-leaflet": "^0.1.4",
     "firebase": "^13.4.0",
     "framer-motion": "^14.14.0",
     "leaflet": "^1.9.4",
     "leaflet.markercluster": "^1.5.3",
     "lucide-react": "^1.76.0",
+    "maplibre-gl": "^6.19.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.6"
