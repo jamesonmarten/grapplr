@@ -139,7 +139,7 @@ export default function Login() {
           </form>
 
           <p className="mt-6 text-center text-sm text-slate-500">
-            {signingUp ? 'Already have an account?' : 'New to Grapplr?'}{' '}
+            {signingUp ? 'Already have an account?' : 'New to Grapplr MMA Connect?'}{' '}
             <button type="button" className="font-semibold text-blue-600 hover:underline" onClick={() => setSigningUp((s) => !s)}>
               {signingUp ? 'Sign in' : 'Create an account'}
             </button>

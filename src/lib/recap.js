@@ -30,6 +30,9 @@ export async function shareRecap(session, profile) {
   g.font = display(64)
   g.fillText('G', 98, 147)
   g.fillText('GRAPPLR', 170, 147)
+  const brandWidth = g.measureText('GRAPPLR ').width
+  g.fillStyle = '#60a5fa'
+  g.fillText('MMA CONNECT', 170 + brandWidth, 147)
 
   g.fillStyle = '#60a5fa'
   g.font = '600 34px Inter, sans-serif'
@@ -75,7 +78,7 @@ export async function shareRecap(session, profile) {
   const file = new File([blob], `grapplr-${session.date}.png`, { type: 'image/png' })
   if (navigator.canShare?.({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: 'My training recap', text: 'Logged on Grapplr. Oss.' })
+      await navigator.share({ files: [file], title: 'My training recap', text: 'Logged on Grapplr MMA Connect. Oss.' })
       return
     } catch {
       // share sheet dismissed; fall back to download

@@ -24,7 +24,7 @@ export default function Me() {
   }, [user.uid])
 
   async function remove() {
-    if (!window.confirm('Permanently delete your Grapplr account, profile, and ratings you wrote? This can’t be undone.')) return
+    if (!window.confirm('Permanently delete your Grapplr MMA Connect account, profile, and ratings you wrote? This can’t be undone.')) return
     try {
       await deleteAccount()
     } catch (err) {

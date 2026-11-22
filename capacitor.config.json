@@ -1,6 +1,6 @@
 {
   "appId": "org.grapplr.app",
-  "appName": "Grapplr",
+  "appName": "Grapplr MMA Connect",
   "webDir": "dist",
   "ios": {
     "contentInset": "never"

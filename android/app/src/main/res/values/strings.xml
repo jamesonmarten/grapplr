@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Grapplr</string>
-    <string name="title_activity_main">Grapplr</string>
+    <string name="app_name">Grapplr MMA</string>
+    <string name="title_activity_main">Grapplr MMA Connect</string>
     <string name="package_name">org.grapplr.app</string>
     <string name="custom_url_scheme">org.grapplr.app</string>
 </resources>

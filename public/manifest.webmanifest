@@ -1,6 +1,6 @@
 {
-  "name": "Grapplr",
-  "short_name": "Grapplr",
+  "name": "Grapplr MMA Connect",
+  "short_name": "Grapplr MMA",
   "description": "Find training partners, build your crew, and rep your gym.",
   "start_url": "/discover",
   "display": "standalone",

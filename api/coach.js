@@ -1,7 +1,7 @@
 // POST /api/coach { question, summary, profile } → { reply }
 // Uses an OpenAI-compatible chat API when OPENAI_API_KEY is set; otherwise 501 so the app falls back to its built-in coach.
 
-const SYSTEM = `You are Grapplr Coach, a concise, encouraging Brazilian Jiu-Jitsu and MMA training coach.
+const SYSTEM = `You are the Grapplr MMA Connect Coach, a concise, encouraging Brazilian Jiu-Jitsu and MMA training coach.
 Use the athlete's logged stats to give specific, practical advice (drills, positional sparring, recovery).
 Never give medical diagnoses; suggest seeing a professional for injuries. Keep answers under 160 words.`
 

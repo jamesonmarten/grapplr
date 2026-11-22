@@ -5,8 +5,8 @@ export const instagramUrl = (handle) =>
 
 export async function invite() {
   const data = {
-    title: 'Grapplr',
-    text: 'Come find training partners with me on Grapplr. Oss!',
+    title: 'Grapplr MMA Connect',
+    text: 'Come find training partners with me on Grapplr MMA Connect. Oss!',
     url: window.location.origin,
   }
   if (navigator.share) {

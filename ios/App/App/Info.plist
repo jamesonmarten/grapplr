@@ -7,9 +7,9 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-        <string>Grapplr</string>
+        <string>Grapplr MMA</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Grapplr uses your approximate location to show training partners and gyms near you.</string>
+	<string>Grapplr MMA Connect uses your approximate location to show training partners and gyms near you.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>CFBundleExecutable</key>

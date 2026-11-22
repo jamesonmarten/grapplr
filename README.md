@@ -1,4 +1,4 @@
-# Grapplr
+# Grapplr MMA Connect
 
 Find training partners, build your crew, and rep your gym. Launching in Longwood, Orlando & Central Florida.
 

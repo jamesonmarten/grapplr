@@ -20,7 +20,7 @@ export default function Layout() {
     <div className="min-h-dvh bg-slate-50">
       <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-surface/80 pt-[env(safe-area-inset-top)] backdrop-blur-lg">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4">
-          <Link to="/feed" aria-label="Grapplr home">
+          <Link to="/feed" aria-label="Grapplr MMA Connect home">
             <Logo />
           </Link>
           <nav className="hidden items-center gap-1 md:flex">

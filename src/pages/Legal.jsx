@@ -32,7 +32,7 @@ export default function Legal() {
         <p className="text-sm text-slate-400">Last updated {UPDATED}</p>
 
         <Section id="terms" title="Terms of Use & Community Guidelines">
-          <p>Grapplr connects grappling athletes, instructors, and gyms. By creating an account you agree to these terms.</p>
+          <p>Grapplr MMA Connect (“Grapplr”) connects grappling athletes, instructors, and gyms. By creating an account you agree to these terms.</p>
           <ul>
             <li>You must be at least 18 years old to create an account.</li>
             <li><strong>Zero tolerance:</strong> harassment, hate speech, sexual content, threats, spam, or impersonation are not allowed. Violating accounts are removed.</li>

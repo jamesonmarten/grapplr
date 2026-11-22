@@ -124,7 +124,7 @@ function TaleOfTheTape() {
       <div className="relative mx-auto max-w-5xl px-5">
         <p className="kicker text-center">Tonight’s matchup</p>
         <h2 className="display mt-2 text-center text-6xl md:text-7xl">Tale of the tape</h2>
-        <p className="mx-auto mt-3 max-w-lg text-center text-slate-500">Grapplr pairs you with partners who make you better. Shuffle to see who might be across the mat.</p>
+        <p className="mx-auto mt-3 max-w-lg text-center text-slate-500">Grapplr MMA Connect pairs you with partners who make you better. Shuffle to see who might be across the mat.</p>
 
         <div className="mt-12 grid grid-cols-[1fr_auto_1fr] items-center gap-3 md:gap-8">
           {[a, b].map((p, side) => (
@@ -408,7 +408,7 @@ export default function Landing() {
         <div className="mx-auto max-w-6xl px-5">
           <p className="kicker">Built around the crew</p>
           <h2 className="display mt-2 text-6xl">Iron sharpens iron</h2>
-          <p className="mt-3 max-w-xl text-slate-500">Jiu-jitsu and MMA are team sports disguised as individual ones. Everything in Grapplr is built for your training family.</p>
+          <p className="mt-3 max-w-xl text-slate-500">Jiu-jitsu and MMA are team sports disguised as individual ones. Everything in Grapplr MMA Connect is built for your training family.</p>
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map((f, i) => <SpotlightCard key={f.title} {...f} index={i} />)}
           </div>
@@ -453,7 +453,7 @@ export default function Landing() {
       <section className="relative overflow-hidden px-5 pb-24 text-center">
         <h2 className="display text-6xl md:text-8xl">Your corner is <span className="text-shine">waiting.</span></h2>
         <p className="mx-auto mt-4 max-w-md text-slate-500">Free on the web today. iPhone and Android apps coming soon.</p>
-        <Link to={cta} className="btn btn-primary mt-8 px-8 py-4 text-lg">Join Grapplr free <ArrowRight className="h-5 w-5" /></Link>
+        <Link to={cta} className="btn btn-primary mt-8 px-8 py-4 text-lg">Join Grapplr MMA Connect free <ArrowRight className="h-5 w-5" /></Link>
       </section>
 
       <footer className="border-t border-slate-200 py-10">
@@ -465,7 +465,7 @@ export default function Landing() {
             <Link to="/terms#support" className="hover:text-slate-900">Support</Link>
             <Link to="/terms#credits" className="hover:text-slate-900">Photo credits</Link>
           </nav>
-          <p>© {new Date().getFullYear()} grapplr.org — built on the mats in Central Florida.</p>
+          <p>© {new Date().getFullYear()} Grapplr MMA Connect · grapplr.org — built on the mats in Central Florida.</p>
         </div>
       </footer>
     </div>
