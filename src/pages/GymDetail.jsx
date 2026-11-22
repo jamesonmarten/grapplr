@@ -52,9 +52,16 @@ function ContactCard({ gym }) {
           <Navigation className="h-4 w-4" /> Directions
         </a>
       )}
-      {gym.source === 'osm' && (
+      {(gym.source === 'osm' || gym.source === 'overture') && (
         <div className="mt-4 border-t border-slate-200 pt-3 text-xs text-slate-400">
-          <p>Unclaimed public listing · data © <a className="underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a></p>
+          <p>
+            Unclaimed public listing · data ©{' '}
+            {gym.source === 'osm' ? (
+              <a className="underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>
+            ) : (
+              <a className="underline" href="https://overturemaps.org" target="_blank" rel="noopener noreferrer">Overture Maps Foundation</a>
+            )}
+          </p>
           <p className="mt-1">
             <a className="font-semibold text-blue-500" href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`Claim ${gym.name} (${gym.id})`)}`}>Own this gym? Claim it</a>
             {' · '}
@@ -101,7 +108,7 @@ export default function GymDetail() {
       (b.role === 'instructor') - (a.role === 'instructor') || BELT_ORDER.indexOf(a.belt) - BELT_ORDER.indexOf(b.belt),
   )
   const site = webUrl(gym.website)
-  const directoryOnly = gym.source === 'osm'
+  const directoryOnly = gym.source === 'osm' || gym.source === 'overture'
 
   async function makeHome() {
     setSaving(true)

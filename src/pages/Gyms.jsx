@@ -110,7 +110,7 @@ export default function Gyms() {
     <div className="space-y-5">
       <div className="flex items-end justify-between gap-3">
         <div>
-          <p className="kicker">{gyms.length.toLocaleString()} gyms · {metros.length} metros</p>
+          <p className="kicker">{gyms.length.toLocaleString()} gyms · all 50 states</p>
           <h1 className="display text-5xl">Find a gym</h1>
           <p className="text-sm text-slate-500">Jiu-jitsu, MMA, Muay Thai, boxing, wrestling, and judo across the country.</p>
         </div>
@@ -138,11 +138,11 @@ export default function Gyms() {
         </div>
         <select className="input" value={metro} onChange={(e) => setMetro(e.target.value)} aria-label="Metro area">
           <option value="">Nearest to me</option>
-          {metros.map((m) => <option key={m}>{m}</option>)}
+          {metros.map((m) => <option key={m} value={m}>{m.length === 2 ? `${m} · other areas` : m}</option>)}
         </select>
       </div>
       <div className="flex flex-wrap gap-2">
-        {['', ...DISCIPLINES].map((d) => (
+        {['', ...DISCIPLINES, 'Martial Arts'].map((d) => (
           <Chip key={d || 'all'} active={discipline === d} onClick={() => setDiscipline(d)}>{d || 'All styles'}</Chip>
         ))}
       </div>
@@ -191,7 +191,7 @@ export default function Gyms() {
         </>
       )}
       <p className="text-center text-xs text-slate-400">
-        Gym listings include data © <a className="underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>.
+        Gym listings include data © <a className="underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> and <a className="underline" href="https://overturemaps.org" target="_blank" rel="noopener noreferrer">Overture Maps Foundation</a> (CDLA-Permissive-2.0).
       </p>
     </div>
   )

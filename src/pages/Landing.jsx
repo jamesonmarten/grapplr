@@ -289,7 +289,7 @@ export default function Landing() {
   const stats = [
     { label: 'Athletes', value: SEED_PROFILES.length, suffix: '+' },
     { label: 'Gyms listed', value: gymStats.total + SEED_GYMS.length, suffix: '+' },
-    { label: 'Metro areas', value: gymStats.metros },
+    { label: 'States + DC covered', value: gymStats.states },
     { label: 'Coach & partner reviews', value: SEED_RATINGS.length, suffix: '+' },
   ]
   const headline = ['Train', 'harder.', 'Roll', 'together.']
@@ -328,7 +328,7 @@ export default function Landing() {
                 <span className="absolute inline-flex h-full w-full animate-pulse-ring rounded-full bg-blue-400" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-blue-400" />
               </span>
-              Live in {gymStats.metros}+ metros · born in Central Florida
+              Live in all {gymStats.states - 1} states + DC · born in Central Florida
             </motion.span>
             <h1 className="display mt-6 text-7xl sm:text-8xl lg:text-[8rem]">
               {headline.map((word, i) => (

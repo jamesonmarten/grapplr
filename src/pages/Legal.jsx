@@ -61,7 +61,9 @@ export default function Legal() {
           <p>
             Public gym listings (name, address, phone, website, and hours) come from{' '}
             <a className="font-semibold text-blue-600" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>{' '}
-            contributors under the Open Database License. Listings marked “Unclaimed” are not managed by the gym. Gym owners can claim, correct, or remove a listing by emailing {mail}.
+            contributors under the Open Database License and from{' '}
+            <a className="font-semibold text-blue-600" href="https://overturemaps.org" target="_blank" rel="noopener noreferrer">Overture Maps Foundation</a>{' '}
+            places data under CDLA-Permissive-2.0. Listings marked “Unclaimed” are not managed by the gym. Gym owners can claim, correct, or remove a listing by emailing {mail}.
           </p>
         </Section>
 

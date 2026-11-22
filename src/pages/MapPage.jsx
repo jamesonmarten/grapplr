@@ -108,7 +108,7 @@ function PlaceSheet({ place, me, onClose, onRequest }) {
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className={`text-[10px] font-bold uppercase tracking-widest ${spot ? 'text-amber-500' : 'text-blue-500'}`}>
-            {spot ? (place.status === 'pending' ? 'Pending review · ' : '') + place.type : place.source === 'osm' ? 'Gym · public listing' : 'Gym on Grapplr'}
+            {spot ? (place.status === 'pending' ? 'Pending review · ' : '') + place.type : place.source === 'osm' || place.source === 'overture' ? 'Gym · public listing' : 'Gym on Grapplr'}
           </p>
           <h2 className="display mt-1 text-3xl leading-none">{place.name}</h2>
           <p className="mt-1 flex items-center gap-1 text-sm text-slate-500">
@@ -187,7 +187,7 @@ export default function MapPage() {
     const byId = new Map()
     if (layers.gyms) {
       for (const g of [...gyms, ...live]) {
-        if (g.lat != null && !byId.has(g.id)) byId.set(g.id, { ...g, kind: 'gym', pin: g.source === 'osm' ? 'gym' : 'claimed' })
+        if (g.lat != null && !byId.has(g.id)) byId.set(g.id, { ...g, kind: 'gym', pin: g.source === 'osm' || g.source === 'overture' ? 'gym' : 'claimed' })
       }
     }
     if (layers.spots) {

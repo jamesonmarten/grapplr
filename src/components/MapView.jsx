@@ -68,7 +68,7 @@ export default function MapView({ places, me, center, zoom = 11, placing, onSele
       })
     } else fallback()
     L.control.zoom({ position: 'bottomright' }).addTo(m)
-    layer.current = L.markerClusterGroup({ showCoverageOnHover: false, maxClusterRadius: 50, iconCreateFunction: clusterIcon }).addTo(m)
+    layer.current = L.markerClusterGroup({ showCoverageOnHover: false, maxClusterRadius: 50, chunkedLoading: true, iconCreateFunction: clusterIcon }).addTo(m)
     m.on('click', (e) => handlers.current.placing && handlers.current.onPlace?.({ lat: e.latlng.lat, lng: e.latlng.lng }))
     m.on('moveend', () => {
       const b = m.getBounds()

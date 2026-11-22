@@ -62,10 +62,6 @@ async function worker(lane) {
 await Promise.all(ENDPOINTS.map((_, lane) => worker(lane)))
 
 const gyms = [...all.values()].sort((a, b) => a.metro.localeCompare(b.metro) || a.name.localeCompare(b.name))
-mkdirSync('src/data', { recursive: true })
-writeFileSync('src/data/gyms.json', JSON.stringify(gyms))
-writeFileSync(
-  'src/data/gyms-stats.json',
-  JSON.stringify({ total: gyms.length, metros: new Set(gyms.map((g) => g.metro)).size, updated: new Date().toISOString().slice(0, 10) }),
-)
-console.log(`\n${gyms.length} gyms across ${METROS.length} metros`)
+mkdirSync('data', { recursive: true })
+writeFileSync('data/osm-gyms.json', JSON.stringify(gyms))
+console.log(`\n${gyms.length} OSM gyms across ${METROS.length} metros -> data/osm-gyms.json (run scripts/import-overture.mjs to build the app directory)`)
