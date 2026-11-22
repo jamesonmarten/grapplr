@@ -9,7 +9,8 @@ import BeltBadge from '../components/BeltBadge.jsx'
 import { CountUp, JournalGrid, QuoteMarquee } from '../components/Media.jsx'
 import { QUOTES } from '../lib/content.js'
 import { DISCIPLINES, beltById } from '../lib/constants.js'
-import { SEED_GYMS, SEED_PROFILES, SEED_RATINGS, seedEvents } from '../lib/seed.js'
+import { SEED_GYMS, SEED_PROFILES, SEED_RATINGS } from '../lib/seed.js'
+import gymStats from '../data/gyms-stats.json'
 
 const gymOf = (p) => SEED_GYMS.find((g) => g.id === p.gymId)
 const FIGHTERS = SEED_PROFILES.filter((p) => p.photo)
@@ -18,7 +19,7 @@ const FEATURES = [
   { icon: Handshake, title: 'Swipe for partners', body: 'Match by belt, weight, discipline, and schedule. Swipe right to roll — when it’s mutual, it’s on.' },
   { icon: Users, title: 'Build your crew', body: 'Matches and teammates in one place. Message, plan rounds, and hold each other accountable.' },
   { icon: Building2, title: 'Rep your gym', body: 'Every academy gets a free page with its roster, coaches, open mats, and events.' },
-  { icon: CalendarDays, title: 'Show up together', body: 'Open mats, sparring, seminars, and comps all over Central Florida. RSVP and bring the team.' },
+  { icon: CalendarDays, title: 'Show up together', body: 'Open mats, sparring, seminars, and comps in your city. RSVP and bring the team.' },
   { icon: Star, title: 'Rate & vouch', body: 'Members rate coaches, coaches vouch for students. Reputation earned on the mats follows you everywhere.' },
   { icon: ShieldCheck, title: 'Respect the mats', body: 'Approximate location only, one-tap report and block, zero tolerance for disrespect.' },
 ]
@@ -279,11 +280,10 @@ export default function Landing() {
   const mx = useMotionValue(50)
   const my = useMotionValue(30)
   const spotlight = useMotionTemplate`radial-gradient(600px circle at ${mx}% ${my}%, rgb(37 99 235 / 0.35), transparent 60%)`
-  const events = useMemo(seedEvents, [])
   const stats = [
     { label: 'Athletes', value: SEED_PROFILES.length, suffix: '+' },
-    { label: 'Gyms', value: SEED_GYMS.length },
-    { label: 'Open mats & events', value: events.length },
+    { label: 'Gyms listed', value: gymStats.total + SEED_GYMS.length, suffix: '+' },
+    { label: 'Metro areas', value: gymStats.metros },
     { label: 'Coach & partner reviews', value: SEED_RATINGS.length, suffix: '+' },
   ]
   const headline = ['Train', 'harder.', 'Roll', 'together.']
@@ -322,7 +322,7 @@ export default function Landing() {
                 <span className="absolute inline-flex h-full w-full animate-pulse-ring rounded-full bg-blue-400" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-blue-400" />
               </span>
-              Live in Longwood, Orlando & all of Central Florida
+              Live in {gymStats.metros}+ metros · born in Central Florida
             </motion.span>
             <h1 className="display mt-6 text-7xl sm:text-8xl lg:text-[8rem]">
               {headline.map((word, i) => (

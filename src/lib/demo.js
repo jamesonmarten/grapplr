@@ -1,6 +1,6 @@
 import { SEED_GYMS, SEED_PROFILES, SEED_RATINGS, seedEvents } from './seed.js'
 
-const KEY = 'grapplr:demo:v3'
+const KEY = 'grapplr:demo:v4'
 const threadListeners = new Map()
 const pendingReplies = new Set()
 let authListener = null

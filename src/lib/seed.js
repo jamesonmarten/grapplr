@@ -1,4 +1,5 @@
-// Demo roster for Central Florida. Deterministic so every visitor sees the same people.
+// Demo roster. Deterministic so every visitor sees the same people.
+import { METROS } from './metros.js'
 
 function at(weekday, hour, minute = 0, extraWeeks = 0) {
   const d = new Date()
@@ -165,6 +166,7 @@ const FOCUS_BY_DISCIPLINE = {
 const WEIGHTS = ['Under 150 lb', '150–170 lb', '170–190 lb', '190–210 lb', '210+ lb']
 const AVAIL = ['Early mornings', 'Lunch', 'Evenings', 'Weekends']
 const BELT_FOR = (years) => (years < 2 ? 'white' : years < 5 ? 'blue' : years < 8 ? 'purple' : years < 11 ? 'brown' : 'black')
+const goalFor = (belt) => pick(GOALS.filter((g) => belt === 'white' || !/blue belt/.test(g)))
 const STRIKING = ['MMA', 'Muay Thai', 'Boxing', 'Kickboxing']
 
 function generate() {
@@ -207,14 +209,69 @@ function generate() {
         availability: sample(AVAIL, int(1, 3)),
         likesYou: rand() < 0.6,
         joinedAt: daysAgo(int(0, 120)),
-        bio: coachGym ? pick(COACH_BIOS)(coachGym.name, years) : `${pick(GOALS)} ${pick(ASKS)}`,
+        bio: coachGym ? pick(COACH_BIOS)(coachGym.name, years) : `${goalFor(BELT_FOR(years))} ${pick(ASKS)}`,
       }),
     )
   })
   return out
 }
 
-export const SEED_PROFILES = [...HANDCRAFTED.map((p, i) => ({ ...p, joinedAt: daysAgo(30 + i * 9) })), ...generate()]
+// Demo athletes in other metros. Intentionally not attached to real directory gyms.
+function generateNational() {
+  const out = []
+  const used = new Set()
+  const metros = METROS.filter(([c]) => c !== 'Orlando')
+  const slots = [
+    ...Array.from({ length: 96 }, (_, i) => ['m', `/fighters/nm${String(i + 1).padStart(3, '0')}.jpg`]),
+    ...Array.from({ length: 130 }, (_, i) => ['w', `/fighters/nw${String(i + 1).padStart(3, '0')}.jpg`]),
+    ...Array.from({ length: 214 }, () => [rand() < 0.8 ? 'm' : 'w', '']),
+  ].sort(() => rand() - 0.5)
+
+  slots.forEach(([g, img], i) => {
+    let name
+    do name = `${pick(g === 'm' ? MALE : FEMALE)} ${pick(LAST)}`
+    while (used.has(name))
+    used.add(name)
+    const [metro, st, lat, lng] = metros[i % metros.length]
+    const coach = rand() < 0.08
+    const years = coach ? int(8, 22) : int(0, 12)
+    const disciplines = [...new Set([rand() < 0.65 ? 'BJJ' : pick(Object.keys(FOCUS_BY_DISCIPLINE)), ...(rand() < 0.35 ? [pick(Object.keys(FOCUS_BY_DISCIPLINE))] : [])])]
+    const fights = disciplines.some((d) => STRIKING.includes(d))
+    out.push(
+      person({
+        uid: `n-${String(i + 1).padStart(3, '0')}`,
+        name,
+        nickname: rand() < 0.45 ? pick(NICKNAMES) : '',
+        photo: img,
+        role: coach ? 'instructor' : 'member',
+        belt: BELT_FOR(years),
+        stripes: int(0, 4),
+        weight: g === 'w' ? pick(WEIGHTS.slice(0, 3)) : pick(WEIGHTS.slice(1)),
+        gymId: '',
+        city: `${metro}, ${st}`,
+        lat: +(lat + (rand() - 0.5) * 0.4).toFixed(2),
+        lng: +(lng + (rand() - 0.5) * 0.4).toFixed(2),
+        disciplines,
+        focus: sample([...new Set(disciplines.flatMap((d) => FOCUS_BY_DISCIPLINE[d]))], int(2, 3)),
+        record: fights && !coach && rand() < 0.6 ? `${int(0, 9)}-${int(0, 4)}` : '',
+        years,
+        availability: sample(AVAIL, int(1, 3)),
+        likesYou: rand() < 0.55,
+        joinedAt: daysAgo(int(0, 90)),
+        bio: coach
+          ? `${years} years teaching ${disciplines[0]}. Privates and small-group sessions around ${metro}. ${pick(ASKS)}`
+          : `${goalFor(BELT_FOR(years))} ${pick(ASKS)}`,
+      }),
+    )
+  })
+  return out
+}
+
+export const SEED_PROFILES = [
+  ...HANDCRAFTED.map((p, i) => ({ ...p, joinedAt: daysAgo(30 + i * 9) })),
+  ...generate(),
+  ...generateNational(),
+]
 
 const NOTES = {
   instructor: ['Best fundamentals coach around. Every detail matters.', 'Made me feel welcome from day one.', 'Tough but fair — my game leveled up fast.', 'Patient with beginners, great explanations.', 'Cornered me for my first fight. Absolute pro.', 'Classes are organized and the room is safe.'],
@@ -223,10 +280,12 @@ const NOTES = {
 
 function generateRatings() {
   const ratings = []
+  const stateOf = (p) => p.city?.split(', ').pop()
   const coaches = SEED_PROFILES.filter((p) => p.role === 'instructor')
   const members = SEED_PROFILES.filter((p) => p.role === 'member')
-  for (const target of [...coaches, ...sample(members, 30)]) {
-    const raters = sample(SEED_PROFILES.filter((p) => p.uid !== target.uid), target.role === 'instructor' ? int(4, 9) : int(1, 4))
+  for (const target of [...coaches, ...sample(members, 120)]) {
+    const nearby = SEED_PROFILES.filter((p) => p.uid !== target.uid && stateOf(p) === stateOf(target))
+    const raters = sample(nearby, target.role === 'instructor' ? int(3, 9) : int(1, 4))
     for (const from of raters) {
       ratings.push({ from: from.uid, to: target.uid, stars: rand() < 0.75 ? 5 : 4, note: rand() < 0.7 ? pick(NOTES[target.role]) : '', at: daysAgo(int(1, 90)) })
     }
@@ -236,7 +295,8 @@ function generateRatings() {
 
 export const SEED_RATINGS = generateRatings()
 
-const uidsAt = (gymId, n) => sample(SEED_PROFILES.filter((p) => !gymId || p.gymId === gymId).map((p) => p.uid), n)
+const uidsAt = (gymId, n) =>
+  sample(SEED_PROFILES.filter((p) => (gymId ? p.gymId === gymId : p.city?.endsWith(', FL'))).map((p) => p.uid), n)
 
 export const seedEvents = () => [
   { id: 'e-1', title: '5:30am Shark Tank', type: 'Open Mat', gymId: 'g-lakemary', start: at(2, 5, 30), description: 'Early rounds before work. Coffee after. All belts welcome.', hostUid: 'p-maya', rsvps: ['p-maya', 'p-jordan', ...uidsAt('g-lakemary', 6)] },

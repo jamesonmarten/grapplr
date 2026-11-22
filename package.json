@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "gyms": "node scripts/fetch-gyms.mjs",
     "icons": "node scripts/icons.mjs && capacitor-assets generate --ios --android --iconBackgroundColor '#2563eb' --splashBackgroundColor '#2563eb'",
     "sync": "vite build && cap sync",
     "ios": "vite build && cap sync ios && cap open ios",

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, CalendarClock, Check, ExternalLink, MapPin } from 'lucide-react'
+import { ArrowLeft, AtSign, CalendarClock, Check, Clock, ExternalLink, Globe, Mail, MapPin, Navigation, Phone } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import Avatar, { initials } from '../components/Avatar.jsx'
@@ -7,9 +7,60 @@ import BeltBadge from '../components/BeltBadge.jsx'
 import CoachBadge from '../components/CoachBadge.jsx'
 import Spinner from '../components/Spinner.jsx'
 import api from '../lib/api.js'
-import { webUrl } from '../lib/links.js'
+import { SUPPORT_EMAIL } from '../lib/constants.js'
+import { instagramUrl, webUrl } from '../lib/links.js'
 
 const BELT_ORDER = ['black', 'brown', 'purple', 'blue', 'white']
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i
+
+function ContactCard({ gym }) {
+  const place = [gym.address, gym.city, gym.zip].filter(Boolean).join(', ')
+  const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(gym.address ? `${gym.name} ${place}` : `${gym.lat},${gym.lng}`)}`
+  const ig = gym.instagram?.startsWith('http') ? gym.instagram : instagramUrl(gym.instagram)
+  const rows = [
+    place && { icon: MapPin, label: place, href: directions, external: true },
+    gym.phone && { icon: Phone, label: gym.phone, href: `tel:${gym.phone.replace(/[^\d+]/g, '')}` },
+    EMAIL_RE.test(gym.email ?? '') && { icon: Mail, label: gym.email, href: `mailto:${gym.email}` },
+    webUrl(gym.website) && { icon: ExternalLink, label: gym.website.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''), href: webUrl(gym.website), external: true },
+    ig && { icon: AtSign, label: 'Instagram', href: ig, external: true },
+    gym.facebook?.startsWith('http') && { icon: Globe, label: 'Facebook', href: gym.facebook, external: true },
+    gym.hours && { icon: Clock, label: gym.hours },
+  ].filter(Boolean)
+
+  return (
+    <section className="card p-5">
+      <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-slate-400">Contact</h2>
+      <ul className="space-y-2.5">
+        {rows.map(({ icon: Icon, label, href, external }) => (
+          <li key={label} className="flex items-start gap-2.5 text-sm">
+            <Icon className="mt-0.5 h-4 w-4 shrink-0 text-blue-500" />
+            {href ? (
+              <a href={href} {...(external && { target: '_blank', rel: 'noopener noreferrer' })} className="break-all text-slate-700 hover:text-blue-500">{label}</a>
+            ) : (
+              <span className="text-slate-600">{label}</span>
+            )}
+          </li>
+        ))}
+        {rows.length === 0 && <li className="text-sm text-slate-500">No contact info listed yet.</li>}
+      </ul>
+      {gym.lat != null && (
+        <a href={directions} target="_blank" rel="noopener noreferrer" className="btn btn-primary mt-4 w-full">
+          <Navigation className="h-4 w-4" /> Directions
+        </a>
+      )}
+      {gym.source === 'osm' && (
+        <div className="mt-4 border-t border-slate-200 pt-3 text-xs text-slate-400">
+          <p>Unclaimed public listing · data © <a className="underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a></p>
+          <p className="mt-1">
+            <a className="font-semibold text-blue-500" href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`Claim ${gym.name} (${gym.id})`)}`}>Own this gym? Claim it</a>
+            {' · '}
+            <a className="hover:text-slate-600" href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`Correction for ${gym.name} (${gym.id})`)}`}>Report a correction</a>
+          </p>
+        </div>
+      )}
+    </section>
+  )
+}
 
 export default function GymDetail() {
   const { id } = useParams()
@@ -44,6 +95,7 @@ export default function GymDetail() {
       (b.role === 'instructor') - (a.role === 'instructor') || BELT_ORDER.indexOf(a.belt) - BELT_ORDER.indexOf(b.belt),
   )
   const site = webUrl(gym.website)
+  const directoryOnly = gym.source === 'osm'
 
   async function makeHome() {
     setSaving(true)
@@ -68,7 +120,7 @@ export default function GymDetail() {
           </span>
           <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <h1 className="text-2xl font-bold tracking-tight">{gym.name}</h1>
+              <h1 className="display text-5xl">{gym.name}</h1>
               <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-500">
                 <span className="inline-flex items-center gap-1"><MapPin className="h-4 w-4" /> {gym.city}</span>
                 {gym.openMats && <span className="inline-flex items-center gap-1"><CalendarClock className="h-4 w-4" /> Open mat {gym.openMats}</span>}
@@ -86,6 +138,14 @@ export default function GymDetail() {
             )}
           </div>
           {gym.description && <p className="mt-4 max-w-2xl text-slate-600">{gym.description}</p>}
+          {!!gym.disciplines?.length && (
+            <div className="mt-4 flex flex-wrap gap-1.5">
+              {gym.disciplines.map((d) => (
+                <span key={d} className="rounded-md bg-blue-600 px-2 py-1 text-xs font-bold uppercase tracking-wide text-white">{d}</span>
+              ))}
+              {directoryOnly && <span className="rounded-md border border-slate-200 px-2 py-1 text-xs font-semibold text-slate-500">Unclaimed listing</span>}
+            </div>
+          )}
         </div>
       </div>
 
@@ -114,7 +174,9 @@ export default function GymDetail() {
           )}
         </section>
 
-        <section>
+        <section className="space-y-6">
+          <ContactCard gym={gym} />
+          <div>
           <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-slate-400">Upcoming</h2>
           {events.length ? (
             <ul className="space-y-3">
@@ -133,6 +195,7 @@ export default function GymDetail() {
               Nothing scheduled. <Link to="/events" className="font-semibold text-blue-600 hover:underline">Host an open mat</Link>
             </p>
           )}
+          </div>
         </section>
       </div>
     </div>

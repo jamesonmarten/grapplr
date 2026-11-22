@@ -59,8 +59,7 @@ export default function PersonCard({ person, gym, miles, teammate, rating }) {
         <p className="flex items-center gap-1.5 text-sm text-slate-500">
           <Building2 className="h-4 w-4 shrink-0 text-blue-500" />
           <span className="truncate">
-            {gym?.name ?? 'Looking for a home gym'}
-            {person.city && ` · ${person.city}`}
+            {gym ? `${gym.name}${person.city ? ` · ${person.city}` : ''}` : person.city || 'Looking for a home gym'}
           </span>
         </p>
         <div className="flex flex-wrap items-center gap-2">
