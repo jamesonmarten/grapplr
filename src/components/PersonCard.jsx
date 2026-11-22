@@ -43,6 +43,17 @@ export default function PersonCard({ person, gym, miles, teammate, rating }) {
             {first} <span className="text-blue-400">{rest.join(' ')}</span>
           </h3>
         </div>
+        {person.photoCredit && (
+          <a
+            href={person.photoCredit.page}
+            target="_blank"
+            rel="noopener noreferrer"
+            onPointerDown={(e) => e.stopPropagation()}
+            className="absolute bottom-1 right-2 max-w-[60%] truncate text-[9px] text-white/50 hover:text-white"
+          >
+            Photo: {person.photoCredit.creator} · {person.photoCredit.license}
+          </a>
+        )}
       </div>
       <div className="flex h-2 shrink-0">
         <div className="flex-1" style={{ background: belt.border ?? belt.color }} />

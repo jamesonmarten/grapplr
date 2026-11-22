@@ -1,5 +1,6 @@
 // Demo roster. Deterministic so every visitor sees the same people.
 import { METROS } from './metros.js'
+import PHOTO_CREDITS from '../data/photo-credits.json'
 
 function at(weekday, hour, minute = 0, extraWeeks = 0) {
   const d = new Date()
@@ -269,10 +270,27 @@ function generateNational() {
   return out
 }
 
+// Real profiles are a mix of headshots, rolling shots, gym and gear photos. Separate RNG keeps the roster itself stable.
+const photoRand = rng(4242)
+const SCENES = Object.entries(PHOTO_CREDITS)
+const ACTION = SCENES.filter(([, c]) => c.tag === 'm')
+const AMBIENT = SCENES.filter(([, c]) => c.tag === 'a')
+const cursor = { m: 0, a: 0 }
+
+function mixPhoto(p) {
+  const female = /\/fighters\/n?w/.test(p.photo ?? '')
+  const r = photoRand()
+  const pool = !female && r < 0.38 ? 'm' : r < (female ? 0.22 : 0.5) ? 'a' : null
+  if (!pool) return p
+  const list = pool === 'm' ? ACTION : AMBIENT
+  const [id, c] = list[cursor[pool]++ % list.length]
+  return { ...p, photo: `/fighters/${id}.webp`, photoCredit: { creator: c.creator, license: c.license, page: c.page } }
+}
+
 export const SEED_PROFILES = [
   ...HANDCRAFTED.map((p, i) => ({ ...p, joinedAt: daysAgo(30 + i * 9) })),
-  ...generate(),
-  ...generateNational(),
+  ...generate().map(mixPhoto),
+  ...generateNational().map(mixPhoto),
 ]
 
 const NOTES = {

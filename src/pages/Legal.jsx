@@ -3,6 +3,7 @@ import { ArrowLeft } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import Logo from '../components/Logo.jsx'
 import { SUPPORT_EMAIL } from '../lib/constants.js'
+import PHOTO_CREDITS from '../data/photo-credits.json'
 
 const UPDATED = 'November 19, 2026'
 
@@ -62,6 +63,21 @@ export default function Legal() {
             <a className="font-semibold text-blue-600" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>{' '}
             contributors under the Open Database License. Listings marked “Unclaimed” are not managed by the gym. Gym owners can claim, correct, or remove a listing by emailing {mail}.
           </p>
+        </Section>
+
+        <Section id="credits" title="Photo Credits">
+          <p>
+            Demo athlete headshots are AI-generated and do not depict real people. Training, gym, and gear photos are used under the licenses below via{' '}
+            <a className="font-semibold text-blue-600" href="https://commons.wikimedia.org" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>.
+            Featured people are not affiliated with Grapplr. To request removal, email {mail}.
+          </p>
+          <ul className="columns-1 gap-6 text-xs sm:columns-2">
+            {Object.entries(PHOTO_CREDITS).map(([id, c]) => (
+              <li key={id} className="break-inside-avoid">
+                <a className="text-blue-600 hover:underline" href={c.page} target="_blank" rel="noopener noreferrer">{c.title}</a> — {c.creator}, {c.license}
+              </li>
+            ))}
+          </ul>
         </Section>
 
         <Section id="support" title="Support">

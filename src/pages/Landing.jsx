@@ -457,6 +457,7 @@ export default function Landing() {
             <Link to="/terms" className="hover:text-slate-900">Terms</Link>
             <Link to="/privacy" className="hover:text-slate-900">Privacy</Link>
             <Link to="/terms#support" className="hover:text-slate-900">Support</Link>
+            <Link to="/terms#credits" className="hover:text-slate-900">Photo credits</Link>
           </nav>
           <p>© {new Date().getFullYear()} grapplr.org — built on the mats in Central Florida.</p>
         </div>

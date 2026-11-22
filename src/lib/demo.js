@@ -16,9 +16,10 @@ function load() {
       db.requests ??= []
       db.prices ??= []
       // Keep demo athletes' headshots in sync with the current seed (photos were upgraded).
-      const seedPhotos = new Map(SEED_PROFILES.map((p) => [p.uid, p.photo]))
+      const seedPhotos = new Map(SEED_PROFILES.map((p) => [p.uid, p]))
       for (const p of Object.values(db.profiles)) {
-        if (p.seed && seedPhotos.has(p.uid)) p.photo = seedPhotos.get(p.uid)
+        const s = p.seed && seedPhotos.get(p.uid)
+        if (s) Object.assign(p, { photo: s.photo, photoCredit: s.photoCredit })
       }
       return db
     } catch {
