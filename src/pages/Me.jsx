@@ -3,6 +3,7 @@ import { LogOut, Pencil, RotateCcw, Share2, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import PersonCard from '../components/PersonCard.jsx'
+import TrainingRequests from '../components/TrainingRequests.jsx'
 import { average } from '../components/Stars.jsx'
 import api, { isFirebase } from '../lib/api.js'
 import { invite } from '../lib/links.js'
@@ -46,6 +47,8 @@ export default function Me() {
             <button className="btn btn-outline" onClick={invite}><Share2 className="h-4 w-4" /> Invite training partners</button>
           </div>
         </div>
+
+        <TrainingRequests />
 
         <div className="card p-5">
           <h2 className="font-semibold">Account</h2>

@@ -62,6 +62,32 @@ service cloud.firestore {
       allow create: if signedIn() && request.resource.data.from == request.auth.uid;
     }
 
+    // Community training spots are moderated: hosts create them pending; admins approve in the console.
+    match /spots/{id} {
+      allow read: if resource.data.status == 'approved'
+        || (signedIn() && resource.data.hostUid == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.hostUid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80;
+      allow update: if signedIn() && resource.data.hostUid == request.auth.uid
+        && request.resource.data.status == resource.data.status
+        && request.resource.data.hostUid == resource.data.hostUid;
+      allow delete: if signedIn() && resource.data.hostUid == request.auth.uid;
+    }
+
+    match /trainRequests/{id} {
+      allow read: if signedIn() && (resource.data.from == request.auth.uid || resource.data.hostUid == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.note is string && request.resource.data.note.size() <= 500;
+      allow update: if signedIn() && resource.data.hostUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['accepted', 'declined'];
+      allow delete: if signedIn() && resource.data.from == request.auth.uid;
+    }
+
     match /threads/{threadId}/messages/{msgId} {
       allow read: if signedIn() && request.auth.uid in threadId.split('_');
       allow create: if signedIn()

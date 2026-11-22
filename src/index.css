@@ -51,6 +51,81 @@ html {
   color-scheme: dark;
 }
 
+/* Map pins (Leaflet divIcons live outside React, so they're styled here). */
+.leaflet-container {
+  background: #060a12;
+  font-family: var(--font-sans);
+}
+/* Standard OSM tiles, inverted into a dark "fight night" basemap. */
+.gr-tiles {
+  filter: invert(1) hue-rotate(195deg) brightness(0.85) contrast(0.9) saturate(0.6);
+}
+.gr-tiles img.leaflet-tile {
+  width: 256.5px !important;
+  height: 256.5px !important;
+}
+.leaflet-control-attribution {
+  background: rgb(6 10 18 / 0.8) !important;
+  color: #94a3b8 !important;
+}
+.leaflet-control-attribution a {
+  color: #60a5fa !important;
+}
+.leaflet-bar a {
+  background: #0d1422 !important;
+  color: #fff !important;
+  border-color: #1c2638 !important;
+}
+.gr-pin {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  font: 700 13px/1 var(--font-sans);
+  color: #fff;
+  border: 2px solid #fff;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.5);
+  transition: transform 0.15s;
+}
+.gr-pin:hover {
+  transform: scale(1.2);
+}
+.gr-pin-gym {
+  background: #2563eb;
+}
+.gr-pin-claimed {
+  background: #2563eb;
+  box-shadow: 0 0 0 4px rgb(37 99 235 / 0.35), 0 4px 14px rgb(0 0 0 / 0.5);
+}
+.gr-pin-spot {
+  background: #f59e0b;
+}
+.gr-pin-pending {
+  background: #1c2638;
+  border-style: dashed;
+  border-color: #f59e0b;
+  color: #f59e0b;
+}
+.gr-pin-me {
+  width: 18px;
+  height: 18px;
+  margin: 6px;
+  background: #22d3ee;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 8px rgb(34 211 238 / 0.25);
+}
+.gr-cluster {
+  display: grid;
+  place-items: center;
+  border-radius: 9999px;
+  background: rgb(37 99 235 / 0.85);
+  color: #fff;
+  font: 700 13px/1 var(--font-sans);
+  border: 3px solid rgb(255 255 255 / 0.7);
+  box-shadow: 0 0 0 6px rgb(37 99 235 / 0.25);
+}
+
 @layer components {
   .btn {
     @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition active:scale-[.98] disabled:pointer-events-none disabled:opacity-50;

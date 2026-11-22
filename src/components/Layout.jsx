@@ -1,4 +1,4 @@
-import { Building2, CalendarDays, Flame, Layers, UserRound, Users } from 'lucide-react'
+import { CalendarDays, Flame, Layers, Map as MapIcon, UserRound, Users } from 'lucide-react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import Avatar from './Avatar.jsx'
@@ -8,7 +8,7 @@ const NAV = [
   { to: '/feed', label: 'Home', icon: Flame },
   { to: '/discover', label: 'Discover', icon: Layers },
   { to: '/crew', label: 'Crew', icon: Users },
-  { to: '/gyms', label: 'Gyms', icon: Building2 },
+  { to: '/map', label: 'Map', icon: MapIcon },
   { to: '/events', label: 'Events', icon: CalendarDays },
   { to: '/me', label: 'Me', icon: UserRound },
 ]

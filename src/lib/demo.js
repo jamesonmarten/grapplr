@@ -1,15 +1,20 @@
-import { SEED_GYMS, SEED_PROFILES, SEED_RATINGS, seedEvents } from './seed.js'
+import { SEED_GYMS, SEED_PROFILES, SEED_RATINGS, SEED_SPOTS, seedEvents } from './seed.js'
 
 const KEY = 'grapplr:demo:v4'
 const threadListeners = new Map()
 const pendingReplies = new Set()
+const spotListeners = new Set()
+const requestListeners = new Set()
 let authListener = null
 
 function load() {
   const raw = localStorage.getItem(KEY)
   if (raw) {
     try {
-      return JSON.parse(raw)
+      const db = JSON.parse(raw)
+      db.spots ??= SEED_SPOTS
+      db.requests ??= []
+      return db
     } catch {
       // corrupted storage: fall through and reseed
     }
@@ -25,6 +30,8 @@ function load() {
     ratings: SEED_RATINGS,
     blocks: [],
     reports: [],
+    spots: SEED_SPOTS,
+    requests: [],
   }
   save(db)
   return db
@@ -173,6 +180,79 @@ export async function deleteAccount(uid) {
   db.ratings = db.ratings.filter((r) => r.from !== uid && r.to !== uid)
   save(db)
   await signOut()
+}
+
+// Training spots (realtime)
+const visibleSpots = (db, uid) => db.spots.filter((s) => s.status === 'approved' || s.hostUid === uid)
+const emitSpots = () => spotListeners.forEach((fn) => fn())
+
+export function subscribeSpots(uid, cb) {
+  const emit = () => cb(visibleSpots(load(), uid))
+  spotListeners.add(emit)
+  emit()
+  return () => spotListeners.delete(emit)
+}
+
+export async function createSpot(uid, data) {
+  const db = load()
+  const spot = { ...data, id: newId('s'), hostUid: uid, status: 'pending', createdAt: Date.now() }
+  db.spots.push(spot)
+  save(db)
+  emitSpots()
+  // Simulates the moderation queue so the demo shows a spot going live in real time.
+  setTimeout(() => {
+    const next = load()
+    const s = next.spots.find((x) => x.id === spot.id)
+    if (s) s.status = 'approved'
+    save(next)
+    emitSpots()
+  }, 4000)
+  return spot
+}
+
+// Training requests (realtime)
+const emitRequests = () => requestListeners.forEach((fn) => fn())
+
+// Demo hosts "respond" a few seconds after a request so the realtime flow is visible.
+function acceptSeeded() {
+  const db = load()
+  const due = db.requests.filter((r) => r.status === 'pending' && db.profiles[r.hostUid]?.seed && Date.now() - r.at > 2500)
+  if (!due.length) return
+  due.forEach((r) => (r.status = 'accepted'))
+  save(db)
+  emitRequests()
+}
+
+export function subscribeRequests(uid, cb) {
+  const emit = () => {
+    const { requests } = load()
+    cb({ sent: requests.filter((r) => r.from === uid), received: requests.filter((r) => r.hostUid === uid) })
+  }
+  requestListeners.add(emit)
+  emit()
+  const timer = setInterval(acceptSeeded, 1000)
+  return () => {
+    clearInterval(timer)
+    requestListeners.delete(emit)
+  }
+}
+
+export async function requestTraining(uid, data) {
+  const db = load()
+  const req = { ...data, id: newId('r'), from: uid, status: 'pending', at: Date.now() }
+  db.requests.push(req)
+  save(db)
+  emitRequests()
+  return req
+}
+
+export async function respondRequest(id, status) {
+  const db = load()
+  const req = db.requests.find((r) => r.id === id)
+  if (!req) return
+  req.status = status
+  save(db)
+  emitRequests()
 }
 
 // Messages

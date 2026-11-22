@@ -295,6 +295,36 @@ function generateRatings() {
 
 export const SEED_RATINGS = generateRatings()
 
+const SPOT_TEMPLATES = [
+  ['Sunday Park Rolls', 'Park / outdoor', 'Sun 9:00am', 'Bring a mat or a towel. No-gi, positional rounds, all levels. Weather permitting.', ['BJJ']],
+  ['Garage Mat Club', 'Garage / home mats', 'Tue & Thu 7:00pm', '400 sq ft of mats in my garage. Small group, max 6. Message first — address shared after you’re approved.', ['BJJ', 'Wrestling']],
+  ['Rec Center Open Mat', 'Rec center / school', 'Sat 12:00pm', 'Community room with wrestling mats. $5 drop-in covers the room rental.', ['BJJ', 'Judo']],
+  ['Early Bird Drilling Crew', 'Garage / home mats', 'Mon/Wed/Fri 6:00am', 'Drilling and light flow rolls before work. Coffee after.', ['BJJ']],
+  ['Beach Sparring Session', 'Park / outdoor', 'Sat 8:00am', 'Pad work and light technical sparring outdoors. Gloves required.', ['Muay Thai', 'Boxing']],
+  ['Lunch Hour Rolls', 'Other', 'Weekdays 12:00pm', 'Office building gym with puzzle mats. Message for guest pass.', ['BJJ']],
+]
+
+export const SEED_SPOTS = METROS.filter((_, i) => i % 3 === 0).map(([metro, st, lat, lng], i) => {
+  const [name, type, schedule, description, disciplines] = SPOT_TEMPLATES[i % SPOT_TEMPLATES.length]
+  const host = SEED_PROFILES.find((p) => p.city === `${metro}, ${st}` || (metro === 'Orlando' && p.city === 'Orlando, FL'))
+  const home = type === 'Garage / home mats'
+  return {
+    id: `s-${i + 1}`,
+    name: `${metro} ${name}`,
+    type,
+    schedule,
+    description,
+    disciplines,
+    city: `${metro}, ${st}`,
+    lat: +(lat + (rand() - 0.5) * 0.12).toFixed(home ? 2 : 4),
+    lng: +(lng + (rand() - 0.5) * 0.12).toFixed(home ? 2 : 4),
+    approximate: home,
+    hostUid: host?.uid ?? '',
+    status: 'approved',
+    createdAt: daysAgo(int(1, 60)),
+  }
+})
+
 const uidsAt = (gymId, n) =>
   sample(SEED_PROFILES.filter((p) => (gymId ? p.gymId === gymId : p.city?.endsWith(', FL'))).map((p) => p.uid), n)
 

@@ -171,6 +171,57 @@ export async function deleteAccount(uid) {
   await deleteUser(auth.currentUser)
 }
 
+// Training spots: approved for everyone, plus your own pending ones (two listeners to satisfy rules).
+export function subscribeSpots(uid, cb) {
+  const spots = collection(db, 'spots')
+  let approved = []
+  let mine = []
+  const emit = () => cb([...new Map([...approved, ...mine].map((s) => [s.id, s])).values()])
+  const a = onSnapshot(query(spots, where('status', '==', 'approved')), (snap) => {
+    approved = snap.docs.map(withId)
+    emit()
+  })
+  const b = onSnapshot(query(spots, where('hostUid', '==', uid)), (snap) => {
+    mine = snap.docs.map(withId)
+    emit()
+  })
+  return () => {
+    a()
+    b()
+  }
+}
+
+export async function createSpot(uid, data) {
+  const spot = { ...data, hostUid: uid, status: 'pending', createdAt: Date.now() }
+  const ref = await addDoc(collection(db, 'spots'), spot)
+  return { ...spot, id: ref.id }
+}
+
+export function subscribeRequests(uid, cb) {
+  const reqs = collection(db, 'trainRequests')
+  const state = { sent: [], received: [] }
+  const a = onSnapshot(query(reqs, where('from', '==', uid)), (snap) => {
+    state.sent = snap.docs.map(withId)
+    cb({ ...state })
+  })
+  const b = onSnapshot(query(reqs, where('hostUid', '==', uid)), (snap) => {
+    state.received = snap.docs.map(withId)
+    cb({ ...state })
+  })
+  return () => {
+    a()
+    b()
+  }
+}
+
+export async function requestTraining(uid, data) {
+  const req = { ...data, from: uid, status: 'pending', at: Date.now() }
+  const ref = await addDoc(collection(db, 'trainRequests'), req)
+  return { ...req, id: ref.id }
+}
+
+export const respondRequest = (id, status) => updateDoc(doc(db, 'trainRequests', id), { status })
+
 // Messages
 export const subscribeMessages = (threadId, cb) =>
   onSnapshot(query(collection(db, 'threads', threadId, 'messages'), orderBy('at')), (snap) =>

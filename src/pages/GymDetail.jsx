@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, AtSign, CalendarClock, Check, Clock, ExternalLink, Globe, Mail, MapPin, Navigation, Phone } from 'lucide-react'
+import { ArrowLeft, AtSign, CalendarClock, Check, Clock, ExternalLink, Globe, Mail, MapPin, Navigation, Phone, Send } from 'lucide-react'
+import { AnimatePresence } from 'framer-motion'
+import RequestTrainModal from '../components/RequestTrainModal.jsx'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import Avatar, { initials } from '../components/Avatar.jsx'
@@ -67,6 +69,7 @@ export default function GymDetail() {
   const { user, profile, saveProfile, blocked } = useAuth()
   const [data, setData] = useState(null)
   const [saving, setSaving] = useState(false)
+  const [requesting, setRequesting] = useState(false)
 
   useEffect(() => {
     Promise.all([api.getGym(id), api.listProfiles(), api.listEvents()])
@@ -134,7 +137,10 @@ export default function GymDetail() {
             {isHome ? (
               <span className="btn shrink-0 bg-blue-50 text-blue-700"><Check className="h-4 w-4" /> Your home gym</span>
             ) : (
-              <button className="btn btn-primary shrink-0" onClick={makeHome} disabled={saving}>Make this my home gym</button>
+              <div className="flex shrink-0 flex-wrap gap-2">
+                <button className="btn btn-primary" onClick={() => setRequesting(true)}><Send className="h-4 w-4" /> Request to train</button>
+                <button className="btn btn-outline" onClick={makeHome} disabled={saving}>Make home gym</button>
+              </div>
             )}
           </div>
           {gym.description && <p className="mt-4 max-w-2xl text-slate-600">{gym.description}</p>}
@@ -198,6 +204,7 @@ export default function GymDetail() {
           </div>
         </section>
       </div>
+      <AnimatePresence>{requesting && <RequestTrainModal place={{ ...gym, kind: 'gym' }} onClose={() => setRequesting(false)} />}</AnimatePresence>
     </div>
   )
 }

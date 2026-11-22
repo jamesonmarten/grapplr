@@ -29,6 +29,8 @@ export const EVENT_TYPES = ['Open Mat', 'Sparring', 'Seminar', 'Competition', 'D
 
 export const DISCIPLINES = ['BJJ', 'MMA', 'Muay Thai', 'Wrestling', 'Boxing', 'Judo', 'Kickboxing']
 
+export const SPOT_TYPES = ['Gym not listed', 'Garage / home mats', 'Park / outdoor', 'Rec center / school', 'Other']
+
 export const ROLES = [
   { id: 'member', label: 'Member', hint: 'I train and want partners' },
   { id: 'instructor', label: 'Instructor', hint: 'I coach or run classes' },

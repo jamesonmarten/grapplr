@@ -16,6 +16,7 @@ import Me from './pages/Me.jsx'
 import Athlete from './pages/Athlete.jsx'
 import Legal from './pages/Legal.jsx'
 import Feed from './pages/Feed.jsx'
+import MapPage from './pages/MapPage.jsx'
 
 function RequireAuth({ children, allowIncomplete = false }) {
   const { loading, user, profile } = useAuth()
@@ -53,6 +54,7 @@ export default function App() {
         <Route path="/crew" element={<Crew />} />
         <Route path="/crew/:uid" element={<Chat />} />
         <Route path="/athletes/:uid" element={<Athlete />} />
+        <Route path="/map" element={<MapPage />} />
         <Route path="/gyms" element={<Gyms />} />
         <Route path="/gyms/:id" element={<GymDetail />} />
         <Route path="/events" element={<Events />} />
