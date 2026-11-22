@@ -11,6 +11,8 @@ import { DISCIPLINES, SPOT_TYPES } from '../lib/constants.js'
 import { distanceMiles, formatMiles, getPosition, reverseCity, searchCities } from '../lib/geo.js'
 import { webUrl } from '../lib/links.js'
 import { searchArea } from '../lib/osm.js'
+import { fetchLiveEvents } from '../lib/liveEvents.js'
+import { LiveEventCard } from '../components/LiveEvents.jsx'
 
 const ORLANDO = [28.5384, -81.3789]
 
@@ -152,7 +154,8 @@ export default function MapPage() {
   const [spots, setSpots] = useState([])
   const [view, setView] = useState(null)
   const [discipline, setDiscipline] = useState('')
-  const [layers, setLayers] = useState({ gyms: true, spots: true })
+  const [layers, setLayers] = useState({ gyms: true, spots: true, events: true })
+  const [liveEvents, setLiveEvents] = useState([])
   const [selected, setSelected] = useState(null)
   const [requesting, setRequesting] = useState(null)
   const [placing, setPlacing] = useState(false)
@@ -167,6 +170,12 @@ export default function MapPage() {
   }, [])
 
   useEffect(() => api.subscribeSpots(user.uid, setSpots), [user.uid])
+
+  useEffect(() => {
+    fetchLiveEvents()
+      .then((d) => setLiveEvents(d.events.filter((e) => e.lat != null)))
+      .catch(() => {})
+  }, [])
 
   useEffect(() => {
     if (q.trim().length < 2) return setResults([])
@@ -184,8 +193,10 @@ export default function MapPage() {
     if (layers.spots) {
       for (const s of spots) byId.set(s.id, { ...s, kind: 'spot', pin: s.status === 'pending' ? 'pending' : 'spot' })
     }
-    return [...byId.values()].filter((p) => !discipline || p.disciplines?.includes(discipline))
-  }, [gyms, live, spots, layers, discipline])
+    const list = [...byId.values()].filter((p) => !discipline || p.disciplines?.includes(discipline))
+    if (layers.events) for (const e of liveEvents) list.push({ ...e, name: e.title, kind: 'event', pin: 'event' })
+    return list
+  }, [gyms, live, spots, layers, discipline, liveEvents])
 
   const inView = useMemo(() => {
     if (!view) return { gyms: 0, spots: 0 }
@@ -269,6 +280,7 @@ export default function MapPage() {
         <div className="pointer-events-auto -mx-3 flex gap-1.5 overflow-x-auto px-3 pb-1">
           <button onClick={() => setLayers((l) => ({ ...l, gyms: !l.gyms }))} className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-bold ${layers.gyms ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-200 bg-surface text-slate-500'}`}>● Gyms</button>
           <button onClick={() => setLayers((l) => ({ ...l, spots: !l.spots }))} className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-bold ${layers.spots ? 'border-amber-500 bg-amber-500 text-black' : 'border-slate-200 bg-surface text-slate-500'}`}>★ Training spots</button>
+          <button onClick={() => setLayers((l) => ({ ...l, events: !l.events }))} className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-bold ${layers.events ? 'border-fuchsia-500 bg-fuchsia-500 text-white' : 'border-slate-200 bg-surface text-slate-500'}`}>◆ Events</button>
           {['', ...DISCIPLINES].map((d) => (
             <button key={d || 'all'} onClick={() => setDiscipline(d)} className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold ${discipline === d ? 'border-white bg-white text-black' : 'border-slate-200 bg-surface/90 text-slate-600'}`}>
               {d || 'All styles'}
@@ -312,7 +324,14 @@ export default function MapPage() {
 
       <AnimatePresence>
         {current && !point && (
-          <PlaceSheet key={current.id} place={current} me={me} onClose={() => setSelected(null)} onRequest={() => setRequesting(current)} />
+          current.kind === 'event' ? (
+            <motion.div key={current.id} className="absolute inset-x-0 bottom-0 z-[600] p-3 sm:inset-x-auto sm:bottom-4 sm:left-4 sm:w-[420px] sm:p-0" initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 60, opacity: 0 }}>
+              <button onClick={() => setSelected(null)} className="absolute right-5 top-5 z-10 grid h-8 w-8 place-items-center rounded-full bg-black/60 text-white sm:right-2 sm:top-2" aria-label="Close"><X className="h-4 w-4" /></button>
+              <LiveEventCard e={{ ...current, miles: me ? Math.round(distanceMiles(me, current)) : null }} />
+            </motion.div>
+          ) : (
+            <PlaceSheet key={current.id} place={current} me={me} onClose={() => setSelected(null)} onRequest={() => setRequesting(current)} />
+          )
         )}
       </AnimatePresence>
       {point && (

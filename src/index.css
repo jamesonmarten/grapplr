@@ -101,6 +101,9 @@ html {
 .gr-pin-spot {
   background: #f59e0b;
 }
+.gr-pin-event {
+  background: #d946ef;
+}
 .gr-pin-pending {
   background: #1c2638;
   border-style: dashed;

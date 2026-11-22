@@ -14,6 +14,12 @@ function load() {
       const db = JSON.parse(raw)
       db.spots ??= SEED_SPOTS
       db.requests ??= []
+      db.prices ??= []
+      // Keep demo athletes' headshots in sync with the current seed (photos were upgraded).
+      const seedPhotos = new Map(SEED_PROFILES.map((p) => [p.uid, p.photo]))
+      for (const p of Object.values(db.profiles)) {
+        if (p.seed && seedPhotos.has(p.uid)) p.photo = seedPhotos.get(p.uid)
+      }
       return db
     } catch {
       // corrupted storage: fall through and reseed
@@ -32,6 +38,7 @@ function load() {
     reports: [],
     spots: SEED_SPOTS,
     requests: [],
+    prices: [],
   }
   save(db)
   return db
@@ -180,6 +187,17 @@ export async function deleteAccount(uid) {
   db.ratings = db.ratings.filter((r) => r.from !== uid && r.to !== uid)
   save(db)
   await signOut()
+}
+
+// Gym pricing (member-reported)
+export const listGymPrices = async (gymId) => load().prices.filter((p) => p.gymId === gymId).sort((a, b) => b.at - a.at)
+
+export async function reportGymPrice(uid, gymId, data) {
+  const db = load()
+  const entry = { ...data, gymId, uid, at: Date.now() }
+  db.prices.push(entry)
+  save(db)
+  return entry
 }
 
 // Training spots (realtime)

@@ -25,7 +25,7 @@ export const ARTICLES = [
     tag: 'Culture',
     title: '7 Open Mat Rules Every Visitor Should Know',
     blurb: 'Dropping in somewhere new? Here’s how to earn respect before your first round.',
-    image: '/fighters/m30.jpg',
+    image: '/fighters/m30.webp',
     minutes: 3,
     body: [
       'Introduce yourself to the coach before you step on the mat. Ask if there are any house rules.',
@@ -42,7 +42,7 @@ export const ARTICLES = [
     tag: 'Fight Prep',
     title: 'Your First Amateur MMA Fight: An 8-Week Checklist',
     blurb: 'Camp structure, sparring volume, weight management, and what to pack on fight day.',
-    image: '/fighters/m41.jpg',
+    image: '/fighters/m41.webp',
     minutes: 5,
     body: [
       'Weeks 8–6: Build your base. Technical sparring twice a week, conditioning three times, grappling every day you can.',
@@ -58,7 +58,7 @@ export const ARTICLES = [
     tag: 'Training',
     title: 'How to Find Training Partners Who Actually Make You Better',
     blurb: 'Size, skill, schedule, and style — and why your best partner might be at a different gym.',
-    image: '/fighters/w12.jpg',
+    image: '/fighters/w12.webp',
     minutes: 4,
     body: [
       'Get one partner a little better than you, one about your level, and one you can teach. All three make you better.',
@@ -73,7 +73,7 @@ export const ARTICLES = [
     tag: 'Local',
     title: 'The Central Florida Open Mat Map',
     blurb: 'From Longwood to Kissimmee — where to get rounds every day of the week.',
-    image: '/fighters/m22.jpg',
+    image: '/fighters/m22.webp',
     minutes: 2,
     body: [
       'Monday: Knights Grappling Club by UCF, 8pm — free for students.',
@@ -90,7 +90,7 @@ export const ARTICLES = [
     tag: 'Community',
     title: 'Why We Rate Coaches (and Coaches Rate Us)',
     blurb: 'Great teachers deserve to be found. Great training partners deserve a reputation.',
-    image: '/fighters/m65.jpg',
+    image: '/fighters/m65.webp',
     minutes: 2,
     body: [
       'Grapplr ratings are only open to people who actually train together — matches and teammates.',
@@ -104,7 +104,7 @@ export const ARTICLES = [
     tag: 'Mindset',
     title: 'Stuck on a Plateau? Change the Partner, Not the Plan',
     blurb: 'Same gym, same rounds, same results. Here’s how to break out.',
-    image: '/fighters/w15.jpg',
+    image: '/fighters/w15.webp',
     minutes: 3,
     body: [
       'Plateaus usually aren’t a technique problem — they’re a feedback problem. Your partners know your game too well.',

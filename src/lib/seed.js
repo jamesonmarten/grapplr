@@ -23,7 +23,7 @@ const pick = (arr) => arr[Math.floor(rand() * arr.length)]
 const int = (min, max) => min + Math.floor(rand() * (max - min + 1))
 const sample = (arr, n) => [...arr].sort(() => rand() - 0.5).slice(0, n)
 const jitter = (v) => +(v + (rand() - 0.5) * 0.06).toFixed(2)
-const photo = (g, n) => `/fighters/${g}${String(n).padStart(2, '0')}.jpg`
+const photo = (g, n) => `/fighters/${g}${String(n).padStart(2, '0')}.webp`
 
 export const SEED_GYMS = [
   { id: 'g-longwood', name: 'Longwood Jiu-Jitsu Collective', city: 'Longwood, FL', lat: 28.7, lng: -81.35, openMats: 'Sat 10:00am', disciplines: ['BJJ'], description: 'Family-first academy off 434. Gi and no-gi for all levels — beginners welcome every night.' },
@@ -221,10 +221,12 @@ function generateNational() {
   const out = []
   const used = new Set()
   const metros = METROS.filter(([c]) => c !== 'Orlando')
+  const head = (g, n) => `/fighters/n${g}${String(n).padStart(3, '0')}.webp`
   const slots = [
-    ...Array.from({ length: 96 }, (_, i) => ['m', `/fighters/nm${String(i + 1).padStart(3, '0')}.jpg`]),
-    ...Array.from({ length: 130 }, (_, i) => ['w', `/fighters/nw${String(i + 1).padStart(3, '0')}.jpg`]),
-    ...Array.from({ length: 214 }, () => [rand() < 0.8 ? 'm' : 'w', '']),
+    ...Array.from({ length: 96 }, (_, i) => ['m', head('m', i + 1)]),
+    ...Array.from({ length: 130 }, (_, i) => ['w', head('w', i + 1)]),
+    // Remaining athletes reuse portraits; spread across 44 metros, repeats are never local.
+    ...Array.from({ length: 214 }, (_, k) => (rand() < 0.8 ? ['m', head('m', ((k * 37) % 96) + 1)] : ['w', head('w', ((k * 53) % 130) + 1)])),
   ].sort(() => rand() - 0.5)
 
   slots.forEach(([g, img], i) => {

@@ -35,6 +35,7 @@ const ICONS = {
   claimed: icon('gr-pin-claimed', 'G'),
   spot: icon('gr-pin-spot', '★'),
   pending: icon('gr-pin-pending', '?'),
+  event: icon('gr-pin-event', '◆'),
 }
 
 const clusterIcon = (cluster) => {

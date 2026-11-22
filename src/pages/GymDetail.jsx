@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowLeft, AtSign, CalendarClock, Check, Clock, ExternalLink, Globe, Mail, MapPin, Navigation, Phone, Send } from 'lucide-react'
 import { AnimatePresence } from 'framer-motion'
 import RequestTrainModal from '../components/RequestTrainModal.jsx'
+import GymPricing from '../components/GymPricing.jsx'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import Avatar, { initials } from '../components/Avatar.jsx'
@@ -182,6 +183,7 @@ export default function GymDetail() {
 
         <section className="space-y-6">
           <ContactCard gym={gym} />
+          <GymPricing gymId={gym.id} website={site} />
           <div>
           <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-slate-400">Upcoming</h2>
           {events.length ? (

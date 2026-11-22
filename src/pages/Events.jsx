@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Check, MapPin, Plus, Users } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
 import Chip from '../components/Chip.jsx'
+import LiveEvents from '../components/LiveEvents.jsx'
 import Spinner from '../components/Spinner.jsx'
 import api from '../lib/api.js'
 import { EVENT_TYPES } from '../lib/constants.js'
@@ -101,10 +102,13 @@ export default function Events() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
-      <div className="flex items-end justify-between gap-3">
+      <LiveEvents />
+
+      <div className="flex items-end justify-between gap-3 pt-6">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Events</h1>
-          <p className="text-sm text-slate-500">Open mats, seminars, and comps. Show up together.</p>
+          <p className="kicker">From the community</p>
+          <h1 className="display text-4xl">Open mats & meetups</h1>
+          <p className="text-sm text-slate-500">Hosted by members and gyms on Grapplr.</p>
         </div>
         {!creating && (
           <button className="btn btn-primary" onClick={() => setCreating(true)}>

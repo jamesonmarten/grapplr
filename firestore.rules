@@ -62,6 +62,18 @@ service cloud.firestore {
       allow create: if signedIn() && request.resource.data.from == request.auth.uid;
     }
 
+    match /gymPrices/{id} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['gymId', 'uid', 'at', 'dropIn', 'monthly', 'openMat', 'note'])
+        && (!('monthly' in request.resource.data) || request.resource.data.monthly == null
+            || (request.resource.data.monthly is number && request.resource.data.monthly >= 0 && request.resource.data.monthly <= 2000))
+        && (!('dropIn' in request.resource.data) || request.resource.data.dropIn == null
+            || (request.resource.data.dropIn is number && request.resource.data.dropIn >= 0 && request.resource.data.dropIn <= 500));
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
     // Community training spots are moderated: hosts create them pending; admins approve in the console.
     match /spots/{id} {
       allow read: if resource.data.status == 'approved'

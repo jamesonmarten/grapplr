@@ -171,6 +171,18 @@ export async function deleteAccount(uid) {
   await deleteUser(auth.currentUser)
 }
 
+// Gym pricing (member-reported)
+export async function listGymPrices(gymId) {
+  const snap = await getDocs(query(collection(db, 'gymPrices'), where('gymId', '==', gymId)))
+  return snap.docs.map(withId).sort((a, b) => b.at - a.at)
+}
+
+export async function reportGymPrice(uid, gymId, data) {
+  const entry = { ...data, gymId, uid, at: Date.now() }
+  await addDoc(collection(db, 'gymPrices'), entry)
+  return entry
+}
+
 // Training spots: approved for everyone, plus your own pending ones (two listeners to satisfy rules).
 export function subscribeSpots(uid, cb) {
   const spots = collection(db, 'spots')
