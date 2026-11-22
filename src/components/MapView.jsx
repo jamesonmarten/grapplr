@@ -4,6 +4,20 @@ import 'leaflet.markercluster'
 import 'leaflet/dist/leaflet.css'
 import 'leaflet.markercluster/dist/MarkerCluster.css'
 
+const OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+const STADIA_KEY = import.meta.env.VITE_STADIA_API_KEY
+const STADIA_TILES = {
+  url: `https://tiles.stadiamaps.com/tiles/alidade_smooth_dark/{z}/{x}/{y}{r}.png?api_key=${STADIA_KEY}`,
+  options: {
+    maxZoom: 20,
+    attribution: `&copy; <a href="https://stadiamaps.com/">Stadia Maps</a> &copy; <a href="https://openmaptiles.org/">OpenMapTiles</a> ${OSM_ATTRIBUTION}`,
+  },
+}
+const OSM_TILES = {
+  url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  options: { maxZoom: 19, className: 'gr-tiles', attribution: OSM_ATTRIBUTION },
+}
+
 const icon = (cls, label = '') =>
   L.divIcon({ className: '', html: `<div class="gr-pin ${cls}">${label}</div>`, iconSize: [30, 30], iconAnchor: [15, 15] })
 
@@ -30,11 +44,18 @@ export default function MapView({ places, me, center, zoom = 11, placing, onSele
 
   useEffect(() => {
     const m = L.map(el.current, { zoomControl: false, worldCopyJump: true }).setView(center, zoom)
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      className: 'gr-tiles',
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-    }).addTo(m)
+    const fallback = () => L.tileLayer(OSM_TILES.url, OSM_TILES.options).addTo(m)
+    if (STADIA_KEY) {
+      let errors = 0
+      const stadia = L.tileLayer(STADIA_TILES.url, STADIA_TILES.options).addTo(m)
+      // Bad key or exhausted quota: swap to free OSM tiles instead of showing a blank map.
+      stadia.on('tileerror', () => {
+        if (++errors === 4) {
+          m.removeLayer(stadia)
+          fallback()
+        }
+      })
+    } else fallback()
     L.control.zoom({ position: 'bottomright' }).addTo(m)
     layer.current = L.markerClusterGroup({ showCoverageOnHover: false, maxClusterRadius: 50, iconCreateFunction: clusterIcon }).addTo(m)
     m.on('click', (e) => handlers.current.placing && handlers.current.onPlace?.({ lat: e.latlng.lat, lng: e.latlng.lng }))
