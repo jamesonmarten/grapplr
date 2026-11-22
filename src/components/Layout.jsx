@@ -1,4 +1,4 @@
-import { CalendarDays, Flame, Layers, Map as MapIcon, UserRound, Users } from 'lucide-react'
+import { CalendarDays, Dumbbell, Flame, Layers, Map as MapIcon, UserRound, Users } from 'lucide-react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import Avatar from './Avatar.jsx'
@@ -7,9 +7,10 @@ import Logo from './Logo.jsx'
 const NAV = [
   { to: '/feed', label: 'Home', icon: Flame },
   { to: '/discover', label: 'Discover', icon: Layers },
-  { to: '/crew', label: 'Crew', icon: Users },
+  { to: '/train', label: 'Train', icon: Dumbbell },
   { to: '/map', label: 'Map', icon: MapIcon },
   { to: '/events', label: 'Events', icon: CalendarDays },
+  { to: '/crew', label: 'Crew', icon: Users },
   { to: '/me', label: 'Me', icon: UserRound },
 ]
 
@@ -49,7 +50,7 @@ export default function Layout() {
       </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg md:hidden">
-        <div className="grid grid-cols-6">
+        <div className="grid grid-cols-7">
           {NAV.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}

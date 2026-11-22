@@ -7,6 +7,7 @@ import Avatar from '../components/Avatar.jsx'
 import BeltBadge from '../components/BeltBadge.jsx'
 import { CountUp, JournalGrid, QuoteMarquee } from '../components/Media.jsx'
 import Spinner from '../components/Spinner.jsx'
+import Posts from '../components/Posts.jsx'
 import Stars, { average } from '../components/Stars.jsx'
 import api from '../lib/api.js'
 import { quoteOfTheDay } from '../lib/content.js'
@@ -70,7 +71,7 @@ export default function Feed() {
       .sort((a, b) => b.at - a.at)
       .slice(0, 12)
     return {
-      people, gymById, upcoming, coaches, fresh, activity,
+      people, byId, gymById, upcoming, coaches, fresh, activity,
       newThisWeek: people.filter((p) => p.joinedAt > Date.now() - WEEK).length,
       rsvps: upcoming.reduce((n, e) => n + (e.rsvps?.length ?? 0), 0),
     }
@@ -99,8 +100,9 @@ export default function Feed() {
         </h1>
         <p className="mt-4 text-slate-500">Let’s work, {first}. Your crew is already on the mats.</p>
         <div className="mt-6 flex flex-wrap gap-2">
-          <Link to="/discover" className="btn btn-primary px-5 py-3">Find a partner <ArrowRight className="h-4 w-4" /></Link>
-          <Link to="/events" className="btn btn-outline px-5 py-3">Open mats this week</Link>
+          <Link to="/train" className="btn btn-primary px-5 py-3">Log today’s training <ArrowRight className="h-4 w-4" /></Link>
+          <Link to="/discover" className="btn btn-outline px-5 py-3">Find a partner</Link>
+          <Link to="/events" className="btn btn-outline px-5 py-3">Tournaments & open mats</Link>
         </div>
       </motion.div>
 
@@ -117,9 +119,14 @@ export default function Feed() {
       <div className="-mx-4 sm:mx-0 sm:overflow-hidden sm:rounded-2xl"><QuoteMarquee /></div>
 
       <div className="grid gap-8 lg:grid-cols-[1fr_340px]">
-        <Section kicker="Live on the mats" title="What’s happening">
+        <Section kicker="The locker room" title="Community">
+          <Posts people={view.byId} />
+        </Section>
+
+        <div className="space-y-8">
+        <Section kicker="Live on the mats" title="Activity">
           <ul className="card divide-y divide-slate-200">
-            {view.activity.map((a, i) => (
+            {view.activity.slice(0, 8).map((a, i) => (
               <motion.li
                 key={i}
                 className="flex gap-3 p-4"
@@ -163,6 +170,7 @@ export default function Feed() {
             })}
           </ul>
         </Section>
+        </div>
       </div>
 
       <Section kicker="Top rated" title="Coaches in your corner" action={<Link to="/gyms" className="text-sm font-semibold text-blue-500">Gyms</Link>}>

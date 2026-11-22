@@ -3,6 +3,7 @@ import { ArrowLeft, AtSign, CalendarClock, Check, Clock, ExternalLink, Globe, Ma
 import { AnimatePresence } from 'framer-motion'
 import RequestTrainModal from '../components/RequestTrainModal.jsx'
 import GymPricing from '../components/GymPricing.jsx'
+import GymSchedule from '../components/GymSchedule.jsx'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import Avatar, { initials } from '../components/Avatar.jsx'
@@ -77,6 +78,7 @@ export default function GymDetail() {
       .then(([gym, people, events]) => {
         setData({
           gym,
+          people: Object.fromEntries(people.map((p) => [p.uid, p])),
           members: people.filter((p) => p.gymId === id && p.uid !== user.uid && !blocked.has(p.uid)),
           events: events
             .filter((e) => e.gymId === id && new Date(e.start) > Date.now())
@@ -182,6 +184,7 @@ export default function GymDetail() {
         </section>
 
         <section className="space-y-6">
+          <GymSchedule gym={gym} people={data.people ?? {}} />
           <ContactCard gym={gym} />
           <GymPricing gymId={gym.id} website={site} />
           <div>

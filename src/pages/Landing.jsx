@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from 'framer-motion'
-import { ArrowRight, Building2, CalendarDays, Check, Flame, Handshake, Shuffle, ShieldCheck, Star, Users } from 'lucide-react'
+import { ArrowRight, Brain, Building2, CalendarDays, Check, Flame, Handshake, Map as MapIcon, MessagesSquare, Mic, Share2, Shuffle, ShieldCheck, Star, Target, Trophy, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import Logo from '../components/Logo.jsx'
@@ -17,9 +17,15 @@ const FIGHTERS = SEED_PROFILES.filter((p) => p.photo)
 
 const FEATURES = [
   { icon: Handshake, title: 'Swipe for partners', body: 'Match by belt, weight, discipline, and schedule. Swipe right to roll — when it’s mutual, it’s on.' },
+  { icon: Mic, title: 'Log rolls by voice', body: 'Say “90-minute open mat, 6 rounds, hit 2 armbars” and it’s logged. Time, intensity, partners, subs, takedowns, sweeps.' },
+  { icon: Brain, title: 'AI coach', body: 'Spots your leaks from real data — what you get caught in, where you get passed — and tells you exactly what to drill.' },
+  { icon: Target, title: 'Opponent analytics', body: 'Record vs. every partner and belt level, attack/defense scores by position, finish rate, mat-time heatmap.' },
+  { icon: Share2, title: 'Shareable recaps', body: 'One tap turns a session into a fight-poster recap for your story — or posts it to the community feed.' },
+  { icon: MessagesSquare, title: 'Community feed', body: 'Post wins, call out open mats, comment, and give an “Oss” to your teammates’ progress.' },
+  { icon: MapIcon, title: 'Live gym map', body: 'Thousands of real gyms with contact info, community training spots, and a request-to-train flow when you travel.' },
+  { icon: Trophy, title: 'Real tournaments', body: 'Live calendar of upcoming tournaments and fight nights near you, with registration links.' },
+  { icon: Building2, title: 'Gym tools', body: 'Free gym pages with class schedules, daily check-ins, roster, pricing, coaches, and events.' },
   { icon: Users, title: 'Build your crew', body: 'Matches and teammates in one place. Message, plan rounds, and hold each other accountable.' },
-  { icon: Building2, title: 'Rep your gym', body: 'Every academy gets a free page with its roster, coaches, open mats, and events.' },
-  { icon: CalendarDays, title: 'Show up together', body: 'Open mats, sparring, seminars, and comps in your city. RSVP and bring the team.' },
   { icon: Star, title: 'Rate & vouch', body: 'Members rate coaches, coaches vouch for students. Reputation earned on the mats follows you everywhere.' },
   { icon: ShieldCheck, title: 'Respect the mats', body: 'Approximate location only, one-tap report and block, zero tolerance for disrespect.' },
 ]

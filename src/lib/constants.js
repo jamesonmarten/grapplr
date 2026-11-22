@@ -39,3 +39,19 @@ export const ROLES = [
 export const REPORT_REASONS = ['Harassment or bullying', 'Inappropriate content', 'Unsafe training behavior', 'Spam or scam', 'Fake profile', 'Other']
 
 export const SUPPORT_EMAIL = 'support@grapplr.org'
+
+export const SESSION_TYPES = ['Class', 'Open mat', 'Private', 'Drilling', 'Competition', 'Sparring']
+
+export const SUBMISSIONS = [
+  'Rear naked choke', 'Armbar', 'Triangle', 'Kimura', 'Guillotine', 'Darce', 'Anaconda', 'Arm triangle',
+  'Bow and arrow', 'Cross collar choke', 'Ezekiel', 'Americana', 'Omoplata', 'Heel hook', 'Kneebar',
+  'Straight ankle lock', 'Toe hold', 'Calf slicer', 'North-south choke', 'Loop choke', 'Baseball bat choke', 'Wristlock',
+]
+
+export const POSITIONS = ['Standing', 'Closed guard', 'Open guard', 'Half guard', 'Passing', 'Side control', 'Mount', 'Back', 'Leg entanglements', 'Turtle']
+
+export const RESULTS = [
+  { id: 'win', label: 'I tapped them' },
+  { id: 'loss', label: 'They tapped me' },
+  { id: 'draw', label: 'No tap' },
+]

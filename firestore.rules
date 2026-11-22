@@ -62,6 +62,44 @@ service cloud.firestore {
       allow create: if signedIn() && request.resource.data.from == request.auth.uid;
     }
 
+    match /sessions/{id} {
+      allow read, delete: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create, update: if signedIn() && request.resource.data.uid == request.auth.uid;
+    }
+
+    match /posts/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.text is string && request.resource.data.text.size() <= 1000;
+      // Anyone can toggle only their own reaction; authors can edit or delete their post.
+      allow update: if signedIn() && (resource.data.uid == request.auth.uid
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions'])
+            && request.resource.data.reactions.diff(resource.data.reactions).affectedKeys().hasOnly([request.auth.uid])));
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+
+      match /comments/{cid} {
+        allow read: if signedIn();
+        allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+          && request.resource.data.text is string && request.resource.data.text.size() <= 500;
+        allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+      }
+    }
+
+    // Class schedules: editable by the gym's creator or instructors who list it as home gym.
+    match /schedules/{gymId} {
+      allow read: if true;
+      allow write: if signedIn() && (
+        get(/databases/$(database)/documents/gyms/$(gymId)).data.ownerUid == request.auth.uid
+        || (get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.role == 'instructor'
+            && get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.gymId == gymId));
+    }
+
+    match /checkins/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && id == request.auth.uid + '_' + request.resource.data.gymId + '_' + request.resource.data.day;
+    }
+
     match /gymPrices/{id} {
       allow read: if true;
       allow create: if signedIn()

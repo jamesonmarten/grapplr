@@ -18,6 +18,7 @@ import {
   arrayUnion,
   collection,
   deleteDoc,
+  deleteField,
   doc,
   getDoc,
   getDocs,
@@ -170,6 +171,79 @@ export async function deleteAccount(uid) {
   ])
   await deleteUser(auth.currentUser)
 }
+
+// Training log
+export async function listSessions(uid) {
+  const snap = await getDocs(query(collection(db, 'sessions'), where('uid', '==', uid)))
+  return snap.docs.map(withId)
+}
+
+export async function saveSession(uid, data) {
+  const { id, ...rest } = data
+  const session = { ...rest, uid, at: rest.at ?? Date.now() }
+  if (id) {
+    await setDoc(doc(db, 'sessions', id), session)
+    return { ...session, id }
+  }
+  const ref = await addDoc(collection(db, 'sessions'), session)
+  return { ...session, id: ref.id }
+}
+
+export const deleteSession = (_uid, id) => deleteDoc(doc(db, 'sessions', id))
+
+// Social posts. Comments live in a subcollection; reactions are a uid map on the post.
+export function subscribePosts(cb) {
+  const commentSubs = new Map()
+  let posts = []
+  const comments = {}
+  const emit = () => cb(posts.map((p) => ({ ...p, comments: comments[p.id] ?? [] })))
+  const unsub = onSnapshot(query(collection(db, 'posts'), orderBy('at', 'desc'), limit(100)), (snap) => {
+    posts = snap.docs.map(withId)
+    for (const p of posts) {
+      if (commentSubs.has(p.id)) continue
+      commentSubs.set(
+        p.id,
+        onSnapshot(query(collection(db, 'posts', p.id, 'comments'), orderBy('at')), (cs) => {
+          comments[p.id] = cs.docs.map(withId)
+          emit()
+        }),
+      )
+    }
+    emit()
+  })
+  return () => {
+    unsub()
+    commentSubs.forEach((u) => u())
+  }
+}
+
+export async function createPost(uid, data) {
+  const post = { ...data, uid, at: Date.now(), reactions: {} }
+  const ref = await addDoc(collection(db, 'posts'), post)
+  return { ...post, id: ref.id }
+}
+
+export const toggleReaction = (postId, uid, on) =>
+  updateDoc(doc(db, 'posts', postId), { [`reactions.${uid}`]: on ? true : deleteField() })
+
+export const addComment = (postId, uid, text) => addDoc(collection(db, 'posts', postId, 'comments'), { uid, text, at: Date.now() })
+
+export const deletePost = (postId) => deleteDoc(doc(db, 'posts', postId))
+
+// Gym schedule + check-ins
+export async function getSchedule(gymId) {
+  const snap = await getDoc(doc(db, 'schedules', gymId))
+  return snap.exists() ? snap.data().classes ?? [] : []
+}
+
+export const saveSchedule = (gymId, classes) => setDoc(doc(db, 'schedules', gymId), { classes, updatedAt: Date.now() })
+
+export async function listCheckins(gymId, day) {
+  const snap = await getDocs(query(collection(db, 'checkins'), where('gymId', '==', gymId), where('day', '==', day)))
+  return snap.docs.map(withId)
+}
+
+export const checkIn = (uid, gymId, day) => setDoc(doc(db, 'checkins', `${uid}_${gymId}_${day}`), { uid, gymId, day, at: Date.now() })
 
 // Gym pricing (member-reported)
 export async function listGymPrices(gymId) {

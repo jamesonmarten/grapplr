@@ -362,3 +362,61 @@ export const seedEvents = () => [
   { id: 'e-11', title: 'Women’s Open Mat', type: 'Open Mat', gymId: 'g-clermont', start: at(0, 10), description: 'All women, all levels, all gyms. Gi or no-gi.', hostUid: 'p-ana', rsvps: ['p-ana', 'p-sara', 'p-maya', 'p-lena', 'p-ellie'] },
   { id: 'e-12', title: 'Friday Night Fights: Rounds + Watch Party', type: 'Sparring', gymId: 'g-downtown', start: at(5, 19), description: 'Technical sparring at 7, fights on the big screen at 9. Bring a friend.', hostUid: uidsAt('g-downtown', 1)[0], rsvps: uidsAt('', 26) },
 ]
+
+const CLASS_TEMPLATES = [
+  ['Mon', '6:00am', 'Early Bird No-Gi', 'All levels'], ['Mon', '6:30pm', 'Fundamentals', 'Beginners'], ['Mon', '7:30pm', 'Advanced Gi', 'Blue belt+'],
+  ['Tue', '12:00pm', 'Lunch Rolls', 'All levels'], ['Tue', '6:30pm', 'No-Gi', 'All levels'], ['Wed', '6:30pm', 'Fundamentals', 'Beginners'],
+  ['Wed', '7:30pm', 'Competition Team', 'Invite only'], ['Thu', '6:30pm', 'Gi', 'All levels'], ['Fri', '6:30pm', 'Open Mat', 'All levels'],
+  ['Sat', '10:00am', 'Open Mat', 'All levels'], ['Sat', '9:00am', 'Kids', 'Ages 6–12'],
+]
+const STRIKING_CLASSES = [['Mon', '6:00pm', 'Muay Thai Fundamentals', 'All levels'], ['Tue', '7:00pm', 'MMA Sparring', 'Fighters'], ['Thu', '6:00pm', 'Boxing Technique', 'All levels'], ['Sat', '9:00am', 'Fight Team Conditioning', 'All levels']]
+
+export const DEFAULT_SCHEDULES = Object.fromEntries(
+  SEED_GYMS.map((g, i) => {
+    const base = CLASS_TEMPLATES.filter((_, k) => (k + i) % 3 !== 0)
+    const extra = g.disciplines.some((d) => ['MMA', 'Muay Thai', 'Boxing', 'Kickboxing'].includes(d)) ? STRIKING_CLASSES : []
+    return [g.id, [...base, ...extra].map(([day, time, title, level]) => ({ day, time, title, level }))]
+  }),
+)
+
+const postRand = rng(777)
+const pPick = (arr) => arr[Math.floor(postRand() * arr.length)]
+const POST_TEXT = [
+  (n) => `Hit my first ${n} in live rolling today. Months of drilling finally paid off. 🙏`,
+  () => 'Shark tank rounds at 6am. Coffee has never tasted better.',
+  () => 'Who’s going to the open mat Saturday? Looking for heavyweights to roll with.',
+  (n) => `Got caught in a ${n} three times tonight. Back to the drawing board. Tap early, train tomorrow.`,
+  () => 'Two stripes today! Huge thanks to my coaches and everyone who rolls with me. Oss.',
+  () => 'Drilled half guard sweeps for an hour. My hips hate me. My game loves me.',
+  () => 'First competition in 3 weeks. Cutting sugar, adding rounds. Let’s go.',
+  () => 'Visited a new gym this week through Grapplr — super welcoming crew. Highly recommend dropping in.',
+  (n) => `Positional sparring from back control. Finished the ${n} twice — the seatbelt grip details from last week are clicking.`,
+  () => 'Rest day. Mobility, sauna, and watching match footage.',
+  () => 'Shoutout to my training partners for the hard rounds this week. Iron sharpens iron.',
+  () => 'Looking for a lunch-hour drilling partner near downtown. DM me.',
+]
+const COMMENT_TEXT = ['Oss! 🤙', 'Let’s go!!', 'Huge, congrats', 'See you on the mats', 'I’m in for Saturday', 'Tap early, tap often 😂', 'That setup is nasty', 'Proud of you', 'Need that drill breakdown']
+const SUB_NAMES = ['armbar', 'triangle', 'rear naked choke', 'kimura', 'guillotine', 'darce', 'heel hook', 'bow and arrow']
+
+export const SEED_POSTS = (() => {
+  const fl = SEED_PROFILES.filter((p) => p.city?.endsWith(', FL'))
+  return Array.from({ length: 36 }, (_, i) => {
+    const author = pPick(fl)
+    const sub = pPick(SUB_NAMES)
+    const withRecap = postRand() < 0.55
+    const reactors = fl.filter(() => postRand() < 0.08).map((p) => p.uid)
+    const commenters = fl.filter(() => postRand() < 0.025)
+    const at = Date.now() - Math.floor(postRand() * 9 * 86400e3)
+    return {
+      id: `post-seed-${i}`,
+      uid: author.uid,
+      text: pPick(POST_TEXT)(sub),
+      at,
+      recap: withRecap
+        ? { type: pPick(['Class', 'Open mat', 'Drilling', 'Sparring']), duration: pPick([60, 75, 90, 120]), rounds: 3 + Math.floor(postRand() * 6), intensity: 5 + Math.floor(postRand() * 5), subs: postRand() < 0.6 ? [sub[0].toUpperCase() + sub.slice(1)] : [] }
+        : null,
+      reactions: Object.fromEntries(reactors.map((u) => [u, true])),
+      comments: commenters.map((c, k) => ({ id: `c-${i}-${k}`, uid: c.uid, text: pPick(COMMENT_TEXT), at: at + (k + 1) * 3600e3 })),
+    }
+  })
+})()

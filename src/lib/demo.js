@@ -1,4 +1,4 @@
-import { SEED_GYMS, SEED_PROFILES, SEED_RATINGS, SEED_SPOTS, seedEvents } from './seed.js'
+import { DEFAULT_SCHEDULES, SEED_GYMS, SEED_POSTS, SEED_PROFILES, SEED_RATINGS, SEED_SPOTS, seedEvents } from './seed.js'
 
 const KEY = 'grapplr:demo:v4'
 const threadListeners = new Map()
@@ -15,6 +15,10 @@ function load() {
       db.spots ??= SEED_SPOTS
       db.requests ??= []
       db.prices ??= []
+      db.sessions ??= []
+      db.posts ??= SEED_POSTS
+      db.schedules ??= {}
+      db.checkins ??= []
       // Keep demo athletes' headshots in sync with the current seed (photos were upgraded).
       const seedPhotos = new Map(SEED_PROFILES.map((p) => [p.uid, p]))
       for (const p of Object.values(db.profiles)) {
@@ -40,6 +44,10 @@ function load() {
     spots: SEED_SPOTS,
     requests: [],
     prices: [],
+    sessions: [],
+    posts: SEED_POSTS,
+    schedules: {},
+    checkins: [],
   }
   save(db)
   return db
@@ -188,6 +196,91 @@ export async function deleteAccount(uid) {
   db.ratings = db.ratings.filter((r) => r.from !== uid && r.to !== uid)
   save(db)
   await signOut()
+}
+
+// Training log
+export const listSessions = async (uid) => load().sessions.filter((s) => s.uid === uid)
+
+export async function saveSession(uid, data) {
+  const db = load()
+  const session = { ...data, id: data.id ?? newId('t'), uid, at: data.at ?? Date.now() }
+  db.sessions = [...db.sessions.filter((s) => s.id !== session.id), session]
+  save(db)
+  return session
+}
+
+export async function deleteSession(uid, id) {
+  const db = load()
+  db.sessions = db.sessions.filter((s) => !(s.id === id && s.uid === uid))
+  save(db)
+}
+
+// Social posts (realtime)
+const postListeners = new Set()
+const emitPosts = () => postListeners.forEach((fn) => fn())
+
+export function subscribePosts(cb) {
+  const emit = () => cb([...load().posts].sort((a, b) => b.at - a.at).slice(0, 100))
+  postListeners.add(emit)
+  emit()
+  return () => postListeners.delete(emit)
+}
+
+export async function createPost(uid, data) {
+  const db = load()
+  const post = { ...data, id: newId('post'), uid, at: Date.now(), reactions: {}, comments: [] }
+  db.posts.push(post)
+  save(db)
+  emitPosts()
+  return post
+}
+
+export async function toggleReaction(postId, uid, on) {
+  const db = load()
+  const post = db.posts.find((p) => p.id === postId)
+  if (!post) return
+  post.reactions ??= {}
+  if (on) post.reactions[uid] = true
+  else delete post.reactions[uid]
+  save(db)
+  emitPosts()
+}
+
+export async function addComment(postId, uid, text) {
+  const db = load()
+  const post = db.posts.find((p) => p.id === postId)
+  if (!post) return
+  ;(post.comments ??= []).push({ id: newId('c'), uid, text, at: Date.now() })
+  save(db)
+  emitPosts()
+}
+
+export async function deletePost(postId, uid) {
+  const db = load()
+  db.posts = db.posts.filter((p) => !(p.id === postId && p.uid === uid))
+  save(db)
+  emitPosts()
+}
+
+// Gym schedule + check-ins
+export const getSchedule = async (gymId) => load().schedules[gymId] ?? DEFAULT_SCHEDULES[gymId] ?? []
+
+export async function saveSchedule(gymId, classes) {
+  const db = load()
+  db.schedules[gymId] = classes
+  save(db)
+}
+
+export async function listCheckins(gymId, day) {
+  return load().checkins.filter((c) => c.gymId === gymId && c.day === day)
+}
+
+export async function checkIn(uid, gymId, day) {
+  const db = load()
+  if (!db.checkins.some((c) => c.uid === uid && c.gymId === gymId && c.day === day)) {
+    db.checkins.push({ uid, gymId, day, at: Date.now() })
+    save(db)
+  }
 }
 
 // Gym pricing (member-reported)

@@ -17,6 +17,7 @@ import Me from './pages/Me.jsx'
 import Athlete from './pages/Athlete.jsx'
 import Legal from './pages/Legal.jsx'
 import Feed from './pages/Feed.jsx'
+import Train from './pages/Train.jsx'
 
 const MapPage = lazy(() => import('./pages/MapPage.jsx'))
 
@@ -52,6 +53,7 @@ export default function App() {
         }
       >
         <Route path="/feed" element={<Feed />} />
+        <Route path="/train" element={<Train />} />
         <Route path="/discover" element={<Discover />} />
         <Route path="/crew" element={<Crew />} />
         <Route path="/crew/:uid" element={<Chat />} />
