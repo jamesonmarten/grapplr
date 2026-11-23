@@ -1,6 +1,6 @@
-export const isFirebase = Boolean(import.meta.env.VITE_FIREBASE_API_KEY)
+export const isLive = Boolean(import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY)
 
-const base = isFirebase ? await import('./firebase.js') : await import('./demo.js')
+const base = isLive ? await import('./supabase.js') : await import('./demo.js')
 
 // Public directory of real gyms (OpenStreetMap + Overture Maps), loaded on demand and merged with user-created gyms.
 // Compact row format written by scripts/import-overture.mjs.

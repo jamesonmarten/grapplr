@@ -3,14 +3,15 @@ import { Capacitor } from '@capacitor/core'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import Logo from '../components/Logo.jsx'
-import api, { isFirebase } from '../lib/api.js'
+import api, { isLive } from '../lib/api.js'
 import { SEED_PROFILES } from '../lib/seed.js'
 
 const ERRORS = {
-  'auth/invalid-credential': 'Email or password is incorrect.',
-  'auth/email-already-in-use': 'That email already has an account — try signing in.',
-  'auth/weak-password': 'Use at least 6 characters for your password.',
-  'auth/invalid-email': 'That email doesn’t look right.',
+  invalid_credentials: 'Email or password is incorrect.',
+  user_already_exists: 'That email already has an account — try signing in.',
+  weak_password: 'Use at least 6 characters for your password.',
+  email_address_invalid: 'That email doesn’t look right.',
+  email_not_confirmed: 'Confirm your email first — check your inbox for the link.',
 }
 
 function GoogleIcon() {
@@ -24,7 +25,7 @@ function GoogleIcon() {
   )
 }
 
-// Google blocks OAuth popups inside native webviews, so the apps use email sign-in.
+// Google OAuth redirects don't return into native webviews, so the apps use email sign-in.
 const showGoogle = !Capacitor.isNativePlatform()
 
 export default function Login() {
@@ -34,6 +35,7 @@ export default function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
 
   if (!loading && user) {
@@ -45,10 +47,12 @@ export default function Login() {
   async function run(fn) {
     setBusy(true)
     setError('')
+    setNotice('')
     try {
       await fn()
     } catch (err) {
-      if (err.code !== 'auth/popup-closed-by-user') setError(ERRORS[err.code] ?? err.message)
+      if (err.code === 'confirm_email') setNotice(err.message)
+      else setError(ERRORS[err.code] ?? err.message)
     } finally {
       setBusy(false)
     }
@@ -93,7 +97,7 @@ export default function Login() {
             {signingUp ? 'Create your account to start matching.' : 'Sign in to find your next training partner.'}
           </p>
 
-          {!isFirebase && (
+          {!isLive && (
             <div className="mt-6 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-800">
               <strong>Demo mode:</strong> any email works and data stays in this browser.
             </div>
@@ -126,8 +130,8 @@ export default function Login() {
               <input
                 id="password"
                 type="password"
-                required={isFirebase}
-                minLength={isFirebase ? 6 : undefined}
+                required={isLive}
+                minLength={isLive ? 6 : undefined}
                 autoComplete={signingUp ? 'new-password' : 'current-password'}
                 className="input"
                 value={password}
@@ -135,6 +139,7 @@ export default function Login() {
               />
             </div>
             {error && <p className="text-sm text-red-600">{error}</p>}
+            {notice && <p className="rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-800">{notice}</p>}
             <button type="submit" className="btn btn-primary w-full py-3" disabled={busy}>
               {signingUp ? 'Create account' : 'Sign in'}
             </button>

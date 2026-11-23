@@ -51,7 +51,7 @@ export default function Legal() {
             <li><strong>Approximate location:</strong> rounded to about 1 km, used only to show distance. Your exact location is never stored.</li>
             <li><strong>Activity:</strong> likes, passes, messages, ratings, RSVPs, blocks, and reports.</li>
           </ul>
-          <p>Profiles are visible to other signed-in members. Messages are visible only to participants. We never sell your data or use it for advertising or tracking. Data is stored with Google Firebase.</p>
+          <p>Profiles are visible to other signed-in members. Messages are visible only to participants. We never sell your data or use it for advertising or tracking. Data is stored with Supabase.</p>
           <p>
             <strong>Delete your account</strong> any time from <em>Me → Delete account</em>. This removes your profile and ratings you wrote. For other requests email {mail}.
           </p>

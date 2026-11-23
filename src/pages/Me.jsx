@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext.jsx'
 import PersonCard from '../components/PersonCard.jsx'
 import TrainingRequests from '../components/TrainingRequests.jsx'
 import { average } from '../components/Stars.jsx'
-import api, { isFirebase } from '../lib/api.js'
+import api, { isLive } from '../lib/api.js'
 import { invite } from '../lib/links.js'
 
 export default function Me() {
@@ -53,14 +53,14 @@ export default function Me() {
         <div className="card p-5">
           <h2 className="font-semibold">Account</h2>
           <p className="mt-1 text-sm text-slate-500">{user.email}</p>
-          {!isFirebase && (
+          {!isLive && (
             <p className="mt-3 rounded-xl bg-blue-50 px-4 py-3 text-sm text-blue-800">
-              Demo mode — everything is saved in this browser. Connect Firebase to go live with real accounts.
+              Demo mode — everything is saved in this browser. Connect Supabase to go live with real accounts.
             </p>
           )}
           <div className="mt-4 flex flex-wrap gap-2">
             <button className="btn btn-outline" onClick={signOut}><LogOut className="h-4 w-4" /> Sign out</button>
-            {!isFirebase && (
+            {!isLive && (
               <button className="btn btn-ghost" onClick={api.resetDemo}><RotateCcw className="h-4 w-4" /> Reset demo data</button>
             )}
           </div>
