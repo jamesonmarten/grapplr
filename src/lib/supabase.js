@@ -109,6 +109,12 @@ export async function getMatches(uid) {
 }
 
 // Gyms
+export async function listFeatured() {
+  const rows = must(
+    await supabase.from('featured_gyms').select('gym_id').in('status', ['active', 'trialing', 'past_due']).gt('current_period_end', Date.now()),
+  )
+  return [...new Set(rows.map((r) => r.gym_id))]
+}
 export const listGyms = async () => must(await supabase.from('gyms').select('*')).map(toGym)
 export const getGym = async (id) => toGym(must(await supabase.from('gyms').select('*').eq('id', id).maybeSingle()))
 

@@ -21,7 +21,7 @@ const ROLES = ['Owner', 'Head instructor', 'Manager / front desk']
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i
 const domainOf = (url) => webUrl(url)?.replace(/^https?:\/\/(www\.)?/i, '').split(/[/?#]/)[0].toLowerCase() ?? ''
 
-function Shell({ children }) {
+export function Shell({ children }) {
   return (
     <div className="min-h-dvh bg-surface pt-[env(safe-area-inset-top)]">
       <header className="mx-auto flex h-16 max-w-4xl items-center justify-between px-5">
@@ -223,6 +223,7 @@ function ClaimGymPage({ id }) {
               ) : (
                 <button className="btn btn-primary w-full" onClick={() => navigate('/onboarding')}>Finish your coach profile</button>
               )}
+              {!gym.featured && <Link to={`/feature/${id}`} className="btn btn-outline w-full border-amber-400/50 text-amber-300">Get Featured · $4.99/mo</Link>}
             </div>
           ) : takenByOther ? (
             <div className="card p-5 text-sm text-slate-500">

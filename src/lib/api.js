@@ -1,3 +1,5 @@
+import { Capacitor } from '@capacitor/core'
+
 export const isLive = Boolean(import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY)
 
 const base = isLive ? await import('./supabase.js') : await import('./demo.js')
@@ -37,23 +39,41 @@ export const loadDirectory = () =>
       throw err
     }))
 const isDirectoryId = (id) => /^(osm|ov)-/.test(id ?? '')
+const featuredIds = () => base.listFeatured().then((ids) => new Set(ids)).catch(() => new Set())
+const API_BASE = Capacitor.isNativePlatform() ? 'https://grapplr.org' : ''
 
 const api = {
   ...base,
   async listGyms() {
-    const [own, dir] = await Promise.all([base.listGyms(), loadDirectory()])
+    const [own, dir, featured] = await Promise.all([base.listGyms(), loadDirectory(), featuredIds()])
     // Claimed directory gyms are stored as small overlay docs keyed by the directory id.
     const claimed = new Map(own.filter((g) => isDirectoryId(g.id)).map((g) => [g.id, g]))
     return [
       ...own.filter((g) => !claimed.has(g.id)),
       ...dir.map((g) => (claimed.has(g.id) ? { ...g, ...claimed.get(g.id), source: 'claimed' } : g)),
-    ]
+    ].map((g) => (featured.has(g.id) ? { ...g, featured: true } : g))
   },
   async getGym(id) {
-    if (!isDirectoryId(id)) return base.getGym(id)
-    const [own, dir] = await Promise.all([base.getGym(id), loadDirectory()])
-    const listing = dir.find((g) => g.id === id)
-    return listing && own ? { ...listing, ...own, source: 'claimed' } : listing ?? own
+    const featured = await featuredIds()
+    const gym = await (async () => {
+      if (!isDirectoryId(id)) return base.getGym(id)
+      const [own, dir] = await Promise.all([base.getGym(id), loadDirectory()])
+      const listing = dir.find((g) => g.id === id)
+      return listing && own ? { ...listing, ...own, source: 'claimed' } : listing ?? own
+    })()
+    return gym && featured.has(gym.id) ? { ...gym, featured: true } : gym
+  },
+  // Redirects to Stripe Checkout; local dev without Stripe simulates the purchase.
+  async startFeaturedCheckout(gym) {
+    const r = await fetch(`${API_BASE}/api/checkout`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ gymId: gym.id, gymName: gym.name }),
+    }).catch(() => null)
+    const json = await r?.json().catch(() => ({}))
+    if (r?.ok && json.url) return window.location.assign(json.url)
+    if (import.meta.env.DEV && !isLive) return base.featureGym(gym.id)
+    throw new Error(json?.error ?? 'Checkout is unavailable right now. Please try again.')
   },
 }
 

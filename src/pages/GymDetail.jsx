@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, AtSign, BadgeCheck, CalendarClock, Check, Clock, ExternalLink, Globe, Mail, MapPin, Navigation, Phone, Send } from 'lucide-react'
+import { ArrowLeft, AtSign, BadgeCheck, CalendarClock, Check, Clock, Crown, ExternalLink, Globe, Mail, MapPin, Navigation, Phone, Send } from 'lucide-react'
 import { AnimatePresence } from 'framer-motion'
 import RequestTrainModal from '../components/RequestTrainModal.jsx'
 import GymPricing from '../components/GymPricing.jsx'
@@ -161,6 +161,11 @@ export default function GymDetail() {
               ))}
               {directoryOnly && <Link to={`/claim/${gym.id}`} className="rounded-md border border-slate-200 px-2 py-1 text-xs font-semibold text-slate-500 hover:border-blue-500 hover:text-blue-500">Unclaimed listing · Claim it</Link>}
               {gym.source === 'claimed' && <span className="inline-flex items-center gap-1 rounded-md bg-blue-600/15 px-2 py-1 text-xs font-bold uppercase tracking-wide text-blue-500"><BadgeCheck className="h-3.5 w-3.5" /> Verified gym</span>}
+              {gym.featured ? (
+                <span className="inline-flex items-center gap-1 rounded-md bg-amber-400 px-2 py-1 text-xs font-bold uppercase tracking-wide text-black"><Crown className="h-3.5 w-3.5" /> Featured</span>
+              ) : (
+                (directoryOnly || gym.ownerUid === user.uid) && <Link to={`/feature/${gym.id}`} className="rounded-md border border-amber-400/50 px-2 py-1 text-xs font-semibold text-amber-300 hover:bg-amber-400/10">Own this gym? Get Featured</Link>
+              )}
             </div>
           )}
         </div>

@@ -163,6 +163,18 @@ create table if not exists public.messages (
 );
 create index if not exists messages_thread_idx on public.messages (thread_id, at);
 
+-- Paid Featured listings ($4.99/mo), written only by the Stripe webhook (service role).
+create table if not exists public.featured_gyms (
+  stripe_subscription_id text primary key,
+  gym_id text not null,
+  status text not null,
+  current_period_end bigint not null default 0,
+  stripe_customer_id text,
+  email text,
+  updated_at bigint not null default public.now_ms()
+);
+create index if not exists featured_gyms_gym_idx on public.featured_gyms (gym_id);
+
 -- Helpers --------------------------------------------------------------------
 
 create or replace function public.owns_gym(gid text) returns boolean
@@ -244,6 +256,7 @@ alter table public.spots enable row level security;
 alter table public.train_requests enable row level security;
 alter table public.gym_claims enable row level security;
 alter table public.messages enable row level security;
+alter table public.featured_gyms enable row level security;
 
 do $$
 declare p record;
@@ -333,6 +346,8 @@ create policy "read thread" on public.messages for select to authenticated
 create policy "send" on public.messages for insert to authenticated
   with check (from_uid = auth.uid() and auth.uid()::text = any (string_to_array(thread_id, '_')));
 
+create policy "read featured" on public.featured_gyms for select using (true);
+
 -- Column-level limits: hosts can't approve their own spots; responders can only change status.
 revoke update on public.spots from anon, authenticated;
 grant update (name, data) on public.spots to authenticated;
@@ -342,6 +357,9 @@ revoke update on public.gyms from anon, authenticated;
 grant update (data) on public.gyms to authenticated;
 revoke update on public.events from anon, authenticated;
 grant update (data) on public.events to authenticated;
+-- Billing details stay private; the app only needs which gyms are featured and until when.
+revoke all on public.featured_gyms from anon, authenticated;
+grant select (gym_id, status, current_period_end) on public.featured_gyms to anon, authenticated;
 
 -- Realtime --------------------------------------------------------------------
 

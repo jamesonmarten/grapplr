@@ -33,6 +33,7 @@ const icon = (cls, label = '') =>
 const ICONS = {
   gym: icon('gr-pin-gym', 'G'),
   claimed: icon('gr-pin-claimed', 'G'),
+  featured: icon('gr-pin-featured', '★'),
   spot: icon('gr-pin-spot', '★'),
   pending: icon('gr-pin-pending', '?'),
   event: icon('gr-pin-event', '◆'),

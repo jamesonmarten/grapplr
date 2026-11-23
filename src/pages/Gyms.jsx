@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { CalendarClock, MapPin, Phone, Plus, Search, Users } from 'lucide-react'
+import { CalendarClock, Crown, MapPin, Phone, Plus, Search, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import Chip from '../components/Chip.jsx'
@@ -99,7 +99,9 @@ export default function Gyms() {
       .filter((g) => !metro || g.metro === metro)
       .filter((g) => !discipline || g.disciplines?.includes(discipline))
       .map((g) => ({ ...g, miles: distanceMiles(profile, g) }))
-      .sort((a, b) => (a.miles ?? 1e9) - (b.miles ?? 1e9) || (memberCounts[b.id] ?? 0) - (memberCounts[a.id] ?? 0))
+      // Paid Featured gyms lead results within ~50 miles (or when filtering a metro / searching).
+      .map((g) => ({ ...g, boosted: Boolean(g.featured && (term || metro || g.miles == null || g.miles <= 50)) }))
+      .sort((a, b) => b.boosted - a.boosted || (a.miles ?? 1e9) - (b.miles ?? 1e9) || (memberCounts[b.id] ?? 0) - (memberCounts[a.id] ?? 0))
   }, [gyms, q, metro, discipline, profile, memberCounts])
 
   useEffect(() => setShown(PAGE), [q, metro, discipline])
@@ -154,13 +156,16 @@ export default function Gyms() {
           <p className="text-xs font-semibold uppercase tracking-widest text-slate-400">{list.length.toLocaleString()} results</p>
           <div className="grid gap-4 md:grid-cols-2">
             {list.slice(0, shown).map((g) => (
-              <Link key={g.id} to={`/gyms/${g.id}`} className="card group flex gap-4 p-5 transition hover:border-blue-500">
+              <Link key={g.id} to={`/gyms/${g.id}`} className={`card group flex gap-4 p-5 transition hover:border-blue-500 ${g.featured ? 'border-amber-400/60 bg-amber-400/5' : ''}`}>
                 <span className="grid h-14 w-14 shrink-0 -skew-x-6 place-items-center rounded-2xl bg-linear-to-br from-blue-500 to-blue-950 font-display text-2xl text-white">
                   {initials(g.name)}
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2">
                     <h2 className="font-semibold text-slate-900 group-hover:text-blue-500">{g.name}</h2>
+                    {g.featured && (
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-400 px-2 py-0.5 text-xs font-bold text-black"><Crown className="h-3 w-3" /> Featured</span>
+                    )}
                     {profile.gymId === g.id && (
                       <span className="shrink-0 rounded-full bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700">Home</span>
                     )}
