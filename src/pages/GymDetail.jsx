@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, AtSign, CalendarClock, Check, Clock, ExternalLink, Globe, Mail, MapPin, Navigation, Phone, Send } from 'lucide-react'
+import { ArrowLeft, AtSign, BadgeCheck, CalendarClock, Check, Clock, ExternalLink, Globe, Mail, MapPin, Navigation, Phone, Send } from 'lucide-react'
 import { AnimatePresence } from 'framer-motion'
 import RequestTrainModal from '../components/RequestTrainModal.jsx'
 import GymPricing from '../components/GymPricing.jsx'
@@ -63,7 +63,7 @@ function ContactCard({ gym }) {
             )}
           </p>
           <p className="mt-1">
-            <a className="font-semibold text-blue-500" href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`Claim ${gym.name} (${gym.id})`)}`}>Own this gym? Claim it</a>
+            <Link className="font-semibold text-blue-500" to={`/claim/${gym.id}`}>Own this gym? Claim it free</Link>
             {' · '}
             <a className="hover:text-slate-600" href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`Correction for ${gym.name} (${gym.id})`)}`}>Report a correction</a>
           </p>
@@ -159,7 +159,8 @@ export default function GymDetail() {
               {gym.disciplines.map((d) => (
                 <span key={d} className="rounded-md bg-blue-600 px-2 py-1 text-xs font-bold uppercase tracking-wide text-white">{d}</span>
               ))}
-              {directoryOnly && <span className="rounded-md border border-slate-200 px-2 py-1 text-xs font-semibold text-slate-500">Unclaimed listing</span>}
+              {directoryOnly && <Link to={`/claim/${gym.id}`} className="rounded-md border border-slate-200 px-2 py-1 text-xs font-semibold text-slate-500 hover:border-blue-500 hover:text-blue-500">Unclaimed listing · Claim it</Link>}
+              {gym.source === 'claimed' && <span className="inline-flex items-center gap-1 rounded-md bg-blue-600/15 px-2 py-1 text-xs font-bold uppercase tracking-wide text-blue-500"><BadgeCheck className="h-3.5 w-3.5" /> Verified gym</span>}
             </div>
           )}
         </div>

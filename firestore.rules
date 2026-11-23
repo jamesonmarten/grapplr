@@ -2,6 +2,10 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
+    function ownsGym(gymId) {
+      return exists(/databases/$(database)/documents/gyms/$(gymId))
+        && get(/databases/$(database)/documents/gyms/$(gymId)).data.ownerUid == request.auth.uid;
+    }
 
     match /profiles/{uid} {
       allow read: if signedIn();
@@ -21,10 +25,32 @@ service cloud.firestore {
       allow read, write: if signedIn() && request.auth.uid == uid;
     }
 
+    // Directory ids (osm-/ov-) can only be claimed through review; admins create those docs in the console.
     match /gyms/{id} {
       allow read: if true;
-      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
-      allow update, delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid
+        && !id.matches('^(osm|ov)-.*');
+      allow update, delete: if signedIn() && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == resource.data.ownerUid;
+    }
+
+    match /gymClaims/{id} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.gymId is string && request.resource.data.gymId.size() <= 64
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80
+        && request.resource.data.email is string && request.resource.data.email.size() <= 120
+        && request.resource.data.phone is string && request.resource.data.phone.size() <= 30;
+    }
+
+    // Public count of athletes who asked to train at an unclaimed gym; only ever +1.
+    match /gymDemand/{gymId} {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['requests']) && request.resource.data.requests == 1;
+      allow update: if signedIn() && request.resource.data.keys().hasOnly(['requests'])
+        && request.resource.data.requests == resource.data.requests + 1;
     }
 
     match /events/{id} {
@@ -127,12 +153,13 @@ service cloud.firestore {
     }
 
     match /trainRequests/{id} {
-      allow read: if signedIn() && (resource.data.from == request.auth.uid || resource.data.hostUid == request.auth.uid);
+      allow read: if signedIn() && (resource.data.from == request.auth.uid || resource.data.hostUid == request.auth.uid
+        || ownsGym(resource.data.placeId));
       allow create: if signedIn()
         && request.resource.data.from == request.auth.uid
         && request.resource.data.status == 'pending'
         && request.resource.data.note is string && request.resource.data.note.size() <= 500;
-      allow update: if signedIn() && resource.data.hostUid == request.auth.uid
+      allow update: if signedIn() && (resource.data.hostUid == request.auth.uid || ownsGym(resource.data.placeId))
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
         && request.resource.data.status in ['accepted', 'declined'];
       allow delete: if signedIn() && resource.data.from == request.auth.uid;

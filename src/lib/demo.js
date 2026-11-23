@@ -19,6 +19,7 @@ function load() {
       db.posts ??= SEED_POSTS
       db.schedules ??= {}
       db.checkins ??= []
+      db.claims ??= []
       // Keep demo athletes' headshots in sync with the current seed (photos were upgraded).
       const seedPhotos = new Map(SEED_PROFILES.map((p) => [p.uid, p]))
       for (const p of Object.values(db.profiles)) {
@@ -48,6 +49,7 @@ function load() {
     posts: SEED_POSTS,
     schedules: {},
     checkins: [],
+    claims: [],
   }
   save(db)
   return db
@@ -365,6 +367,23 @@ export async function respondRequest(id, status) {
   req.status = status
   save(db)
   emitRequests()
+}
+
+// Gym claims. The demo approves instantly; production claims wait for manual verification.
+export const getGymDemand = async (gymId) => load().requests.filter((r) => r.placeId === gymId).length
+export const getMyClaim = async (uid, gymId) => load().claims.find((c) => c.uid === uid && c.gymId === gymId) ?? null
+
+export async function claimGym(uid, gym, details) {
+  const db = load()
+  const claim = { ...details, id: newId('claim'), gymId: gym.id, gymName: gym.name, uid, status: 'approved', at: Date.now() }
+  db.claims.push(claim)
+  db.gyms = [...db.gyms.filter((g) => g.id !== gym.id), { id: gym.id, ownerUid: uid, claimedAt: Date.now() }]
+  db.requests.forEach((r) => {
+    if (r.placeId === gym.id && !r.hostUid) r.hostUid = uid
+  })
+  save(db)
+  emitRequests()
+  return claim
 }
 
 // Messages

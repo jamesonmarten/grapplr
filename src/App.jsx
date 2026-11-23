@@ -18,6 +18,7 @@ import Athlete from './pages/Athlete.jsx'
 import Legal from './pages/Legal.jsx'
 import Feed from './pages/Feed.jsx'
 import Train from './pages/Train.jsx'
+import ClaimGym from './pages/ClaimGym.jsx'
 
 const MapPage = lazy(() => import('./pages/MapPage.jsx'))
 
@@ -37,6 +38,8 @@ export default function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/terms" element={<Legal />} />
       <Route path="/privacy" element={<Legal />} />
+      <Route path="/claim" element={<ClaimGym />} />
+      <Route path="/claim/:id" element={<ClaimGym />} />
       <Route
         path="/onboarding"
         element={

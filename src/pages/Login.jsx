@@ -37,7 +37,9 @@ export default function Login() {
   const [busy, setBusy] = useState(false)
 
   if (!loading && user) {
-    return <Navigate to={profile?.name ? (location.state?.from ?? '/feed') : '/onboarding'} replace />
+    const from = location.state?.from
+    // Gym owners finish their claim before the athlete onboarding.
+    return <Navigate to={profile?.name || from?.startsWith('/claim') ? (from ?? '/feed') : '/onboarding'} replace />
   }
 
   async function run(fn) {

@@ -429,8 +429,8 @@ export default function Landing() {
           <div className="relative">
             <p className="text-xs font-bold uppercase tracking-[0.25em] text-white/70">For gyms & coaches</p>
             <h2 className="display mt-2 text-5xl text-white md:text-6xl">Fill your mats. Grow your team.</h2>
-            <p className="mt-4 text-white/80">Grapplr helps your members find partners inside your walls first — and puts your academy in front of every grappler and fighter in the area.</p>
-            <Link to={cta} className="btn mt-8 bg-white px-6 py-3 text-base text-blue-600 hover:bg-white/90">List your gym free</Link>
+            <p className="mt-4 text-white/80">Your gym is already listed — and athletes are already requesting to train there. Claim your free page to answer them, post your schedule, and put your academy in front of every grappler and fighter in the area.</p>
+            <Link to="/claim" className="btn mt-8 bg-white px-6 py-3 text-base text-blue-600 hover:bg-white/90">Claim your gym free</Link>
           </div>
           <ul className="relative space-y-3">
             {['Free gym page with roster and schedule', 'Post open mats, sparring, seminars, and comps', 'Coaches collect reviews from real students', 'Welcome drop-ins, travelers, and fighters in camp', 'Turn new members into lifelong teammates'].map((perk, i) => (
@@ -460,6 +460,7 @@ export default function Landing() {
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 text-sm text-slate-500 md:flex-row">
           <Logo />
           <nav className="flex gap-5">
+            <Link to="/claim" className="hover:text-slate-900">For gyms</Link>
             <Link to="/terms" className="hover:text-slate-900">Terms</Link>
             <Link to="/privacy" className="hover:text-slate-900">Privacy</Link>
             <Link to="/terms#support" className="hover:text-slate-900">Support</Link>

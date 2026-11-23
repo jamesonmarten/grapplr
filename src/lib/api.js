@@ -42,11 +42,18 @@ const api = {
   ...base,
   async listGyms() {
     const [own, dir] = await Promise.all([base.listGyms(), loadDirectory()])
-    return [...own, ...dir]
+    // Claimed directory gyms are stored as small overlay docs keyed by the directory id.
+    const claimed = new Map(own.filter((g) => isDirectoryId(g.id)).map((g) => [g.id, g]))
+    return [
+      ...own.filter((g) => !claimed.has(g.id)),
+      ...dir.map((g) => (claimed.has(g.id) ? { ...g, ...claimed.get(g.id), source: 'claimed' } : g)),
+    ]
   },
   async getGym(id) {
-    if (isDirectoryId(id)) return (await loadDirectory()).find((g) => g.id === id) ?? null
-    return base.getGym(id)
+    if (!isDirectoryId(id)) return base.getGym(id)
+    const [own, dir] = await Promise.all([base.getGym(id), loadDirectory()])
+    const listing = dir.find((g) => g.id === id)
+    return listing && own ? { ...listing, ...own, source: 'claimed' } : listing ?? own
   },
 }
 

@@ -23,6 +23,7 @@ import {
   getDoc,
   getDocs,
   getFirestore,
+  increment,
   limit,
   onSnapshot,
   orderBy,
@@ -285,28 +286,68 @@ export async function createSpot(uid, data) {
 
 export function subscribeRequests(uid, cb) {
   const reqs = collection(db, 'trainRequests')
-  const state = { sent: [], received: [] }
+  const state = { sent: [], hosted: [], gyms: {} }
+  const emit = () => {
+    const received = new Map([...state.hosted, ...Object.values(state.gyms).flat()].map((r) => [r.id, r]))
+    cb({ sent: state.sent, received: [...received.values()] })
+  }
   const a = onSnapshot(query(reqs, where('from', '==', uid)), (snap) => {
     state.sent = snap.docs.map(withId)
-    cb({ ...state })
+    emit()
   })
   const b = onSnapshot(query(reqs, where('hostUid', '==', uid)), (snap) => {
-    state.received = snap.docs.map(withId)
-    cb({ ...state })
+    state.hosted = snap.docs.map(withId)
+    emit()
+  })
+  // Gym owners also see requests made before they claimed the listing.
+  let stopped = false
+  const gymSubs = []
+  getDocs(query(collection(db, 'gyms'), where('ownerUid', '==', uid))).then((snap) => {
+    if (stopped) return
+    for (const g of snap.docs) {
+      gymSubs.push(
+        onSnapshot(query(reqs, where('placeId', '==', g.id)), (s) => {
+          state.gyms[g.id] = s.docs.map(withId)
+          emit()
+        }),
+      )
+    }
   })
   return () => {
+    stopped = true
     a()
     b()
+    gymSubs.forEach((u) => u())
   }
 }
 
 export async function requestTraining(uid, data) {
   const req = { ...data, from: uid, status: 'pending', at: Date.now() }
   const ref = await addDoc(collection(db, 'trainRequests'), req)
+  if (!data.hostUid && data.placeKind === 'gym') {
+    await setDoc(doc(db, 'gymDemand', data.placeId), { requests: increment(1) }, { merge: true }).catch(console.error)
+  }
   return { ...req, id: ref.id }
 }
 
 export const respondRequest = (id, status) => updateDoc(doc(db, 'trainRequests', id), { status })
+
+// Gym claims are reviewed manually; approval = creating gyms/{directoryId} with ownerUid.
+export async function getGymDemand(gymId) {
+  const snap = await getDoc(doc(db, 'gymDemand', gymId))
+  return snap.exists() ? snap.data().requests ?? 0 : 0
+}
+
+export async function getMyClaim(uid, gymId) {
+  const snap = await getDocs(query(collection(db, 'gymClaims'), where('uid', '==', uid), where('gymId', '==', gymId), limit(1)))
+  return snap.empty ? null : withId(snap.docs[0])
+}
+
+export async function claimGym(uid, gym, details) {
+  const claim = { ...details, gymId: gym.id, gymName: gym.name, gymCity: gym.city ?? '', uid, status: 'pending', at: Date.now() }
+  const ref = await addDoc(collection(db, 'gymClaims'), claim)
+  return { ...claim, id: ref.id }
+}
 
 // Messages
 export const subscribeMessages = (threadId, cb) =>

@@ -1,3 +1,9 @@
+import { Capacitor } from '@capacitor/core'
+
+const PROD = 'https://grapplr-bice.vercel.app'
+export const appUrl = (path) => `${Capacitor.isNativePlatform() ? PROD : window.location.origin}${path}`
+export const claimUrl = (gymId) => appUrl(`/claim/${encodeURIComponent(gymId)}`)
+
 export const webUrl = (url) => (!url ? null : /^https?:\/\//i.test(url) ? url : `https://${url}`)
 
 export const instagramUrl = (handle) =>
