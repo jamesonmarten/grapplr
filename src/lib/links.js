@@ -1,6 +1,6 @@
 import { Capacitor } from '@capacitor/core'
 
-const PROD = 'https://grapplr-bice.vercel.app'
+const PROD = 'https://grapplr.org'
 export const appUrl = (path) => `${Capacitor.isNativePlatform() ? PROD : window.location.origin}${path}`
 export const claimUrl = (gymId) => appUrl(`/claim/${encodeURIComponent(gymId)}`)
 

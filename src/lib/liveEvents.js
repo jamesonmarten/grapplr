@@ -1,6 +1,6 @@
 import { Capacitor } from '@capacitor/core'
 
-const PROD = 'https://grapplr-bice.vercel.app'
+const PROD = 'https://grapplr.org'
 // Native apps and local dev have no /api of their own, so they call the deployed functions.
 const API_BASE = import.meta.env.VITE_API_BASE ?? (Capacitor.isNativePlatform() || import.meta.env.DEV ? PROD : '')
 

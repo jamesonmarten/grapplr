@@ -2,7 +2,7 @@
 // Usage: node scripts/outreach.mjs [baseUrl] [state]   e.g. node scripts/outreach.mjs https://grapplr.org FL
 import fs from 'node:fs'
 
-const [base = 'https://grapplr-bice.vercel.app', state] = process.argv.slice(2)
+const [base = 'https://grapplr.org', state] = process.argv.slice(2)
 const { disciplines, metros, cities, rows } = JSON.parse(fs.readFileSync('public/data/gyms.json', 'utf8'))
 
 const phone = (p) => (/^\d{10}$/.test(p) ? `(${p.slice(0, 3)}) ${p.slice(3, 6)}-${p.slice(6)}` : p)

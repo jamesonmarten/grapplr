@@ -12,7 +12,7 @@ import { shareRecap } from '../lib/recap.js'
 import { coachReply, insights, summarize } from '../lib/training.js'
 import { Capacitor } from '@capacitor/core'
 
-const API_BASE = import.meta.env.VITE_API_BASE ?? (Capacitor.isNativePlatform() || import.meta.env.DEV ? 'https://grapplr-bice.vercel.app' : '')
+const API_BASE = import.meta.env.VITE_API_BASE ?? (Capacitor.isNativePlatform() || import.meta.env.DEV ? 'https://grapplr.org' : '')
 
 function StatTile({ icon: Icon, label, value, sub }) {
   return (
