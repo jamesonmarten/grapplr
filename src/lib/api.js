@@ -1,6 +1,9 @@
 import { Capacitor } from '@capacitor/core'
 
-export const isLive = Boolean(import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY)
+export const isLive = Boolean(
+  (import.meta.env.VITE_SUPABASE_URL || import.meta.env.NEXT_PUBLIC_SUPABASE_URL) &&
+    (import.meta.env.VITE_SUPABASE_ANON_KEY || import.meta.env.NEXT_PUBLIC_SUPABASE_ANON_KEY),
+)
 
 const base = isLive ? await import('./supabase.js') : await import('./demo.js')
 
