@@ -26,7 +26,8 @@ function GoogleIcon() {
 }
 
 // Google OAuth redirects don't return into native webviews, so the apps use email sign-in.
-const showGoogle = !Capacitor.isNativePlatform()
+// Set VITE_ENABLE_GOOGLE=true after enabling the Google provider in Supabase; demo mode always shows it.
+const showGoogle = !Capacitor.isNativePlatform() && (!isLive || import.meta.env.VITE_ENABLE_GOOGLE === 'true')
 
 export default function Login() {
   const { loading, user, profile } = useAuth()
