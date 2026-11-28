@@ -30,6 +30,19 @@ npm run dev
 7. Approve community spots by setting `status = 'approved'` in Table Editor → `spots`.
 8. Review user reports in the `reports` table daily (App Store requirement).
 
+## Organic growth (SEO + referrals)
+
+- **Public gym directory:** `/martial-arts` → `/martial-arts/{state}` → `/martial-arts/{state}/{city}` (+ `/bjj`, `/mma`, `/muay-thai`, …) and `/gym/{id}/{slug}` for every gym. Server-rendered by `api/seo.js` (no login, cached at the edge) with structured data, so search engines can index ~41k pages.
+- **Sitemaps:** `npm run build` writes `dist/sitemap.xml` plus `dist/sitemaps/*`.
+- **Referrals:** `?ref=` / `utm_source` / referring site are captured on first visit and saved to the profile as `joinedVia` at signup. Invite, recap, and gym-share links include the sharer's id (`referredBy`).
+
+After each production deploy:
+1. `vercel --prod` (or push to main if Git deploys are on)
+2. `npm run indexnow` submits all URLs to Bing/DuckDuckGo/Yahoo/Yandex
+3. Once: verify grapplr.org in [Google Search Console](https://search.google.com/search-console) and submit `https://grapplr.org/sitemap.xml`; do the same in [Bing Webmaster Tools](https://www.bing.com/webmasters) (it can import from Google)
+
+See who joined from where: `select data->'joinedVia'->>'source' as source, count(*) from profiles group by 1 order by 2 desc;`
+
 ## Mobile apps
 
 Native builds require the Supabase keys in `.env.local`; `npm run check:native` blocks demo-mode store builds.
