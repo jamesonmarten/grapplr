@@ -1,6 +1,6 @@
 # Grapplr MMA Connect
 
-Find training partners, build your crew, and rep your gym. Launching in Longwood, Orlando & Central Florida.
+MMA training networking tool. Find training partners, build your crew, and rep your gym. Launching in Longwood, Orlando & Central Florida.
 
 One React codebase ships to **web** (Vercel), **iOS**, and **Android** (Capacitor).
 
