@@ -127,13 +127,22 @@ function Analytics({ s }) {
   )
 }
 
+const AI_CONSENT_KEY = 'grapplr.aiCoachConsent'
+
 function Coach({ s, profile }) {
   const tips = useMemo(() => insights(s, profile), [s, profile])
   const [messages, setMessages] = useState([{ from: 'coach', text: `Oss ${profile.name.split(' ')[0]}! Ask me about escapes, comp prep, your submission leaks, cardio — anything. I use your logged rounds to answer.` }])
   const [q, setQ] = useState('')
   const [busy, setBusy] = useState(false)
+  const [aiConsent, setAiConsent] = useState(() => localStorage.getItem(AI_CONSENT_KEY))
   const endRef = useRef(null)
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), [messages])
+  const decideAi = (value) => {
+    localStorage.setItem(AI_CONSENT_KEY, value)
+    setAiConsent(value)
+  }
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+  }, [messages])
 
   async function ask(e) {
     e.preventDefault()
@@ -143,7 +152,7 @@ function Coach({ s, profile }) {
     setMessages((m) => [...m, { from: 'me', text: question }])
     setBusy(true)
     let reply = ''
-    try {
+    if (aiConsent === 'yes') try {
       const { byPartner, days, intensity, ...compact } = s
       const r = await fetch(`${API_BASE}/api/coach`, {
         method: 'POST',
@@ -178,9 +187,27 @@ function Coach({ s, profile }) {
           {busy && <p className="w-16 animate-pulse rounded-2xl bg-slate-100 px-3 py-2 text-sm">…</p>}
           <div ref={endRef} />
         </div>
+        {!aiConsent && (
+          <div className="border-t border-slate-200 p-3 text-xs text-slate-600">
+            <p>
+              <strong>Use the AI coach?</strong> Your question plus your belt, weight class, disciplines, years training, and logged-session stats are sent to
+              OpenAI to write a reply. Your name, email, and location are not shared, and OpenAI doesn’t use this data to train models.{' '}
+              <Link to="/privacy" className="font-semibold text-blue-500">Privacy</Link>
+            </p>
+            <div className="mt-2 flex gap-2">
+              <button type="button" className="btn btn-primary px-3 py-1.5 text-xs" onClick={() => decideAi('yes')}>Allow AI coach</button>
+              <button type="button" className="btn btn-ghost px-3 py-1.5 text-xs" onClick={() => decideAi('no')}>Use offline coach</button>
+            </div>
+          </div>
+        )}
+        {aiConsent && (
+          <button type="button" className="border-t border-slate-200 px-3 py-1 text-left text-[11px] text-slate-400" onClick={() => decideAi(aiConsent === 'yes' ? 'no' : 'yes')}>
+            {aiConsent === 'yes' ? 'AI coach on (OpenAI) · turn off' : 'Offline coach · turn on AI coach'}
+          </button>
+        )}
         <form onSubmit={ask} className="flex gap-2 border-t border-slate-200 p-2">
           <input className="input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="How do I stop getting passed?" maxLength={500} />
-          <button className="btn btn-primary px-3" disabled={busy || !q.trim()} aria-label="Send"><Send className="h-4 w-4" /></button>
+          <button className="btn btn-primary px-3" disabled={busy || !q.trim() || !aiConsent} aria-label="Send"><Send className="h-4 w-4" /></button>
         </form>
       </section>
     </div>

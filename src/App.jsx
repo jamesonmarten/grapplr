@@ -41,7 +41,7 @@ export default function App() {
       <Route path="/privacy" element={<Legal />} />
       <Route path="/claim" element={<ClaimGym />} />
       <Route path="/claim/:id" element={<ClaimGym />} />
-      <Route path="/feature/:id" element={<FeatureGym />} />
+      {!Capacitor.isNativePlatform() && <Route path="/feature/:id" element={<FeatureGym />} />}
       <Route
         path="/onboarding"
         element={

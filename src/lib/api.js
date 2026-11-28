@@ -1,4 +1,5 @@
 import { Capacitor } from '@capacitor/core'
+import { assertClean } from './moderation.js'
 
 export const isLive = Boolean(
   (import.meta.env.VITE_SUPABASE_URL || import.meta.env.NEXT_PUBLIC_SUPABASE_URL) &&
@@ -45,8 +46,23 @@ const isDirectoryId = (id) => /^(osm|ov)-/.test(id ?? '')
 const featuredIds = () => base.listFeatured().then((ids) => new Set(ids)).catch(() => new Set())
 const API_BASE = Capacitor.isNativePlatform() ? 'https://grapplr.org' : ''
 
+const textIn = (value) =>
+  typeof value === 'string'
+    ? /^(data:|https?:\/\/)/i.test(value) ? [] : [value]
+    : value && typeof value === 'object'
+      ? Object.values(value).flatMap(textIn)
+      : []
+
+// Every user-generated write is screened before it reaches the backend.
+const screened = (fn) => (...args) => {
+  assertClean(...textIn(args))
+  return fn(...args)
+}
+const UGC_WRITES = ['saveProfile', 'createGym', 'createEvent', 'rate', 'createPost', 'addComment', 'saveSchedule', 'reportGymPrice', 'createSpot', 'requestTraining', 'sendMessage', 'claimGym']
+
 const api = {
   ...base,
+  ...Object.fromEntries(UGC_WRITES.filter((k) => base[k]).map((k) => [k, screened(base[k])])),
   async listGyms() {
     const [own, dir, featured] = await Promise.all([base.listGyms(), loadDirectory(), featuredIds()])
     // Claimed directory gyms are stored as small overlay docs keyed by the directory id.

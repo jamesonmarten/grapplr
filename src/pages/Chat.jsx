@@ -31,8 +31,12 @@ export default function Chat() {
   async function send(value) {
     const body = value.trim()
     if (!body) return
-    setText('')
-    await api.sendMessage(threadId, user.uid, body)
+    try {
+      await api.sendMessage(threadId, user.uid, body)
+      setText('')
+    } catch (err) {
+      alert(err.message)
+    }
   }
 
   if (other === undefined) return <Spinner />

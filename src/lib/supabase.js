@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import { appUrl } from './links.js'
 
 const env = import.meta.env
 const supabase = createClient(env.VITE_SUPABASE_URL || env.NEXT_PUBLIC_SUPABASE_URL, env.VITE_SUPABASE_ANON_KEY || env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
@@ -64,7 +65,7 @@ export const signInWithGoogle = async () =>
 export const signInWithEmail = async (email, password) => must(await supabase.auth.signInWithPassword({ email, password }))
 
 export async function signUpWithEmail(email, password) {
-  const data = must(await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/login` } }))
+  const data = must(await supabase.auth.signUp({ email, password, options: { emailRedirectTo: appUrl('/login') } }))
   if (!data.session) throw Object.assign(new Error('Check your email to confirm your account, then sign in.'), { code: 'confirm_email' })
   return data
 }

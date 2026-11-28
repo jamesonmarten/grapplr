@@ -1,6 +1,8 @@
 import { Capacitor } from '@capacitor/core'
 
 const PROD = 'https://grapplr.org'
+// Paid featured listings are sold on the web only; native builds never show them (App Store 3.1.1).
+export const isNative = Capacitor.isNativePlatform()
 export const appUrl = (path) => `${Capacitor.isNativePlatform() ? PROD : window.location.origin}${path}`
 export const claimUrl = (gymId) => appUrl(`/claim/${encodeURIComponent(gymId)}`)
 

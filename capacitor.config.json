@@ -9,6 +9,11 @@
     "SplashScreen": {
       "launchAutoHide": true,
       "backgroundColor": "#2563eb"
+    },
+    "SystemBars": {
+      "style": "DARK",
+      "insetsHandling": "css"
     }
-  }
+  },
+  "backgroundColor": "#060a12"
 }

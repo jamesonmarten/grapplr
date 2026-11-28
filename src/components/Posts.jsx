@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Clock, Flame, MessageCircle, Send, Swords, Trash2 } from 'lucide-react'
+import { Clock, Flag, Flame, MessageCircle, Send, Swords, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import Avatar from './Avatar.jsx'
@@ -36,9 +36,17 @@ function Recap({ r }) {
   )
 }
 
-function PostCard({ post, author, people, me }) {
+async function reportContent(me, kind, id, text) {
+  const details = window.prompt(`Report this ${kind}? Tell us what's wrong (optional). Our team reviews reports within 24 hours.`)
+  if (details === null) return
+  await api.report(me, `${kind}:${id}`, `Objectionable ${kind}`, `${details.trim()}\n---\n${text}`.slice(0, 1000))
+  alert('Thanks. We’ll review this within 24 hours. You can also block this athlete from their profile.')
+}
+
+function PostCard({ post, author, people, me, blocked }) {
   const [open, setOpen] = useState(false)
   const [text, setText] = useState('')
+  const comments = (post.comments ?? []).filter((c) => !blocked?.has(c.uid))
   const reacted = !!post.reactions?.[me]
   const count = Object.keys(post.reactions ?? {}).length
 
@@ -46,8 +54,12 @@ function PostCard({ post, author, people, me }) {
     e.preventDefault()
     const body = text.trim()
     if (!body) return
-    setText('')
-    await api.addComment(post.id, me, body.slice(0, 500))
+    try {
+      await api.addComment(post.id, me, body.slice(0, 500))
+      setText('')
+    } catch (err) {
+      alert(err.message)
+    }
   }
 
   return (
@@ -66,23 +78,32 @@ function PostCard({ post, author, people, me }) {
               <motion.span key={String(reacted)} initial={{ scale: 0.5 }} animate={{ scale: 1 }}>🤙</motion.span> Oss{count ? ` · ${count}` : ''}
             </button>
             <button onClick={() => setOpen((o) => !o)} className="inline-flex items-center gap-1.5 font-semibold text-slate-500 hover:text-white">
-              <MessageCircle className="h-4 w-4" /> {post.comments?.length || ''} Comment
+              <MessageCircle className="h-4 w-4" /> {comments.length || ''} Comment
             </button>
-            {post.uid === me && (
+            {post.uid === me ? (
               <button onClick={() => window.confirm('Delete this post?') && api.deletePost(post.id, me)} className="ml-auto text-slate-400 hover:text-red-500" aria-label="Delete post">
                 <Trash2 className="h-4 w-4" />
+              </button>
+            ) : (
+              <button onClick={() => reportContent(me, 'post', post.id, post.text)} className="ml-auto text-slate-400 hover:text-red-500" aria-label="Report post">
+                <Flag className="h-4 w-4" />
               </button>
             )}
           </div>
           <AnimatePresence>
-            {(open || post.comments?.length > 0) && (
+            {(open || comments.length > 0) && (
               <motion.div className="mt-3 space-y-2" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                {(open ? post.comments : post.comments?.slice(-2))?.map((c) => {
+                {(open ? comments : comments.slice(-2)).map((c) => {
                   const who = people[c.uid]
                   return (
-                    <div key={c.id} className="flex gap-2">
+                    <div key={c.id} className="flex items-start gap-2">
                       <Avatar name={who?.name} photo={who?.photo} size="sm" />
                       <p className="rounded-2xl bg-slate-100 px-3 py-1.5 text-sm"><span className="font-semibold">{who?.name ?? 'Athlete'}</span> <span className="text-slate-600">{c.text}</span></p>
+                      {c.uid !== me && (
+                        <button onClick={() => reportContent(me, 'comment', c.id, c.text)} className="mt-1.5 shrink-0 text-slate-400 hover:text-red-500" aria-label="Report comment">
+                          <Flag className="h-3.5 w-3.5" />
+                        </button>
+                      )}
                     </div>
                   )
                 })}
@@ -115,8 +136,12 @@ export default function Posts({ people, limit = 20 }) {
     const body = text.trim()
     if (!body) return
     setPosting(true)
-    await api.createPost(user.uid, { text: body.slice(0, 1000), recap: null })
-    setText('')
+    try {
+      await api.createPost(user.uid, { text: body.slice(0, 1000), recap: null })
+      setText('')
+    } catch (err) {
+      alert(err.message)
+    }
     setPosting(false)
   }
 
@@ -138,7 +163,7 @@ export default function Posts({ people, limit = 20 }) {
         <p className="card p-6 text-center text-sm text-slate-500"><Clock className="mx-auto mb-2 h-5 w-5" /> Loading the feed…</p>
       ) : (
         <ul className="space-y-3">
-          {visible.map((p) => <PostCard key={p.id} post={p} author={byId[p.uid]} people={byId} me={user.uid} />)}
+          {visible.map((p) => <PostCard key={p.id} post={p} author={byId[p.uid]} people={byId} me={user.uid} blocked={blocked} />)}
         </ul>
       )}
     </div>

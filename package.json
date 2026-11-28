@@ -9,12 +9,15 @@
     "preview": "vite preview",
     "gyms": "node scripts/fetch-gyms.mjs",
     "icons": "node scripts/icons.mjs && capacitor-assets generate --ios --android --iconBackgroundColor '#2563eb' --splashBackgroundColor '#2563eb'",
-    "sync": "vite build && cap sync",
-    "ios": "vite build && cap sync ios && cap open ios",
-    "android": "vite build && cap sync android && cap open android"
+    "sync": "npm run check:native && vite build && cap sync",
+    "ios": "npm run check:native && vite build && cap sync ios && cap open ios",
+    "android": "npm run check:native && vite build && cap sync android && cap open android",
+    "check:native": "node scripts/check-native-env.mjs",
+    "android:bundle": "npm run check:native && vite build && cap sync android && cd android && ./gradlew bundleRelease"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.2",
+    "@capacitor/app": "^8.1.2",
     "@capacitor/core": "^8.6.2",
     "@capacitor/ios": "^8.6.2",
     "@capacitor/status-bar": "^8.0.4",

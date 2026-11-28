@@ -156,10 +156,12 @@ export default function SessionForm({ initial, partners, onClose, onSaved, start
     })
     if (share && !initial?.id) {
       const subs = session.rounds.filter((r) => r.result === 'win' && r.submission).map((r) => r.submission)
-      await api.createPost(user.uid, {
-        text: session.notes?.split('\n')[0]?.slice(0, 280) || `${session.type} done. ${session.rounds.length ? `${session.rounds.length} rounds.` : ''} Oss.`,
-        recap: { type: session.type, duration: session.duration, rounds: session.rounds.length, intensity: session.intensity, subs: [...new Set(subs)] },
-      })
+      await api
+        .createPost(user.uid, {
+          text: session.notes?.split('\n')[0]?.slice(0, 280) || `${session.type} done. ${session.rounds.length ? `${session.rounds.length} rounds.` : ''} Oss.`,
+          recap: { type: session.type, duration: session.duration, rounds: session.rounds.length, intensity: session.intensity, subs: [...new Set(subs)] },
+        })
+        .catch((err) => alert(`Session saved, but it wasn’t shared: ${err.message}`))
     }
     onSaved(session)
   }

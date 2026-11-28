@@ -32,21 +32,28 @@ npm run dev
 
 ## Mobile apps
 
+Native builds require the Supabase keys in `.env.local`; `npm run check:native` blocks demo-mode store builds.
+
 ```bash
-npm run icons     # regenerate icons/splash from public/favicon.svg
-npm run ios       # build, sync, open Xcode
-npm run android   # build, sync, open Android Studio
+npm run icons            # regenerate icons/splash from public/favicon.svg
+npm run ios              # build, sync, open Xcode (set your Team, then Product → Archive)
+npm run android          # build, sync, open Android Studio
+npm run android:bundle   # signed release AAB → android/app/build/outputs/bundle/release/
+node scripts/create-review-account.mjs   # App Review / Play reviewer login
 ```
 
-**iOS (App Store):** in Xcode set your Team under Signing & Capabilities, bump version, Product → Archive → Distribute.
-**Android (Play Store):** install Android Studio, open the project, Build → Generate Signed App Bundle.
+Android needs JDK 21 (`/opt/homebrew/opt/openjdk@21`) and the Android SDK (`android/local.properties`). Release signing reads `android/keystore.properties` (gitignored; upload key in `~/.grapplr-keys/`, back it up).
 
-### Store review checklist (already built in)
+**Full store submission guide, listing copy, privacy/data-safety answers, and review notes: [store/SUBMISSION.md](store/SUBMISSION.md).**
 
-- Report + block on every profile, zero-tolerance Terms accepted at signup (Apple 1.2)
-- In-app account deletion: Me → Delete account (Apple 5.1.1)
-- Privacy policy: `/privacy`, terms: `/terms`, support: `/terms#support`
-- Location permission strings (approximate location only)
-- Native apps use email sign-in only (Google OAuth is blocked in webviews; avoids Apple 4.8)
-- Demo account for reviewers: create one in Supabase → Authentication → Users and put it in App Review notes
-- Age rating: 17+ (user-generated content, unrestricted messaging)
+### Store review requirements (built in)
+
+- Objectionable-content filter on all user-generated text, Report on posts/comments/profiles, Block, zero-tolerance Terms at signup (Apple 1.2)
+- In-app account deletion: Me → Delete account (Apple 5.1.1(v))
+- Privacy policy `/privacy` lists all data and third parties; iOS `PrivacyInfo.xcprivacy` manifest
+- AI coach asks consent before sending data to OpenAI (Apple 5.1.2(i))
+- No paid featured-listing purchase or links in native apps (Apple 3.1.1)
+- Permission strings for location, camera, photos, microphone, speech
+- Native apps use email sign-in only (no Sign in with Apple needed, 4.8)
+- Age rating 17+ (user-generated content, unrestricted messaging)
+- Review reports in the `reports` table daily

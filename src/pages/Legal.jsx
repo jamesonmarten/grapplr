@@ -5,7 +5,7 @@ import Logo from '../components/Logo.jsx'
 import { SUPPORT_EMAIL } from '../lib/constants.js'
 import PHOTO_CREDITS from '../data/photo-credits.json'
 
-const UPDATED = 'November 19, 2026'
+const UPDATED = 'November 28, 2026'
 
 function Section({ id, title, children }) {
   return (
@@ -47,13 +47,17 @@ export default function Legal() {
           <p>We collect only what is needed to help you find training partners:</p>
           <ul>
             <li><strong>Account:</strong> email address and sign-in provider.</li>
-            <li><strong>Profile:</strong> name, belt, weight class, gym, training preferences, bio, and optional contact handles you choose to share.</li>
-            <li><strong>Approximate location:</strong> rounded to about 1 km, used only to show distance. Your exact location is never stored.</li>
-            <li><strong>Activity:</strong> likes, passes, messages, ratings, RSVPs, blocks, and reports.</li>
+            <li><strong>Profile:</strong> name, optional profile photo, belt, weight class, gym, training preferences, bio, and optional contact handles you choose to share.</li>
+            <li><strong>Approximate location:</strong> rounded to about 1 km, used only to show nearby partners, gyms, and distance. Your exact location is never stored.</li>
+            <li><strong>User content:</strong> posts, comments, messages, ratings, training spots, gym schedules and prices, and training requests you create.</li>
+            <li><strong>Training log:</strong> sessions, rounds, techniques, and notes you log. These are private to you unless you share a recap.</li>
+            <li><strong>Activity:</strong> likes, passes, RSVPs, check-ins, blocks, and reports.</li>
           </ul>
-          <p>Profiles are visible to other signed-in members. Messages are visible only to participants. We never sell your data or use it for advertising or tracking. Data is stored with Supabase.</p>
+          <p><strong>Device permissions.</strong> Location, camera, photo library, microphone, and speech recognition are used only when you start the related feature (finding partners nearby, adding a profile photo, or voice-logging a session). Voice is transcribed by your device’s built-in speech service and is not recorded or stored by Grapplr.</p>
+          <p><strong>Service providers.</strong> Data is stored with Supabase (database and sign-in) and the website is hosted on Vercel. City search uses Open-Meteo and reverse geocoding uses BigDataCloud, which receive only a city name or rounded coordinates. If you turn on the optional AI coach, your question and training stats (belt, weight class, disciplines, years training, and session totals, but never your name, email, or location) are sent to OpenAI to generate a reply. OpenAI does not use API data to train its models. You can switch the AI coach off at any time. Web payments for gym listings are processed by Stripe.</p>
+          <p>Profiles are visible to other signed-in members. Messages are visible only to participants. We never sell your data or use it for advertising or tracking across apps and websites. Grapplr is not intended for anyone under 18.</p>
           <p>
-            <strong>Delete your account</strong> any time from <em>Me → Delete account</em>. This removes your profile and ratings you wrote. For other requests email {mail}.
+            <strong>Delete your account</strong> any time from <em>Me → Delete account</em>. This permanently removes your profile, photo, posts, comments, messages, training log, and ratings you wrote. For other requests, including data access, email {mail}.
           </p>
         </Section>
 

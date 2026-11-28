@@ -10,6 +10,14 @@
         <string>Grapplr MMA</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Grapplr MMA Connect uses your approximate location to show training partners and gyms near you.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Grapplr MMA Connect uses the camera so you can take a profile photo.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Grapplr MMA Connect accesses your photos so you can choose a profile photo.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Grapplr MMA Connect uses the microphone when you log a training session by voice.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Grapplr MMA Connect turns your voice into text when you log a training session by voice.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>CFBundleExecutable</key>
@@ -53,7 +61,7 @@
 	<string>Main</string>
 	<key>UIRequiredDeviceCapabilities</key>
 	<array>
-		<string>armv7</string>
+		<string>arm64</string>
 	</array>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
