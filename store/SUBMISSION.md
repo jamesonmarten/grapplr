@@ -104,7 +104,7 @@ For each later release, bump `MARKETING_VERSION`/`CURRENT_PROJECT_VERSION` in Xc
    - Health & Fitness → Fitness (training log)
    - Identifiers → User ID
 3. **Age Rating:** Unrestricted web access = No. User-generated content / messaging = Yes. Mild realistic violence (combat sports) = Infrequent/Mild. → **17+** due to unrestricted user communication.
-4. **Pricing:** Free. **Availability:** United States first (directory data is US-only).
+4. **Pricing:** Free. **Availability:** United States (all 50 states + DC). Add countries later as international support ships (see section 7).
 5. **Export compliance:** already answered in Info.plist (`ITSAppUsesNonExemptEncryption = NO`).
 6. Upload the build from Xcode, attach it to the version, fill in review notes + demo account, then **Submit for Review**.
 
@@ -150,3 +150,17 @@ For each later release, bump `MARKETING_VERSION`/`CURRENT_PROJECT_VERSION` in Xc
 - [ ] Supabase project live + reviewer account (section 0)
 - [ ] Apple Developer Team selected in Xcode; Play Console account
 - [ ] Moderation: check the `reports` table daily and remove offending users within 24 hours
+
+---
+
+## 7. International expansion: what to change first
+
+The app is nationwide today. Before adding countries in App Store Connect or Play Console, change these:
+
+- **City search is limited to the US:** remove `countryCode=US` in [src/lib/geo.js](../src/lib/geo.js) and show country in labels instead of the state abbreviation.
+- **Units:** weight classes are in pounds ([src/lib/constants.js](../src/lib/constants.js)) and distances are in miles ([src/lib/geo.js](../src/lib/geo.js)). Add kg and km based on the user's locale.
+- **Gym directory:** `scripts/import-overture.mjs` imports US places only. Overture and OSM cover the world, so extend the import country by country.
+- **Phone formatting** in [src/lib/api.js](../src/lib/api.js) assumes 10-digit US numbers.
+- **Legal:** EU/UK users need GDPR wording in the privacy policy (legal basis, data controller contact, right of access and portability). Also check the age of digital consent for each country.
+- **Store listings:** add localized descriptions and screenshots per language. Update country availability and the Data Safety/App Privacy answers if new services are added.
+- **Featured listings:** Stripe prices are in USD. Add local currencies or keep the feature US-only.

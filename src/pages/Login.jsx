@@ -76,7 +76,7 @@ export default function Login() {
           <Logo />
         </Link>
         <div className="relative">
-          <p className="kicker">Central Florida’s grappling network</p>
+          <p className="kicker">The nationwide grappling network</p>
           <h2 className="display mt-2 text-7xl">Nobody gets <span className="text-shine">good alone.</span></h2>
           <p className="mt-4 max-w-md text-white/75">
             Find partners who push you, coaches who build you, and a crew that shows up every day.
