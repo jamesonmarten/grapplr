@@ -1,0 +1,14 @@
+# Grapplr
+
+> Grapplr MMA Connect helps martial arts athletes find training partners, discover gyms and coaches, and organize their training community.
+
+Grapplr is a web platform for Brazilian jiu-jitsu (BJJ), jiu-jitsu, mixed martial arts (MMA), Muay Thai, boxing, wrestling, and judo athletes, coaches, and gyms. Athletes can create a profile, discover potential training partners, connect with coaches, and use training and community features. Gym listings include locations across the United States; listing details and class availability should be confirmed with each gym.
+
+Athlete accounts and basic gym pages are free. Optional featured gym promotions may have a cost. Grapplr connects users with coaches and gyms; it does not itself provide or set the schedule or price of martial arts lessons.
+
+## Key pages
+
+- [Home](https://grapplr.org/): Find training partners and learn about Grapplr.
+- [For gyms](https://grapplr.org/claim): Find and claim a gym listing.
+- [Terms](https://grapplr.org/terms)
+- [Privacy](https://grapplr.org/privacy)

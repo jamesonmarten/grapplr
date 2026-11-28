@@ -36,6 +36,29 @@ const STEPS = [
   ['Get on the mats', 'Message your match, hit an open mat, and bring your crew next time.'],
 ]
 
+const FAQS = [
+  {
+    question: 'How can I find jiu-jitsu or MMA training partners near me?',
+    answer: 'Create a free Grapplr account and build an athlete profile with your location, experience, weight, and training interests. Discover other athletes and connect to arrange training.',
+  },
+  {
+    question: 'Can Grapplr help me find BJJ or MMA gyms?',
+    answer: 'Yes. Grapplr lists martial arts gyms across the United States, including jiu-jitsu, Brazilian jiu-jitsu (BJJ), mixed martial arts (MMA), Muay Thai, boxing, wrestling, and judo. Check with each gym to confirm current classes and schedules.',
+  },
+  {
+    question: 'Can I find BJJ lessons or MMA lessons on Grapplr?',
+    answer: 'Grapplr helps athletes discover coaches and martial arts gyms. Lesson availability, schedules, and prices are set by each coach or gym, so contact them directly for details.',
+  },
+  {
+    question: 'Is it free to join Grapplr?',
+    answer: 'Athletes can create a Grapplr account for free, and gyms can claim a free gym page. Optional featured gym promotions may have a cost.',
+  },
+  {
+    question: 'Does Grapplr only serve Central Florida?',
+    answer: 'Grapplr gym listings cover all 50 states and Washington, DC. The number of active athletes and gyms varies by location.',
+  },
+]
+
 const WALL_COLUMNS = [0, 1, 2, 3, 4, 5].map((c) => FIGHTERS.filter((_, i) => i % 6 === c).slice(0, 8))
 
 function FighterWall() {
@@ -447,6 +470,19 @@ export default function Landing() {
               </motion.li>
             ))}
           </ul>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-5 pb-20">
+        <p className="kicker">Grapplr answers</p>
+        <h2 className="display mt-2 text-5xl md:text-6xl">Training questions, answered</h2>
+        <div className="mt-8 grid gap-4 md:grid-cols-2">
+          {FAQS.map(({ question, answer }) => (
+            <article key={question} className="card p-6">
+              <h3 className="display text-2xl">{question}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-500">{answer}</p>
+            </article>
+          ))}
         </div>
       </section>
 
