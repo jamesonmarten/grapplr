@@ -42,7 +42,7 @@ function send(res, status, html, maxAge) {
   res.status(status).send(html)
 }
 
-const ROUTE_PARAMS = new Set(['gym', 'slug', 'st', 'city', 'disc'])
+const ROUTE_PARAMS = new Set(['gym', 'slug', 'st', 'city', 'disc', 'id'])
 function redirect(req, res, to) {
   const keep = new URLSearchParams(Object.entries(req.query ?? {}).filter(([k]) => !ROUTE_PARAMS.has(k)).map(([k, v]) => [k, String(v)]))
   res.setHeader('cache-control', 'public, s-maxage=86400')
