@@ -44,7 +44,7 @@ export default function Me() {
           <p className="mt-1 text-sm text-slate-500">This is what potential partners see when you show up in their deck.</p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Link to="/onboarding" className="btn btn-primary"><Pencil className="h-4 w-4" /> Edit profile</Link>
-            <button className="btn btn-outline" onClick={invite}><Share2 className="h-4 w-4" /> Invite training partners</button>
+            <button className="btn btn-outline" onClick={() => invite(user.uid)}><Share2 className="h-4 w-4" /> Invite training partners</button>
           </div>
         </div>
 

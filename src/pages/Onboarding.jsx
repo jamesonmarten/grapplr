@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Capacitor } from '@capacitor/core'
+import { joinedVia } from '../lib/referral.js'
 import { ArrowLeft, Camera } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -80,7 +81,11 @@ export default function Onboarding() {
     setSaving(true)
     setError('')
     const { uid, seed, likesYou, reply, ...data } = form
-    if (!editing) data.acceptedTermsAt = Date.now()
+    if (!editing) {
+      data.acceptedTermsAt = Date.now()
+      const via = joinedVia()
+      if (via) data.joinedVia = via
+    }
     if (data.city.trim() && data.lat == null) {
       const found = await resolveCity(data.city).catch(() => null)
       if (!found) {

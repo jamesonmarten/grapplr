@@ -9,7 +9,7 @@ import BeltBadge from '../components/BeltBadge.jsx'
 import { CountUp, JournalGrid, QuoteMarquee } from '../components/Media.jsx'
 import { QUOTES } from '../lib/content.js'
 import { DISCIPLINES, beltById } from '../lib/constants.js'
-import { SEED_GYMS, SEED_PROFILES, SEED_RATINGS } from '../lib/seed.js'
+import { SEED_GYMS, SEED_PROFILES } from '../lib/seed.js'
 import gymStats from '../data/gyms-stats.json'
 
 const gymOf = (p) => SEED_GYMS.find((g) => g.id === p.gymId)
@@ -310,10 +310,10 @@ export default function Landing() {
   const my = useMotionValue(30)
   const spotlight = useMotionTemplate`radial-gradient(600px circle at ${mx}% ${my}%, rgb(37 99 235 / 0.35), transparent 60%)`
   const stats = [
-    { label: 'Athletes', value: SEED_PROFILES.length, suffix: '+' },
-    { label: 'Gyms listed', value: gymStats.total + SEED_GYMS.length, suffix: '+' },
+    { label: 'Gyms listed', value: gymStats.total, suffix: '+' },
     { label: 'States + DC covered', value: gymStats.states },
-    { label: 'Coach & partner reviews', value: SEED_RATINGS.length, suffix: '+' },
+    { label: 'Combat sports', value: 7 },
+    { label: 'Free to join', value: 100, suffix: '%' },
   ]
   const headline = ['Train', 'harder.', 'Roll', 'together.']
 
@@ -496,6 +496,7 @@ export default function Landing() {
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 text-sm text-slate-500 md:flex-row">
           <Logo />
           <nav className="flex gap-5">
+            <a href="/martial-arts" className="hover:text-slate-900">Gym directory</a>
             <Link to="/claim" className="hover:text-slate-900">For gyms</Link>
             <Link to="/terms" className="hover:text-slate-900">Terms</Link>
             <Link to="/privacy" className="hover:text-slate-900">Privacy</Link>

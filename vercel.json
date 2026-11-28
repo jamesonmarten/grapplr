@@ -2,5 +2,16 @@
   "redirects": [
     { "source": "/(.*)", "has": [{ "type": "host", "value": "www.grapplr.org" }], "destination": "https://grapplr.org/$1", "permanent": true }
   ],
-  "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }]
+  "functions": {
+    "api/seo.js": { "includeFiles": "public/data/gyms.json" }
+  },
+  "rewrites": [
+    { "source": "/martial-arts", "destination": "/api/seo" },
+    { "source": "/martial-arts/:st", "destination": "/api/seo?st=:st" },
+    { "source": "/martial-arts/:st/:city", "destination": "/api/seo?st=:st&city=:city" },
+    { "source": "/martial-arts/:st/:city/:disc", "destination": "/api/seo?st=:st&city=:city&disc=:disc" },
+    { "source": "/gym/:id", "destination": "/api/seo?gym=:id" },
+    { "source": "/gym/:id/:slug", "destination": "/api/seo?gym=:id&slug=:slug" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ]
 }

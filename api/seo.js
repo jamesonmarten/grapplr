@@ -1,0 +1,72 @@
+// Public, crawlable gym directory pages (rewritten from /martial-arts/* and /gym/* in vercel.json).
+// Rendered on demand and cached at Vercel's edge, so 40k+ pages cost nothing to build.
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { SITE, buildDirectory, cityUrl, gymUrl, stateUrl } from './_lib/directory.js'
+import { cityPage, gymPage, hubPage, notFoundPage, statePage } from './_lib/render.js'
+
+let dir
+async function directory() {
+  if (dir) return dir
+  let json
+  try {
+    json = JSON.parse(readFileSync(join(process.cwd(), 'public/data/gyms.json'), 'utf8'))
+  } catch {
+    json = await (await fetch(`${SITE}/data/gyms.json`)).json()
+  }
+  return (dir = buildDirectory(json))
+}
+
+const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL
+const SB_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY
+
+// Community data (claims, schedules, member-reported prices) makes each gym page unique. Best effort only.
+async function community(id) {
+  if (!SB_URL || !SB_KEY) return {}
+  const get = (q) =>
+    fetch(`${SB_URL}/rest/v1/${q}`, { headers: { apikey: SB_KEY, authorization: `Bearer ${SB_KEY}` }, signal: AbortSignal.timeout(1500) })
+      .then((r) => (r.ok ? r.json() : []))
+      .catch(() => [])
+  const eq = encodeURIComponent(id)
+  const [gyms, schedules, prices] = await Promise.all([
+    get(`gyms?id=eq.${eq}&select=owner_uid`),
+    get(`schedules?gym_id=eq.${eq}&select=classes`),
+    get(`gym_prices?gym_id=eq.${eq}&select=drop_in,monthly,open_mat&limit=200`),
+  ])
+  return { claimed: Boolean(gyms[0]?.owner_uid), classes: schedules[0]?.classes ?? [], prices }
+}
+
+function send(res, status, html, maxAge) {
+  res.setHeader('content-type', 'text/html; charset=utf-8')
+  res.setHeader('cache-control', `public, max-age=0, s-maxage=${maxAge}, stale-while-revalidate=604800`)
+  res.status(status).send(html)
+}
+
+const ROUTE_PARAMS = new Set(['gym', 'slug', 'st', 'city', 'disc'])
+function redirect(req, res, to) {
+  const keep = new URLSearchParams(Object.entries(req.query ?? {}).filter(([k]) => !ROUTE_PARAMS.has(k)).map(([k, v]) => [k, String(v)]))
+  res.setHeader('cache-control', 'public, s-maxage=86400')
+  res.redirect(301, keep.size ? `${to}?${keep}` : to)
+}
+
+export default async function handler(req, res) {
+  const q = req.query ?? {}
+  const d = await directory()
+
+  if (q.gym) {
+    const g = d.byId.get(String(q.gym))
+    if (!g) return send(res, 404, notFoundPage(), 3600)
+    if (q.slug !== g.slug) return redirect(req, res, gymUrl(g))
+    return send(res, 200, gymPage(d, g, await community(g.id)), 3600)
+  }
+
+  if (!q.st) return send(res, 200, hubPage(d), 86400)
+  const st = String(q.st).toUpperCase()
+  if (q.st !== st.toLowerCase() || (q.city && q.city !== String(q.city).toLowerCase()) || (q.disc && q.disc !== String(q.disc).toLowerCase())) {
+    return redirect(req, res, q.city ? cityUrl(st, String(q.city).toLowerCase(), q.disc && String(q.disc).toLowerCase()) : stateUrl(st))
+  }
+  const out = q.city ? cityPage(d, st, q.city, q.disc) : statePage(d, st)
+  if (!out) return send(res, 404, notFoundPage(), 3600)
+  if (out.redirect) return redirect(req, res, out.redirect)
+  return send(res, 200, out, 86400)
+}

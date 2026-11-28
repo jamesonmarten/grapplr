@@ -58,7 +58,7 @@ export default function Crew() {
           <h1 className="text-2xl font-bold tracking-tight">Your crew</h1>
           <p className="text-sm text-slate-500">The people who make you better.</p>
         </div>
-        <button className="btn btn-outline" onClick={invite}>
+        <button className="btn btn-outline" onClick={() => invite(user.uid)}>
           <Share2 className="h-4 w-4" /> Invite
         </button>
       </div>

@@ -11,12 +11,9 @@ export const webUrl = (url) => (!url ? null : /^https?:\/\//i.test(url) ? url : 
 export const instagramUrl = (handle) =>
   handle ? `https://instagram.com/${encodeURIComponent(handle.trim().replace(/^@/, ''))}` : null
 
-export async function invite() {
-  const data = {
-    title: 'Grapplr MMA Connect',
-    text: 'Come find training partners with me on Grapplr MMA Connect. Oss!',
-    url: window.location.origin,
-  }
+export const gymShareUrl = (gymId, uid) => appUrl(`/gym/${encodeURIComponent(gymId)}${uid ? `?ref=${uid}` : ''}`)
+
+export async function share(data) {
   if (navigator.share) {
     try {
       await navigator.share(data)
@@ -26,5 +23,14 @@ export async function invite() {
     return
   }
   await navigator.clipboard?.writeText(data.url)
-  alert('Invite link copied to your clipboard!')
+  alert('Link copied to your clipboard!')
+}
+
+export async function invite(uid) {
+  const data = {
+    title: 'Grapplr MMA Connect',
+    text: 'Come find training partners with me on Grapplr MMA Connect. Oss!',
+    url: appUrl(typeof uid === 'string' ? `/?ref=${uid}` : '/'),
+  }
+  return share(data)
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, AtSign, BadgeCheck, CalendarClock, Check, Clock, Crown, ExternalLink, Globe, Mail, MapPin, Navigation, Phone, Send } from 'lucide-react'
+import { ArrowLeft, AtSign, BadgeCheck, CalendarClock, Check, Clock, Crown, ExternalLink, Globe, Mail, MapPin, Navigation, Phone, Send, Share2 } from 'lucide-react'
 import { AnimatePresence } from 'framer-motion'
 import RequestTrainModal from '../components/RequestTrainModal.jsx'
 import GymPricing from '../components/GymPricing.jsx'
@@ -12,7 +12,7 @@ import CoachBadge from '../components/CoachBadge.jsx'
 import Spinner from '../components/Spinner.jsx'
 import api from '../lib/api.js'
 import { SUPPORT_EMAIL } from '../lib/constants.js'
-import { instagramUrl, isNative, webUrl } from '../lib/links.js'
+import { gymShareUrl, instagramUrl, isNative, share, webUrl } from '../lib/links.js'
 
 const BELT_ORDER = ['black', 'brown', 'purple', 'blue', 'white']
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i
@@ -144,14 +144,25 @@ export default function GymDetail() {
                 )}
               </div>
             </div>
-            {isHome ? (
-              <span className="btn shrink-0 bg-blue-50 text-blue-700"><Check className="h-4 w-4" /> Your home gym</span>
-            ) : (
-              <div className="flex shrink-0 flex-wrap gap-2">
-                <button className="btn btn-primary" onClick={() => setRequesting(true)}><Send className="h-4 w-4" /> Request to train</button>
-                <button className="btn btn-outline" onClick={makeHome} disabled={saving}>Make home gym</button>
-              </div>
-            )}
+            <div className="flex shrink-0 flex-wrap gap-2">
+              {isHome ? (
+                <span className="btn bg-blue-50 text-blue-700"><Check className="h-4 w-4" /> Your home gym</span>
+              ) : (
+                <>
+                  <button className="btn btn-primary" onClick={() => setRequesting(true)}><Send className="h-4 w-4" /> Request to train</button>
+                  <button className="btn btn-outline" onClick={makeHome} disabled={saving}>Make home gym</button>
+                </>
+              )}
+              {/^(osm|ov)-/.test(gym.id) && (
+                <button
+                  className="btn btn-outline"
+                  aria-label="Share gym"
+                  onClick={() => share({ title: gym.name, text: `${gym.name} on Grapplr: schedule, drop-ins, and training partners.`, url: gymShareUrl(gym.id, user.uid) })}
+                >
+                  <Share2 className="h-4 w-4" /> Share
+                </button>
+              )}
+            </div>
           </div>
           {gym.description && <p className="mt-4 max-w-2xl text-slate-600">{gym.description}</p>}
           {!!gym.disciplines?.length && (

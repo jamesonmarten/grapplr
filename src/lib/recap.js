@@ -1,3 +1,4 @@
+import { appUrl } from './links.js'
 // Renders a shareable 1080×1350 session recap (Instagram portrait) and opens the share sheet or downloads it.
 export async function shareRecap(session, profile) {
   await document.fonts?.load?.('80px "Bebas Neue"').catch(() => {})
@@ -78,7 +79,7 @@ export async function shareRecap(session, profile) {
   const file = new File([blob], `grapplr-${session.date}.png`, { type: 'image/png' })
   if (navigator.canShare?.({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: 'My training recap', text: 'Logged on Grapplr MMA Connect. Oss.' })
+      await navigator.share({ files: [file], title: 'My training recap', text: `Logged on Grapplr MMA Connect. Oss. ${appUrl(`/?ref=${profile.uid ?? 'recap'}`)}` })
       return
     } catch {
       // share sheet dismissed; fall back to download
