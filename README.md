@@ -36,6 +36,8 @@ npm run dev
 - **Sitemaps:** `npm run build` writes `dist/sitemap.xml` plus `dist/sitemaps/*`.
 - **Referrals:** `?ref=` / `utm_source` / referring site are captured on first visit and saved to the profile as `joinedVia` at signup. Invite, recap, and gym-share links include the sharer's id (`referredBy`).
 
+**Auth email:** "Confirm email" is off in Supabase (Authentication → Sign In / Providers) because Supabase's built-in mailer only sends a few emails per hour. To turn it back on, first add custom SMTP (e.g. a free Resend account: verify grapplr.org with DNS records via `vercel dns add`, then Authentication → Emails → SMTP Settings).
+
 After each production deploy:
 1. `vercel --prod` (or push to main if Git deploys are on)
 2. `npm run indexnow` submits all URLs to Bing/DuckDuckGo/Yahoo/Yandex
