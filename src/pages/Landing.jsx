@@ -357,10 +357,10 @@ export default function Landing() {
               </span>
               Live in all {gymStats.states - 1} states + DC
             </motion.span>
-            <a href="#install" className="mt-4 flex w-fit flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-blue-400/50 bg-blue-950 px-4 py-3 text-sm text-white hover:bg-blue-900">
+            <a href="#install" className="mt-4 flex w-fit flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-blue-400 bg-blue-950 px-4 py-3 text-sm text-white hover:bg-blue-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-800">
               <Smartphone className="h-5 w-5 shrink-0" aria-hidden="true" />
               <strong>Install on your phone</strong>
-              <span className="text-blue-200">No app store needed</span>
+              <span className="text-blue-800">No app store needed</span>
             </a>
             <h1 className="display mt-6 text-7xl sm:text-8xl lg:text-[8rem]">
               {headline.map((word, i) => (
