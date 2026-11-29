@@ -50,13 +50,31 @@ export const mode = 'supabase'
 // Auth
 const toUser = (u) => u && { uid: u.id, email: u.email, name: u.user_metadata?.full_name ?? u.user_metadata?.name ?? '' }
 
+// A stored session can outlive its account (deleted user, project reset). The JWT still parses locally,
+// so confirm with the server and sign out instead of failing later on foreign-key errors.
+async function validSession(session) {
+  if (!session) return null
+  const { data, error } = await supabase.auth.getUser()
+  if (data?.user) return data.user
+  if (error && (error.status === 401 || error.status === 403 || /not.*exist|not found/i.test(error.message))) {
+    await supabase.auth.signOut({ scope: 'local' })
+    return null
+  }
+  return session.user
+}
+
 export function onAuthChange(cb) {
   const { data } = supabase.auth.onAuthStateChange((event, session) => {
     if (event === 'TOKEN_REFRESHED') return
     // Defer so the callback can query Supabase without deadlocking the auth lock.
-    setTimeout(() => cb(toUser(session?.user)), 0)
+    setTimeout(async () => cb(toUser(event === 'INITIAL_SESSION' ? await validSession(session) : session?.user)), 0)
   })
   return () => data.subscription.unsubscribe()
+}
+
+const sessionGone = async () => {
+  await supabase.auth.signOut({ scope: 'local' })
+  return Object.assign(new Error('Your session has expired. Please sign in again.'), { code: 'session_expired' })
 }
 
 export const signInWithGoogle = async () =>
@@ -77,7 +95,11 @@ export const getProfile = async (uid) => toProfile(must(await supabase.from('pro
 export const listProfiles = async () => must(await supabase.from('profiles').select('uid, data')).map(toProfile)
 
 export async function saveProfile(uid, data) {
-  return { ...must(await supabase.rpc('save_profile', { patch: data })), uid }
+  const { data: saved, error } = await supabase.rpc('save_profile', { patch: data })
+  // 23503 = foreign key violation: the signed-in account no longer exists.
+  if (error?.code === '23503') throw await sessionGone()
+  if (error) throw error
+  return { ...saved, uid }
 }
 
 // Matching

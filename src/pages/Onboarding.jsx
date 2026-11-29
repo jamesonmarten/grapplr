@@ -10,6 +10,7 @@ import api from '../lib/api.js'
 import { AVAILABILITY, BELTS, DISCIPLINES, FOCUS, ROLES, WEIGHTS } from '../lib/constants.js'
 import { toHeadshot } from '../lib/photo.js'
 import CityInput, { resolveCity } from '../components/CityInput.jsx'
+import GymPicker from '../components/GymPicker.jsx'
 import Avatar from '../components/Avatar.jsx'
 
 const newTab = Capacitor.isNativePlatform() ? undefined : '_blank'
@@ -175,12 +176,9 @@ export default function Onboarding() {
                 {WEIGHTS.map((w) => <option key={w}>{w}</option>)}
               </select>
             </div>
-            <div>
+            <div className="min-w-0 sm:col-span-2">
               <label className="label" htmlFor="gym">Home gym</label>
-              <select id="gym" className="input" value={form.gymId} onChange={(e) => set('gymId', e.target.value)}>
-                <option value="">Looking for a gym</option>
-                {gyms.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
-              </select>
+              <GymPicker gyms={gyms} value={form.gymId} onChange={(id) => set('gymId', id)} city={form.city} lat={form.lat} lng={form.lng} />
             </div>
           </div>
         </Section>
