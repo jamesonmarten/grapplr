@@ -57,7 +57,7 @@ function callbackError({ search, hash }) {
 export default function Login() {
   const { loading, user, profile } = useAuth()
   const location = useLocation()
-  const [signingUp, setSigningUp] = useState(false)
+  const [signingUp, setSigningUp] = useState(() => new URLSearchParams(location.search).get('signup') === '1')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState(() => callbackError(location))

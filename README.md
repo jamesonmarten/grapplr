@@ -46,6 +46,7 @@ The provider-side callback for Grapplr is `https://yuojzzbnqqgkqdmsjovg.supabase
 - **Public gym directory:** `/martial-arts` → `/martial-arts/{state}` → `/martial-arts/{state}/{city}` (+ `/bjj`, `/mma`, `/muay-thai`, …) and `/gym/{id}/{slug}` for every gym. Server-rendered by `api/seo.js` (no login, cached at the edge) with structured data, so search engines can index ~41k pages.
 - **Sitemaps:** `npm run build` writes `dist/sitemap.xml` plus `dist/sitemaps/*`.
 - **Referrals:** `?ref=` / `utm_source` / referring site are captured on first visit and saved to the profile as `joinedVia` at signup. Invite, recap, and gym-share links include the sharer's id (`referredBy`).
+- **Gym member invites:** `/claim#invite-members` has a message owners can copy into their gym chat. Its link opens account creation and tags first-touch signups `gym-invite`; athletes complete their own profiles.
 
 **Auth email:** Supabase sends auth emails (confirm signup, password reset) through Resend SMTP from `no-reply@grapplr.org` (Authentication → Emails → SMTP Settings: host `smtp.resend.com`, port 465, user `resend`, password = a Resend sending-only API key scoped to grapplr.org). Resend DNS records (DKIM, SPF via `send`/`rsend`, DMARC) live in Vercel DNS. "Confirm email" is on; the auth email rate limit is 100/hour. Resend's free plan allows 100 emails/day and 3,000/month, so upgrade Resend before a large launch.
 

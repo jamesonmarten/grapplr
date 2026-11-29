@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, BadgeCheck, CalendarClock, Check, DollarSign, Inbox, MapPin, Megaphone, Phone, Search, ShieldCheck, Users, Gift } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
 import Logo from '../components/Logo.jsx'
@@ -7,7 +7,7 @@ import Spinner from '../components/Spinner.jsx'
 import { initials } from '../components/Avatar.jsx'
 import api, { loadDirectory } from '../lib/api.js'
 import { FOUNDING_LABEL, SUPPORT_EMAIL } from '../lib/constants.js'
-import { isNative, webUrl } from '../lib/links.js'
+import { appUrl, isNative, webUrl } from '../lib/links.js'
 
 const PERKS = [
   { icon: Inbox, title: 'Get every drop-in request', text: 'Visiting athletes request to train with you. Accept or decline in one tap.' },
@@ -35,11 +35,15 @@ export function Shell({ children }) {
 }
 
 function FindGym() {
+  const { hash } = useLocation()
   const [gyms, setGyms] = useState(null)
   const [q, setQ] = useState('')
   useEffect(() => {
     loadDirectory().then(setGyms).catch(() => setGyms([]))
   }, [])
+  useEffect(() => {
+    if (hash === '#invite-members') document.getElementById('invite-members')?.scrollIntoView()
+  }, [hash])
   const results = useMemo(() => {
     const terms = q.trim().toLowerCase().split(/\s+/).filter(Boolean)
     if (!gyms || !terms.length) return []
@@ -55,7 +59,7 @@ function FindGym() {
       </p>
       <div className="relative mt-6">
         <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-        <input autoFocus className="input py-3 pl-10 text-lg" placeholder="Gym name and city, e.g. Elevate Longwood" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input autoFocus={!hash} className="input py-3 pl-10 text-lg" placeholder="Gym name and city, e.g. Elevate Longwood" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
       {!gyms && q && <Spinner />}
       <ul className="mt-4 space-y-2">
@@ -91,6 +95,7 @@ function FindGym() {
         </div>
         <FoundingOffer />
       </section>
+      <GymMemberInvite />
       <Perks />
     </>
   )
@@ -102,6 +107,32 @@ function FoundingOffer() {
       <p className="font-bold text-amber-300">Founding Gym offer</p>
       <p className="mt-1 text-slate-600">Get <strong>90 days of Featured placement free</strong> if your claim is approved before {FOUNDING_LABEL}. No card or automatic charge. Your gym page stays free when the offer ends.</p>
     </div>
+  )
+}
+
+function GymMemberInvite() {
+  const [status, setStatus] = useState('')
+  const message = `Team, come join me on Grapplr! It's free to sign up and find training partners, gyms, and open mats. Create your profile and select our gym as your home gym so teammates can find you. No app store needed: ${appUrl('/login?signup=1&utm_source=gym-invite')}`
+
+  async function copyInvite() {
+    try {
+      await navigator.clipboard.writeText(message)
+      setStatus('Invite copied. Paste it into your gym group chat.')
+    } catch (error) {
+      console.error('Could not copy gym member invite', error)
+      setStatus('Could not copy automatically. Select and copy the message above.')
+    }
+  }
+
+  return (
+    <section id="invite-members" className="card mt-8 scroll-mt-6 space-y-3 p-5" aria-labelledby="gym-invite-title">
+      <h2 id="gym-invite-title" className="display text-3xl">Invite your members</h2>
+      <p className="text-sm text-slate-500">Share this in your gym’s group chat. Members choose whether to join and create their own profiles. Your gym does not need an approved claim to share it.</p>
+      <label className="label" htmlFor="gym-invite-message">Ready-to-share message</label>
+      <textarea id="gym-invite-message" className="input" rows={4} readOnly value={message} />
+      <button type="button" className="btn btn-primary" onClick={copyInvite}>Copy member invite</button>
+      <p role="status" className="text-sm text-slate-600">{status}</p>
+    </section>
   )
 }
 
