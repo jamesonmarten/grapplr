@@ -25,9 +25,34 @@ function GoogleIcon() {
   )
 }
 
-// Google OAuth redirects don't return into native webviews, so the apps use email sign-in.
-// Set VITE_ENABLE_GOOGLE=true after enabling the Google provider in Supabase; demo mode always shows it.
-const showGoogle = !Capacitor.isNativePlatform() && (!isLive || import.meta.env.VITE_ENABLE_GOOGLE === 'true')
+function FacebookIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
+      <circle cx="12" cy="12" r="12" fill="#0866FF" />
+      <path fill="#fff" d="M13.8 24v-9.3H17l.5-3.6h-3.7V8.8c0-1 .3-1.8 1.8-1.8h2V3.8c-.4 0-1.5-.1-2.9-.1-2.9 0-4.9 1.8-4.9 5v2.4H6.5v3.6h3.3V24z" />
+    </svg>
+  )
+}
+
+// OAuth redirects don't return into native webviews, so the apps use email sign-in.
+const showSocial = !Capacitor.isNativePlatform()
+const PROVIDERS = [
+  { id: 'google', label: 'Google', Icon: GoogleIcon },
+  { id: 'facebook', label: 'Facebook', Icon: FacebookIcon },
+]
+
+function callbackError({ search, hash }) {
+  const query = new URLSearchParams(search)
+  const fragment = new URLSearchParams(hash.slice(1))
+  const params = [query, fragment]
+  if (params.some((p) => p.get('error') === 'access_denied' || p.get('error_code') === 'access_denied')) {
+    return 'Sign-in was canceled or denied. Try again or sign in with email.'
+  }
+  if (params.some((p) => p.has('error') || p.has('error_code') || p.has('error_description'))) {
+    return 'Sign-in could not be completed. Try again or sign in with email.'
+  }
+  return ''
+}
 
 export default function Login() {
   const { loading, user, profile } = useAuth()
@@ -35,7 +60,7 @@ export default function Login() {
   const [signingUp, setSigningUp] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
+  const [error, setError] = useState(() => callbackError(location))
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -45,7 +70,7 @@ export default function Login() {
     return <Navigate to={profile?.name || from?.startsWith('/claim') ? (from ?? '/feed') : '/onboarding'} replace />
   }
 
-  async function run(fn) {
+  async function run(fn, providerLabel) {
     setBusy(true)
     setError('')
     setNotice('')
@@ -53,7 +78,12 @@ export default function Login() {
       await fn()
     } catch (err) {
       if (err.code === 'confirm_email') setNotice(err.message)
-      else setError(ERRORS[err.code] ?? err.message)
+      else if (providerLabel && err.code === 'provider_disabled') {
+        setError(`${providerLabel} sign-in isn’t available yet. You can still sign in with email.`)
+      } else if (providerLabel) {
+        console.error(`${providerLabel} sign-in failed`, err)
+        setError(`Couldn’t start ${providerLabel} sign-in. Try again or sign in with email.`)
+      } else setError(ERRORS[err.code] ?? err.message)
     } finally {
       setBusy(false)
     }
@@ -104,16 +134,21 @@ export default function Login() {
             </div>
           )}
 
-          {showGoogle && (
+          {showSocial && (
             <>
-              <button
-                type="button"
-                className="btn btn-outline mt-6 w-full py-3"
-                disabled={busy}
-                onClick={() => run(api.signInWithGoogle)}
-              >
-                <GoogleIcon /> Continue with Google
-              </button>
+              <div className="mt-6 space-y-3">
+                {PROVIDERS.map(({ id, label, Icon }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className="btn btn-outline w-full py-3"
+                    disabled={busy}
+                    onClick={() => run(() => api.signInWithSocial(id), label)}
+                  >
+                    <Icon /> Continue with {label}
+                  </button>
+                ))}
+              </div>
 
               <div className="my-6 flex items-center gap-3 text-xs font-medium uppercase tracking-wider text-slate-400">
                 <span className="h-px flex-1 bg-slate-200" /> or <span className="h-px flex-1 bg-slate-200" />
@@ -121,7 +156,7 @@ export default function Login() {
             </>
           )}
 
-          <form onSubmit={submit} className={`space-y-4 ${showGoogle ? '' : 'mt-6'}`}>
+          <form onSubmit={submit} className={`space-y-4 ${showSocial ? '' : 'mt-6'}`}>
             <div>
               <label className="label" htmlFor="email">Email</label>
               <input id="email" type="email" required autoComplete="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -139,7 +174,7 @@ export default function Login() {
                 onChange={(e) => setPassword(e.target.value)}
               />
             </div>
-            {error && <p className="text-sm text-red-600">{error}</p>}
+            {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
             {notice && <p className="rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-800">{notice}</p>}
             <button type="submit" className="btn btn-primary w-full py-3" disabled={busy}>
               {signingUp ? 'Create account' : 'Sign in'}

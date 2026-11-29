@@ -2,7 +2,9 @@ import { createClient } from '@supabase/supabase-js'
 import { appUrl } from './links.js'
 
 const env = import.meta.env
-const supabase = createClient(env.VITE_SUPABASE_URL || env.NEXT_PUBLIC_SUPABASE_URL, env.VITE_SUPABASE_ANON_KEY || env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
+const supabaseUrl = env.VITE_SUPABASE_URL || env.NEXT_PUBLIC_SUPABASE_URL
+const supabaseKey = env.VITE_SUPABASE_ANON_KEY || env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+const supabase = createClient(supabaseUrl, supabaseKey, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
 })
 
@@ -77,8 +79,20 @@ const sessionGone = async () => {
   return Object.assign(new Error('Your session has expired. Please sign in again.'), { code: 'session_expired' })
 }
 
-export const signInWithGoogle = async () =>
-  must(await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${window.location.origin}/login` } }))
+export async function signInWithSocial(provider) {
+  // Supabase's OAuth redirect would otherwise land on a JSON error when a provider is disabled.
+  const response = await fetch(`${supabaseUrl.replace(/\/+$/, '')}/auth/v1/settings`, {
+    headers: { apikey: supabaseKey },
+    cache: 'no-store',
+  })
+  if (!response.ok) throw new Error(`Could not check sign-in availability (${response.status}).`)
+  const { external } = await response.json()
+  if (external?.[provider] === false) {
+    throw Object.assign(new Error('This sign-in provider is not enabled.'), { code: 'provider_disabled' })
+  }
+  if (external?.[provider] !== true) throw new Error('Could not check sign-in availability.')
+  return must(await supabase.auth.signInWithOAuth({ provider, options: { redirectTo: appUrl('/login') } }))
+}
 
 export const signInWithEmail = async (email, password) => must(await supabase.auth.signInWithPassword({ email, password }))
 

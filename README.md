@@ -23,12 +23,23 @@ npm run dev
 1. Create a free project at https://supabase.com/dashboard.
 2. **SQL Editor** → paste `supabase/schema.sql` → Run (tables, row-level security, realtime; safe to re-run).
 3. **Authentication → URL Configuration**: Site URL = your domain; add `https://<domain>/login` and `http://localhost:5173/login` to Redirect URLs.
-4. **Authentication → Providers**: Email is on by default; enable Google with an OAuth client from Google Cloud (optional).
+4. **Authentication → Sign In / Providers**: Email is on by default. To enable the web login buttons, [configure Google and Facebook](#web-social-sign-in).
 5. **Project Settings → API**: copy the Project URL and anon key into `.env` (see `.env.example`) and into Vercel:
    `vercel env add VITE_SUPABASE_URL production` and `vercel env add VITE_SUPABASE_ANON_KEY production`, then redeploy.
 6. Approve gym claims in SQL Editor: `select approve_gym_claim('<id from gym_claims>');`
 7. Approve community spots by setting `status = 'approved'` in Table Editor → `spots`.
 8. Review user reports in the `reports` table daily (App Store requirement).
+
+### Web social sign-in
+
+The website shows Google and Facebook alongside email/password. If a provider has not been enabled in Supabase, its button explains that email sign-in is still available. Native iOS and Android continue to use email only.
+
+1. In Supabase **Authentication → URL Configuration**, allow `https://grapplr.org/login` as a Redirect URL. Allow `http://localhost:5173/login` in the project used for local testing.
+2. **Google:** In [Google Auth Platform](https://console.cloud.google.com/auth/overview), configure branding and an External audience, then create a **Web application** OAuth client. Add `https://grapplr.org` as an Authorized JavaScript origin and the Supabase callback below as an Authorized redirect URI. In Testing, add test users; publish to Production when ready for public sign-in. See the [Supabase Google guide](https://supabase.com/docs/guides/auth/social-sign-in/auth-google) for scope and consent screen details.
+3. **Facebook:** Create a [Meta developer app](https://developers.facebook.com/apps/) with Facebook Login. Add the same Supabase callback under **Valid OAuth Redirect URIs**, and enable `email` and `public_profile`. Complete Meta's publish and permission requirements before opening it to the public. See the [Supabase Facebook guide](https://supabase.com/docs/guides/auth/social-sign-in/auth-facebook).
+4. In [Supabase Sign In / Providers](https://supabase.com/dashboard/project/yuojzzbnqqgkqdmsjovg/auth/providers), enter each provider's client ID (App ID for Facebook) and secret, enable it, and save. Store the secrets only in the provider and Supabase dashboards, not in Vite/Vercel environment variables or source control. The buttons use the live Supabase settings, so enabling providers does not require another frontend deployment.
+
+The provider-side callback for Grapplr is `https://yuojzzbnqqgkqdmsjovg.supabase.co/auth/v1/callback`. It is not the Grapplr `/login` URL; Supabase redirects users there after completing authentication.
 
 ## Organic growth (SEO + referrals)
 

@@ -82,7 +82,7 @@ export function onAuthChange(cb) {
   }
 }
 
-export const signInWithGoogle = async () => setSession({ uid: 'u-demo', email: 'you@grapplr.org', name: '' })
+export const signInWithSocial = async () => setSession({ uid: 'u-demo', email: 'you@grapplr.org', name: '' })
 
 export async function signInWithEmail(email) {
   const uid = 'u-' + email.toLowerCase().replace(/[^a-z0-9]/g, '')
