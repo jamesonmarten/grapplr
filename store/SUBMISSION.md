@@ -1,6 +1,6 @@
 # Store Submission Guide: Grapplr MMA Connect
 
-Everything needed to submit **iOS (App Store)** and **Android (Google Play)**. Code-side requirements are built in; this file covers the console work and the copy to paste.
+Release instructions and draft listing copy for **iOS (App Store)** and **Android (Google Play)**. Verify the console declarations against the build you upload; final ratings and approval are determined by the stores.
 
 | | iOS | Android |
 |---|---|---|
@@ -9,19 +9,16 @@ Everything needed to submit **iOS (App Store)** and **Android (Google Play)**. C
 | Min OS | iOS 15 | Android 7.0 (API 24) |
 | Target | iPhone only | API 36 |
 | Category | Health & Fitness (secondary: Social Networking) | Health & Fitness |
-| Age rating | 17+ | Mature 17+ / PEGI 16 (questionnaire below) |
+| Age rating | Complete Apple's questionnaire | Complete Play's IARC questionnaire |
 
 ---
 
-## 0. Blocker: connect the live backend first
+## 0. Verify the live backend and prepare reviewer access
 
 Native builds refuse to run without Supabase keys (`npm run check:native`) because demo mode (seeded athletes, data only on the device) would be rejected under Apple 2.1 and Google's deceptive-behavior policy.
 
-1. Create a project at https://supabase.com/dashboard. SQL Editor → paste [`supabase/schema.sql`](../supabase/schema.sql) → Run.
-2. Authentication → URL Configuration: Site URL `https://grapplr.org`; Redirect URLs `https://grapplr.org/login`.
-3. Put `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` in `.env.local`, and the first two in Vercel (`vercel env add …`), then redeploy the web app.
-4. Optional: `OPENAI_API_KEY` in Vercel for the AI coach (the app falls back to a built-in coach without it).
-5. Create the reviewer login: `node scripts/create-review-account.mjs` → paste the email and password into both stores' review notes.
+1. Grapplr already uses a live Supabase project. Run `npm run check:native` to verify local native builds point to it.
+2. Before submitting, use `node scripts/create-review-account.mjs` to create a dedicated email/password reviewer account. The script requires a server-side `SUPABASE_SERVICE_ROLE_KEY` locally; never ship it with the app or share it in chat. Verify the account on the signed build, then enter its credentials only in the consoles' private reviewer-access fields.
 
 ---
 
@@ -46,7 +43,7 @@ For each later release, bump `MARKETING_VERSION`/`CURRENT_PROJECT_VERSION` in Xc
 ## 2. Listing copy (both stores)
 
 **Name:** Grapplr MMA Connect
-**Subtitle (iOS, 30 chars):** Find BJJ & MMA training partners
+**Subtitle (iOS, 30 chars):** BJJ & MMA training partners
 **Short description (Play, 80 chars):** Find BJJ & MMA training partners, open mats, and gyms near you. Log every roll.
 **Keywords (iOS, 100 chars):** bjj,jiu jitsu,mma,grappling,open mat,sparring,training partner,gym finder,wrestling,muay thai,judo
 
@@ -72,7 +69,7 @@ For each later release, bump `MARKETING_VERSION`/`CURRENT_PROJECT_VERSION` in Xc
 **Copyright:** © 2026 Grapplr
 
 **Screenshots:** [`store/screenshots/ios`](screenshots/ios) (1320×2868, 6.9" display; App Store Connect scales these to smaller iPhones) and [`store/screenshots/android`](screenshots/android) (1082×2402). They were captured from demo-mode data. **Retake them from the live app once real members exist** so they don't show fictional people.
-**Play feature graphic (1024×500)** is still needed. Export one from the logo/brand colors (`#2563eb` on `#070b12`).
+**Play feature graphic (1024×500):** [`feature-graphic.png`](feature-graphic.png).
 
 ---
 
@@ -103,7 +100,7 @@ For each later release, bump `MARKETING_VERSION`/`CURRENT_PROJECT_VERSION` in Xc
    - User Content → Photos, Emails or Text Messages (in-app messages), Other User Content (posts, comments, ratings)
    - Health & Fitness → Fitness (training log)
    - Identifiers → User ID
-3. **Age Rating:** Unrestricted web access = No. User-generated content / messaging = Yes. Mild realistic violence (combat sports) = Infrequent/Mild. → **17+** due to unrestricted user communication.
+3. **Age Rating:** Complete Apple's current questionnaire for the release, including user-generated content, messaging, and combat-sports content. Grapplr's terms require users to be 18+; use the higher rating override where appropriate.
 4. **Pricing:** Free. **Availability:** United States (all 50 states + DC). Add countries later as international support ships (see section 7).
 5. **Export compliance:** already answered in Info.plist (`ITSAppUsesNonExemptEncryption = NO`).
 6. Upload the build from Xcode, attach it to the version, fill in review notes + demo account, then **Submit for Review**.
@@ -124,10 +121,10 @@ For each later release, bump `MARKETING_VERSION`/`CURRENT_PROJECT_VERSION` in Xc
      - Messages → Other in-app messages (App functionality)
      - Health and fitness → Fitness info (App functionality)
      - App activity → Other user-generated content (App functionality)
-   - *Account deletion URL:* https://grapplr.org/privacy (instructions are in the Privacy section; deletion is also in-app at Me → Delete account).
+   - *Account deletion URL:* https://grapplr.org/privacy#delete-account (users can request deletion by email without installing the app; in-app path: Me → Delete account).
    - *Health apps declaration:* the training log is "fitness"; no medical claims.
 3. **Store listing:** copy from section 2, icon `public/icon-512.png`, feature graphic, phone screenshots.
-4. **Testing:** new personal developer accounts must run a **closed test with at least 12 testers for 14 days** before production access. Upload the AAB to *Closed testing*, invite testers, and apply for production when eligible. Organization accounts can skip this.
+4. **Testing:** new personal developer accounts must run a [closed test with at least 12 testers opted in continuously for 14 days](https://support.google.com/googleplay/android-developer/answer/14151465). Upload the AAB to *Closed testing*, invite testers, and apply for production access when eligible.
 5. **Production → Create release** → upload `app-release.aab` → roll out.
 
 ---

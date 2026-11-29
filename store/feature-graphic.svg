@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
+  <rect width="1024" height="500" fill="#070b12"/>
+  <path d="M854 0h170v500H560z" fill="#101e3c"/>
+  <path d="M946 0h78v500H652z" fill="#152e61"/>
+  <rect x="138" y="146" width="136" height="136" rx="34" fill="#2563eb"/>
+  <text x="206" y="238" fill="#fff" text-anchor="middle" font-family="Arial,sans-serif" font-size="80" font-weight="bold">G</text>
+  <text x="308" y="239" fill="#fff" font-family="Arial,sans-serif" font-size="86" font-weight="bold">grapplr</text>
+  <text x="313" y="282" fill="#93c5fd" font-family="Arial,sans-serif" font-size="27" font-weight="bold" letter-spacing="3">MMA CONNECT</text>
+  <text x="138" y="357" fill="#e2e8f0" font-family="Arial,sans-serif" font-size="32">Find training partners, open mats, and gyms.</text>
+</svg>

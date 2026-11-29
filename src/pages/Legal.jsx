@@ -5,7 +5,7 @@ import Logo from '../components/Logo.jsx'
 import { SUPPORT_EMAIL } from '../lib/constants.js'
 import PHOTO_CREDITS from '../data/photo-credits.json'
 
-const UPDATED = 'November 28, 2026'
+const UPDATED = 'November 29, 2026'
 
 function Section({ id, title, children }) {
   return (
@@ -57,8 +57,14 @@ export default function Legal() {
           <p><strong>Service providers.</strong> Data is stored with Supabase (database and sign-in) and the website is hosted on Vercel. City search uses Open-Meteo and reverse geocoding uses BigDataCloud, which receive only a city name or rounded coordinates. If you turn on the optional AI coach, your question and training stats (belt, weight class, disciplines, years training, and session totals, but never your name, email, or location) are sent to OpenAI to generate a reply. OpenAI does not use API data to train its models. You can switch the AI coach off at any time. Web payments for gym listings are processed by Stripe.</p>
           <p><strong>Optional social sign-in.</strong> If you sign in on the website with Google or Facebook, that provider authenticates you and shares your account identifier, email address, and basic profile information with Supabase for your Grapplr account. Grapplr does not receive your Google or Facebook password.</p>
           <p>Profiles are visible to other signed-in members. Messages are visible only to participants. We never sell your data or use it for advertising or tracking across apps and websites. Grapplr is not intended for anyone under 18.</p>
+        </Section>
+
+        <Section id="delete-account" title="Delete your Grapplr MMA Connect account">
+          <p>In Grapplr, go to <em>Me → Delete account</em>. This permanently removes your account, profile, photo, posts, comments, messages, training log, and ratings you wrote.</p>
           <p>
-            <strong>Delete your account</strong> any time from <em>Me → Delete account</em>. This permanently removes your profile, photo, posts, comments, messages, training log, and ratings you wrote. For other requests, including data access, email {mail}.
+            No longer have the app?{' '}
+            <a className="font-semibold text-blue-600" href={`mailto:${SUPPORT_EMAIL}?subject=Grapplr%20account%20deletion%20request`}>Request deletion by email</a>{' '}
+            from the address associated with your Grapplr account. We may ask you to verify ownership before deleting it. Never send your password. For other privacy requests, including data access, email {mail}.
           </p>
         </Section>
 
