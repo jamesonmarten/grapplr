@@ -351,7 +351,7 @@ export default function Landing() {
                 <span className="absolute inline-flex h-full w-full animate-pulse-ring rounded-full bg-blue-400" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-blue-400" />
               </span>
-              Live in all {gymStats.states - 1} states + DC · born in Central Florida
+              Live in all {gymStats.states - 1} states + DC
             </motion.span>
             <h1 className="display mt-6 text-7xl sm:text-8xl lg:text-[8rem]">
               {headline.map((word, i) => (

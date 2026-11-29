@@ -1,6 +1,6 @@
 # Grapplr MMA Connect
 
-MMA training networking tool. Find training partners, build your crew, and rep your gym. Live nationwide across the US (all 50 states + DC), with international expansion planned. Born in Central Florida.
+MMA training networking tool. Find training partners, build your crew, and rep your gym. Live nationwide across the US (all 50 states + DC), with international expansion planned.
 
 One React codebase ships to **web** (Vercel), **iOS**, and **Android** (Capacitor).
 
