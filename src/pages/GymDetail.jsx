@@ -4,6 +4,7 @@ import { AnimatePresence } from 'framer-motion'
 import RequestTrainModal from '../components/RequestTrainModal.jsx'
 import GymPricing from '../components/GymPricing.jsx'
 import GymSchedule from '../components/GymSchedule.jsx'
+import MemberOffer from '../components/MemberOffer.jsx'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import Avatar, { initials } from '../components/Avatar.jsx'
@@ -181,6 +182,8 @@ export default function GymDetail() {
           )}
         </div>
       </div>
+
+      <MemberOffer gym={gym} uid={user.uid} onSaved={(memberPerk) => setData((d) => ({ ...d, gym: { ...d.gym, memberPerk } }))} />
 
       <div className="grid gap-6 md:grid-cols-[1fr_320px]">
         <section>

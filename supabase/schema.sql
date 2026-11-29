@@ -229,6 +229,12 @@ begin
   update train_requests set host_uid = c.uid where place_id = c.gym_id and host_uid is null;
   insert into profiles (uid, data) values (c.uid, '{"role":"instructor"}'::jsonb || jsonb_build_object('gymId', c.gym_id))
   on conflict (uid) do update set data = profiles.data || excluded.data;
+  -- Founding gym offer: claims approved before 2027-03-01 get 90 days of Featured placement free.
+  if public.now_ms() < 1803859200000 then
+    insert into featured_gyms (stripe_subscription_id, gym_id, status, current_period_end, email)
+    values ('founding-' || c.gym_id, c.gym_id, 'active', public.now_ms() + 90::bigint * 86400000, c.email)
+    on conflict (stripe_subscription_id) do nothing;
+  end if;
 end $$;
 
 revoke execute on function public.approve_gym_claim(text) from public, anon, authenticated;

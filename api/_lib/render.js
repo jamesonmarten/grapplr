@@ -1,5 +1,7 @@
 import { DISCIPLINES, MIN_CITY, SITE, STATES, cityUrl, discPages, gymUrl, nearest, stateUrl } from './directory.js'
 
+const FOUNDING_LABEL = 'March 1, 2027'
+
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 const plural = (n, one, many = `${one}s`) => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`
 const list = (items) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`)
@@ -206,18 +208,19 @@ export function gymPage(dir, g, extra = {}) {
   }
   return page({
     title: `${g.name} — ${kind[0].toUpperCase() + kind.slice(1)} in ${where} | Grapplr`,
-    description: `${g.name} is a ${kind} in ${where}${g.address ? ` at ${g.address}` : ''}. ${[g.phone && 'Phone', g.website && 'website', 'directions'].filter(Boolean).join(', ')}${classes.length ? ', class schedule' : ''}${dropIn != null ? ', drop-in prices' : ''}, and training partners who train nearby.`,
+    description: `${extra.perk ? `Grapplr member offer: ${extra.perk}. ` : ''}${g.name} is a ${kind} in ${where}${g.address ? ` at ${g.address}` : ''}. ${[g.phone && 'Phone', g.website && 'website', 'directions'].filter(Boolean).join(', ')}${classes.length ? ', class schedule' : ''}${dropIn != null ? ', drop-in prices' : ''}, and training partners who train nearby.`,
     path: gymUrl(g),
     jsonLd: [crumbLd(trail), ld],
     body: `${crumbs(trail.slice(0, -1).concat([[g.name]]))}
 <h1>${esc(g.name)}</h1>
 <p class="lead">${claimed ? '<span class="tag">✓ Verified by the gym</span> ' : ''}${esc(kind[0].toUpperCase() + kind.slice(1))} in ${esc(where)}.</p>
+${extra.perk ? `<div class="card" style="border-color:#f59e0b;margin-bottom:12px"><p style="margin:0;color:#fbbf24;font-size:12px;font-weight:800;letter-spacing:.12em">🎁 GRAPPLR MEMBER OFFER</p><p style="margin:4px 0 0;color:#fff;font-weight:700">${esc(extra.perk)}</p><p class="muted" style="margin:4px 0 0">Join Grapplr free, then show your profile at the front desk. <a href="${join('seo-perk')}">Join free</a></p></div>` : ''}
 <div class="card"><dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
 <p style="margin:16px 0 0"><a class="btn" href="${directions}" rel="nofollow noopener" target="_blank">Directions</a> <a class="btn ghost" href="/gyms/${encodeURIComponent(g.id)}?ref=seo-gym">Request a drop-in</a></p></div>
 ${classes.length ? `<h2>Class schedule</h2><div class="card"><table>${classes.map((c) => `<tr><td>${esc(c.day)}</td><td>${esc(c.time)}</td><td>${esc(c.title)}</td></tr>`).join('')}</table></div>` : ''}
 ${prices.length ? `<h2>Prices reported by members</h2><div class="card"><dl>${[['Drop-in', dropIn], ['Open mat', openMat], ['Monthly', monthly]].filter(([, v]) => v != null).map(([k, v]) => `<dt>${k}</dt><dd>$${v}</dd>`).join('')}</dl><p class="muted">Median of ${plural(prices.length, 'report')} from Grapplr members. Confirm with the gym before visiting.</p></div>` : ''}
 ${cta(`Train at ${g.name}?`, `Find training partners who train at ${g.name} and nearby, see open mats, and request drop-ins. Free on Grapplr.`, 'seo-gym')}
-${claimed ? '' : `<p class="muted">Own or manage ${esc(g.name)}? <a href="/claim/${encodeURIComponent(g.id)}">Claim this listing free</a> to update details, post your schedule, and answer drop-in requests.</p>`}
+${claimed ? '' : `<p class="muted">Own or manage ${esc(g.name)}? <a href="/claim/${encodeURIComponent(g.id)}">Claim this listing free</a> to update details, post your schedule, and answer drop-in requests. Gyms that claim before ${FOUNDING_LABEL} get 90 days of Featured placement free.</p>`}
 ${nearby.length ? `<h2>Other gyms near ${esc(g.name)}</h2><div class="grid">${nearby.map(([n, mi]) => gymCard(n, mi)).join('')}</div>` : ''}`,
   })
 }

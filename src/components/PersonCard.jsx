@@ -1,8 +1,9 @@
 import { Building2, Clock, MapPin } from 'lucide-react'
-import { beltById } from '../lib/constants.js'
+import { beltById, isFounding } from '../lib/constants.js'
 import { formatMiles } from '../lib/geo.js'
 import { initials } from './Avatar.jsx'
 import BeltBadge from './BeltBadge.jsx'
+import FoundingBadge from './FoundingBadge.jsx'
 import CoachBadge from './CoachBadge.jsx'
 import Stars from './Stars.jsx'
 
@@ -75,6 +76,7 @@ export default function PersonCard({ person, gym, miles, teammate, rating }) {
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <BeltBadge belt={person.belt} stripes={person.stripes} />
+          {isFounding(person) && <FoundingBadge />}
           {person.disciplines?.map((d) => (
             <span key={d} className="rounded-md bg-blue-600 px-2 py-1 text-xs font-bold uppercase tracking-wide text-white">{d}</span>
           ))}

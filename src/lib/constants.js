@@ -55,3 +55,8 @@ export const RESULTS = [
   { id: 'loss', label: 'They tapped me' },
   { id: 'draw', label: 'No tap' },
 ]
+
+// Launch incentives: members who join and gyms that claim before this date are "Founding".
+export const FOUNDING_CUTOFF = Date.UTC(2027, 2, 1)
+export const FOUNDING_LABEL = 'March 1, 2027'
+export const isFounding = (person) => Boolean(person?.acceptedTermsAt && person.acceptedTermsAt < FOUNDING_CUTOFF)

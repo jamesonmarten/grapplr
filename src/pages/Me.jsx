@@ -7,17 +7,23 @@ import TrainingRequests from '../components/TrainingRequests.jsx'
 import { average } from '../components/Stars.jsx'
 import api, { isLive } from '../lib/api.js'
 import { invite } from '../lib/links.js'
+import { isFounding } from '../lib/constants.js'
 
 export default function Me() {
   const { user, profile, signOut, deleteAccount } = useAuth()
   const [gym, setGym] = useState(null)
   const [ratings, setRatings] = useState([])
   const [error, setError] = useState('')
+  const [recruits, setRecruits] = useState(null)
 
   useEffect(() => {
     if (profile.gymId) api.getGym(profile.gymId).then(setGym).catch(console.error)
     else setGym(null)
   }, [profile.gymId])
+
+  useEffect(() => {
+    api.listProfiles().then((all) => setRecruits(all.filter((p) => p.joinedVia?.referredBy === user.uid).length)).catch(() => setRecruits(null))
+  }, [user.uid])
 
   useEffect(() => {
     api.listRatings(user.uid).then(setRatings).catch(console.error)
@@ -46,6 +52,10 @@ export default function Me() {
             <Link to="/onboarding" className="btn btn-primary"><Pencil className="h-4 w-4" /> Edit profile</Link>
             <button className="btn btn-outline" onClick={() => invite(user.uid)}><Share2 className="h-4 w-4" /> Invite training partners</button>
           </div>
+          <p className="mt-3 text-sm text-slate-500">
+            {recruits === null ? '' : recruits > 0 ? `🤙 ${recruits} athlete${recruits === 1 ? ' has' : 's have'} joined with your invite link.` : 'Share your invite link. Everyone who joins with it is counted here.'}
+            {isFounding(profile) && ' You’re a Founding Member.'}
+          </p>
         </div>
 
         <TrainingRequests />

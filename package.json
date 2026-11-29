@@ -14,7 +14,8 @@
     "android": "npm run check:native && vite build && cap sync android && cap open android",
     "check:native": "node scripts/check-native-env.mjs",
     "android:bundle": "npm run check:native && vite build && cap sync android && cd android && ./gradlew bundleRelease",
-    "indexnow": "node scripts/indexnow.mjs"
+    "indexnow": "node scripts/indexnow.mjs",
+    "flyers": "node scripts/flyers.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.2",
@@ -39,6 +40,7 @@
     "@capacitor/cli": "^8.6.2",
     "@tailwindcss/vite": "^4.3.5",
     "@vitejs/plugin-react": "^6.3.0",
+    "qrcode": "^1.5.4",
     "tailwindcss": "^4.3.5",
     "vite": "^8.3.8"
   }

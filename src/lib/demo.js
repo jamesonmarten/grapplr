@@ -142,6 +142,15 @@ export async function featureGym(gymId) {
 export const listGyms = async () => load().gyms
 export const getGym = async (id) => load().gyms.find((g) => g.id === id) ?? null
 
+export async function updateGym(uid, id, patch) {
+  const db = load()
+  const gym = db.gyms.find((g) => g.id === id && g.ownerUid === uid)
+  if (!gym) throw new Error('Only the gym owner can edit this listing.')
+  Object.assign(gym, patch)
+  save(db)
+  return gym
+}
+
 export async function createGym(uid, data) {
   const db = load()
   const gym = { ...data, id: newId('g'), ownerUid: uid, createdAt: Date.now() }

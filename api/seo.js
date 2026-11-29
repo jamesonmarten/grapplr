@@ -29,11 +29,11 @@ async function community(id) {
       .catch(() => [])
   const eq = encodeURIComponent(id)
   const [gyms, schedules, prices] = await Promise.all([
-    get(`gyms?id=eq.${eq}&select=owner_uid`),
+    get(`gyms?id=eq.${eq}&select=owner_uid,data`),
     get(`schedules?gym_id=eq.${eq}&select=classes`),
     get(`gym_prices?gym_id=eq.${eq}&select=drop_in,monthly,open_mat&limit=200`),
   ])
-  return { claimed: Boolean(gyms[0]?.owner_uid), classes: schedules[0]?.classes ?? [], prices }
+  return { claimed: Boolean(gyms[0]?.owner_uid), perk: String(gyms[0]?.data?.memberPerk ?? '').slice(0, 120), classes: schedules[0]?.classes ?? [], prices }
 }
 
 function send(res, status, html, maxAge) {

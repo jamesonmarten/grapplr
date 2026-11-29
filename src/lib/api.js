@@ -58,7 +58,7 @@ const screened = (fn) => (...args) => {
   assertClean(...textIn(args))
   return fn(...args)
 }
-const UGC_WRITES = ['saveProfile', 'createGym', 'createEvent', 'rate', 'createPost', 'addComment', 'saveSchedule', 'reportGymPrice', 'createSpot', 'requestTraining', 'sendMessage', 'claimGym']
+const UGC_WRITES = ['saveProfile', 'createGym', 'createEvent', 'rate', 'createPost', 'addComment', 'saveSchedule', 'reportGymPrice', 'createSpot', 'requestTraining', 'sendMessage', 'claimGym', 'updateGym']
 
 const api = {
   ...base,

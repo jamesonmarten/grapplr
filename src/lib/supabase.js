@@ -120,6 +120,12 @@ export async function listFeatured() {
 export const listGyms = async () => must(await supabase.from('gyms').select('*')).map(toGym)
 export const getGym = async (id) => toGym(must(await supabase.from('gyms').select('*').eq('id', id).maybeSingle()))
 
+// Owners update their own gym (RLS: owner_uid = auth.uid()). Claimed directory gyms store overlay data.
+export async function updateGym(_uid, id, patch) {
+  const current = must(await supabase.from('gyms').select('data').eq('id', id).single())
+  return toGym(must(await supabase.from('gyms').update({ data: { ...current.data, ...patch } }).eq('id', id).select().single()))
+}
+
 export async function createGym(uid, data) {
   return toGym(must(await supabase.from('gyms').insert({ owner_uid: uid, data }).select().single()))
 }

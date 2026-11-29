@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, BadgeCheck, CalendarClock, Check, DollarSign, Inbox, MapPin, Megaphone, Phone, Search, ShieldCheck, Users } from 'lucide-react'
+import { ArrowLeft, BadgeCheck, CalendarClock, Check, DollarSign, Inbox, MapPin, Megaphone, Phone, Search, ShieldCheck, Users, Gift } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
 import Logo from '../components/Logo.jsx'
 import Spinner from '../components/Spinner.jsx'
 import { initials } from '../components/Avatar.jsx'
 import api, { loadDirectory } from '../lib/api.js'
-import { SUPPORT_EMAIL } from '../lib/constants.js'
+import { FOUNDING_LABEL, SUPPORT_EMAIL } from '../lib/constants.js'
 import { isNative, webUrl } from '../lib/links.js'
 
 const PERKS = [
@@ -16,6 +16,7 @@ const PERKS = [
   { icon: Megaphone, title: 'Host events', text: 'Seminars, open mats, and in-house tournaments reach local grapplers.' },
   { icon: DollarSign, title: 'Control your pricing', text: 'Show official drop-in and membership prices instead of guesses.' },
   { icon: BadgeCheck, title: 'Verified badge', text: 'Stand out from unclaimed listings. Free — no contract, no card.' },
+  { icon: Gift, title: 'Member offer', text: 'Post a free first class or open mat for Grapplr members and turn drop-ins into students.' },
 ]
 const ROLES = ['Owner', 'Head instructor', 'Manager / front desk']
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i
@@ -50,8 +51,12 @@ function FindGym() {
       <p className="kicker">Free for every gym</p>
       <h1 className="display mt-1 text-5xl sm:text-6xl">Your gym is already here. Claim it.</h1>
       <p className="mt-3 max-w-2xl text-slate-500">
-        {gyms ? `${gyms.length.toLocaleString()}` : 'Thousands of'} jiu-jitsu, MMA, Muay Thai, boxing, wrestling, and judo gyms are listed on Grapplr MMA Connect. Athletes are already requesting to train at them. Claim yours to answer.
+        {gyms ? `${gyms.length.toLocaleString()}` : 'Thousands of'} jiu-jitsu, MMA, Muay Thai, boxing, wrestling, and judo gyms are listed on Grapplr MMA Connect. Athletes use Grapplr to find where to train and request drop-ins. Claim yours to answer.
       </p>
+      <div className="mt-4 rounded-2xl border border-amber-400/50 bg-amber-400/10 p-4 text-sm">
+        <p className="font-bold text-amber-300">🏅 Founding Gym offer, through {FOUNDING_LABEL}</p>
+        <p className="mt-1 text-slate-600">Claim your page free and get <strong>90 days of Featured placement free</strong> (normally $4.99/mo): top of local search, a gold map pin, and a Featured badge. Add a Grapplr member offer like a free first class to bring new athletes through your door.</p>
+      </div>
       <div className="relative mt-6">
         <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
         <input autoFocus className="input py-3 pl-10 text-lg" placeholder="Gym name and city, e.g. Elevate Longwood" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -205,6 +210,10 @@ function ClaimGymPage({ id }) {
               <p className="mt-1 flex items-center gap-1 text-sm text-slate-500"><MapPin className="h-4 w-4" /> {[gym.address, gym.city, gym.zip].filter(Boolean).join(', ')}</p>
               {gym.phone && <p className="mt-1 flex items-center gap-1 text-sm text-slate-500"><Phone className="h-4 w-4" /> {gym.phone}</p>}
             </div>
+          </div>
+          <div className="mt-4 rounded-2xl border border-amber-400/50 bg-amber-400/10 p-4 text-sm">
+            <p className="font-bold text-amber-300">🏅 Founding Gym offer, through {FOUNDING_LABEL}</p>
+            <p className="mt-1 text-slate-600">Claim your page free and get <strong>90 days of Featured placement free</strong> (normally $4.99/mo): top of local search, a gold map pin, and a Featured badge. Add a Grapplr member offer like a free first class to bring new athletes through your door.</p>
           </div>
           <div className="mt-4 rounded-2xl border border-blue-500/40 bg-blue-600/10 p-5">
             <p className="display text-5xl text-blue-500">{demand}</p>
