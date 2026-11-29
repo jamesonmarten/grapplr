@@ -49,14 +49,10 @@ function FindGym() {
   return (
     <>
       <p className="kicker">Free for every gym</p>
-      <h1 className="display mt-1 text-5xl sm:text-6xl">Your gym is already here. Claim it.</h1>
+      <h1 className="display mt-1 text-5xl sm:text-6xl">Get your gym in front of local athletes.</h1>
       <p className="mt-3 max-w-2xl text-slate-500">
-        {gyms ? `${gyms.length.toLocaleString()}` : 'Thousands of'} jiu-jitsu, MMA, Muay Thai, boxing, wrestling, and judo gyms are listed on Grapplr MMA Connect. Athletes use Grapplr to find where to train and request drop-ins. Claim yours to answer.
+        Search {gyms ? gyms.length.toLocaleString() : 'thousands of'} martial arts gym listings to find yours. Claim it for free so athletes can see your schedule and you can respond to drop-in requests.
       </p>
-      <div className="mt-4 rounded-2xl border border-amber-400/50 bg-amber-400/10 p-4 text-sm">
-        <p className="font-bold text-amber-300">🏅 Founding Gym offer, through {FOUNDING_LABEL}</p>
-        <p className="mt-1 text-slate-600">Claim your page free and get <strong>90 days of Featured placement free</strong> (normally $4.99/mo): top of local search, a gold map pin, and a Featured badge. Add a Grapplr member offer like a free first class to bring new athletes through your door.</p>
-      </div>
       <div className="relative mt-6">
         <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
         <input autoFocus className="input py-3 pl-10 text-lg" placeholder="Gym name and city, e.g. Elevate Longwood" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -81,8 +77,31 @@ function FindGym() {
           Not listed? <Link className="font-semibold text-blue-500" to="/gyms">Add your gym</Link> after signing in — it’s free.
         </p>
       )}
+      <section className="mt-8" aria-labelledby="gym-plans">
+        <h2 id="gym-plans" className="display text-3xl">What’s free, and what’s Featured?</h2>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div className="card p-5">
+            <h3 className="font-semibold">Free gym page</h3>
+            <p className="mt-2 text-sm text-slate-500">Stay listed in the directory and on the map. Once your claim is approved, manage your listing, post classes and open mats, and respond to drop-in requests. No card required.</p>
+          </div>
+          <div className="card border-amber-400/50 p-5">
+            <h3 className="font-semibold">Featured Gym · $4.99/month</h3>
+            <p className="mt-2 text-sm text-slate-500">Get priority in nearby gym results, a gold map pin, and a Featured badge. The optional upgrade buys visibility, not guaranteed drop-ins or memberships. Cancel anytime and keep your free listing.</p>
+          </div>
+        </div>
+        <FoundingOffer />
+      </section>
       <Perks />
     </>
+  )
+}
+
+function FoundingOffer() {
+  return (
+    <div className="mt-4 rounded-2xl border border-amber-400/50 bg-amber-400/10 p-4 text-sm">
+      <p className="font-bold text-amber-300">Founding Gym offer</p>
+      <p className="mt-1 text-slate-600">Get <strong>90 days of Featured placement free</strong> if your claim is approved before {FOUNDING_LABEL}. No card or automatic charge. Your gym page stays free when the offer ends.</p>
+    </div>
   )
 }
 
@@ -211,10 +230,7 @@ function ClaimGymPage({ id }) {
               {gym.phone && <p className="mt-1 flex items-center gap-1 text-sm text-slate-500"><Phone className="h-4 w-4" /> {gym.phone}</p>}
             </div>
           </div>
-          <div className="mt-4 rounded-2xl border border-amber-400/50 bg-amber-400/10 p-4 text-sm">
-            <p className="font-bold text-amber-300">🏅 Founding Gym offer, through {FOUNDING_LABEL}</p>
-            <p className="mt-1 text-slate-600">Claim your page free and get <strong>90 days of Featured placement free</strong> (normally $4.99/mo): top of local search, a gold map pin, and a Featured badge. Add a Grapplr member offer like a free first class to bring new athletes through your door.</p>
-          </div>
+          {!mine && !takenByOther && <FoundingOffer />}
           <div className="mt-4 rounded-2xl border border-blue-500/40 bg-blue-600/10 p-5">
             <p className="display text-5xl text-blue-500">{demand}</p>
             <p className="font-semibold">{demand === 1 ? 'athlete has' : 'athletes have'} requested to train here</p>

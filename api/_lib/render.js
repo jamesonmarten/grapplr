@@ -220,7 +220,7 @@ ${extra.perk ? `<div class="card" style="border-color:#f59e0b;margin-bottom:12px
 ${classes.length ? `<h2>Class schedule</h2><div class="card"><table>${classes.map((c) => `<tr><td>${esc(c.day)}</td><td>${esc(c.time)}</td><td>${esc(c.title)}</td></tr>`).join('')}</table></div>` : ''}
 ${prices.length ? `<h2>Prices reported by members</h2><div class="card"><dl>${[['Drop-in', dropIn], ['Open mat', openMat], ['Monthly', monthly]].filter(([, v]) => v != null).map(([k, v]) => `<dt>${k}</dt><dd>$${v}</dd>`).join('')}</dl><p class="muted">Median of ${plural(prices.length, 'report')} from Grapplr members. Confirm with the gym before visiting.</p></div>` : ''}
 ${cta(`Train at ${g.name}?`, `Find training partners who train at ${g.name} and nearby, see open mats, and request drop-ins. Free on Grapplr.`, 'seo-gym')}
-${claimed ? '' : `<p class="muted">Own or manage ${esc(g.name)}? <a href="/claim/${encodeURIComponent(g.id)}">Claim this listing free</a> to update details, post your schedule, and answer drop-in requests. Gyms that claim before ${FOUNDING_LABEL} get 90 days of Featured placement free.</p>`}
+${claimed ? '' : `<p class="muted">Own or manage ${esc(g.name)}? <a href="/claim/${encodeURIComponent(g.id)}">Claim this listing free</a> to update details, post your schedule, and answer drop-in requests. Claims approved before ${FOUNDING_LABEL} get 90 days of Featured placement free, with no automatic charge.</p>`}
 ${nearby.length ? `<h2>Other gyms near ${esc(g.name)}</h2><div class="grid">${nearby.map(([n, mi]) => gymCard(n, mi)).join('')}</div>` : ''}`,
   })
 }

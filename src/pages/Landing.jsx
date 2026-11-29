@@ -51,7 +51,7 @@ const FAQS = [
   },
   {
     question: 'Is it free to join Grapplr?',
-    answer: 'Athletes can create a Grapplr account for free, and gyms can claim a free gym page. Optional featured gym promotions may have a cost.',
+    answer: 'Grapplr is free for athletes, and gyms can claim and keep a free page. Featured Gym is an optional $4.99/month upgrade for priority placement in nearby gym results.',
   },
   {
     question: 'Does Grapplr only serve Central Florida?',
@@ -452,7 +452,7 @@ export default function Landing() {
           <div className="relative">
             <p className="text-xs font-bold uppercase tracking-[0.25em] text-white/70">For gyms & coaches</p>
             <h2 className="display mt-2 text-5xl text-white md:text-6xl">Fill your mats. Grow your team.</h2>
-            <p className="mt-4 text-white/80">Your gym is already listed — and athletes are already requesting to train there. Claim your free page to answer them, post your schedule, and put your academy in front of every grappler and fighter in the area.</p>
+            <p className="mt-4 text-white/80">Claim your free gym page to post your schedule and respond to drop-in requests. Want more visibility? Featured Gym is an optional $4.99/month upgrade that gives you priority in nearby gym results.</p>
             <Link to="/claim" className="btn mt-8 bg-white px-6 py-3 text-base text-blue-600 hover:bg-white/90">Claim your gym free</Link>
           </div>
           <ul className="relative space-y-3">
