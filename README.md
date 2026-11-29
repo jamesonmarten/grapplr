@@ -36,7 +36,7 @@ npm run dev
 - **Sitemaps:** `npm run build` writes `dist/sitemap.xml` plus `dist/sitemaps/*`.
 - **Referrals:** `?ref=` / `utm_source` / referring site are captured on first visit and saved to the profile as `joinedVia` at signup. Invite, recap, and gym-share links include the sharer's id (`referredBy`).
 
-**Auth email:** "Confirm email" is off in Supabase (Authentication → Sign In / Providers) because Supabase's built-in mailer only sends a few emails per hour. To turn it back on, first add custom SMTP (e.g. a free Resend account: verify grapplr.org with DNS records via `vercel dns add`, then Authentication → Emails → SMTP Settings).
+**Auth email:** Supabase sends auth emails (confirm signup, password reset) through Resend SMTP from `no-reply@grapplr.org` (Authentication → Emails → SMTP Settings: host `smtp.resend.com`, port 465, user `resend`, password = a Resend sending-only API key scoped to grapplr.org). Resend DNS records (DKIM, SPF via `send`/`rsend`, DMARC) live in Vercel DNS. "Confirm email" is on; the auth email rate limit is 100/hour. Resend's free plan allows 100 emails/day and 3,000/month, so upgrade Resend before a large launch.
 
 After each production deploy:
 1. `vercel --prod` (or push to main if Git deploys are on)
