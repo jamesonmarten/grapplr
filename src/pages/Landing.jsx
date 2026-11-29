@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from 'framer-motion'
-import { ArrowRight, Brain, Building2, CalendarDays, Check, Flame, Handshake, Map as MapIcon, MessagesSquare, Mic, Share2, Shuffle, ShieldCheck, Star, Target, Trophy, Users } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { ArrowRight, Brain, Building2, CalendarDays, Check, Flame, Handshake, Map as MapIcon, MessagesSquare, Mic, Share2, Shuffle, ShieldCheck, Smartphone, Star, Target, Trophy, Users } from 'lucide-react'
+import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import Logo from '../components/Logo.jsx'
 import PersonCard from '../components/PersonCard.jsx'
@@ -305,6 +305,10 @@ function QuoteRotator() {
 
 export default function Landing() {
   const { user } = useAuth()
+  const { hash } = useLocation()
+  useEffect(() => {
+    if (hash === '#install') document.getElementById('install')?.scrollIntoView()
+  }, [hash])
   const cta = user ? '/feed' : '/login'
   const mx = useMotionValue(50)
   const my = useMotionValue(30)
@@ -353,6 +357,11 @@ export default function Landing() {
               </span>
               Live in all {gymStats.states - 1} states + DC
             </motion.span>
+            <a href="#install" className="mt-4 flex w-fit flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-blue-400/50 bg-blue-950 px-4 py-3 text-sm text-white hover:bg-blue-900">
+              <Smartphone className="h-5 w-5 shrink-0" aria-hidden="true" />
+              <strong>Install on your phone</strong>
+              <span className="text-blue-200">No app store needed</span>
+            </a>
             <h1 className="display mt-6 text-7xl sm:text-8xl lg:text-[8rem]">
               {headline.map((word, i) => (
                 <motion.span
@@ -386,6 +395,33 @@ export default function Landing() {
             </div>
           </div>
           <TiltDeck />
+        </div>
+      </section>
+
+      <section id="install" tabIndex={-1} aria-labelledby="install-title" className="border-y border-blue-500/30 bg-slate-50 py-12">
+        <div className="mx-auto max-w-6xl px-5">
+          <p className="kicker">No app store needed</p>
+          <h2 id="install-title" className="display mt-2 text-5xl sm:text-6xl">Install Grapplr on your phone</h2>
+          <p className="mt-3 max-w-2xl text-slate-600">Add the free Grapplr web app to your home screen. Then tap the Grapplr icon to open it. No App Store or Google Play download required.</p>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+            <div className="card p-5">
+              <h3 className="text-lg font-bold">iPhone · Safari</h3>
+              <ol className="mt-3 list-decimal space-y-2 pl-5 text-slate-600">
+                <li>Open <strong>grapplr.org</strong> in <strong>Safari</strong>.</li>
+                <li>Tap <strong>Share</strong> (the square with an up arrow), then <strong>Add to Home Screen</strong>.</li>
+                <li>If you see <strong>Open as Web App</strong>, leave it on. Tap <strong>Add</strong>.</li>
+              </ol>
+            </div>
+            <div className="card p-5">
+              <h3 className="text-lg font-bold">Android · Chrome</h3>
+              <ol className="mt-3 list-decimal space-y-2 pl-5 text-slate-600">
+                <li>Open <strong>grapplr.org</strong> in <strong>Chrome</strong>.</li>
+                <li>Tap the <strong>three-dot menu</strong>, then <strong>Add to Home screen</strong> or <strong>Install app</strong>.</li>
+                <li>Tap <strong>Install</strong> or <strong>Add</strong> to confirm.</li>
+              </ol>
+            </div>
+          </div>
+          <p className="mt-4 text-sm text-slate-500">Opened Grapplr from Instagram, Facebook, or another app? Open grapplr.org directly in Safari or Chrome to see the home screen option. You can also keep using Grapplr in your browser without installing it.</p>
         </div>
       </section>
 

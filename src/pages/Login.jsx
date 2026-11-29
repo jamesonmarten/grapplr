@@ -190,6 +190,11 @@ export default function Login() {
           <p className="mt-8 text-center text-xs text-slate-400">
             <Link to="/terms" className="hover:text-slate-600">Terms</Link> · <Link to="/privacy" className="hover:text-slate-600">Privacy</Link>
           </p>
+          {showSocial && (
+            <a href="/#install" className="mt-4 block text-center text-sm font-semibold text-blue-600 hover:underline">
+              Install on your phone — no app store needed
+            </a>
+          )}
         </div>
       </div>
     </div>
