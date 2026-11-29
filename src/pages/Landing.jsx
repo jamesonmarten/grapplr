@@ -123,7 +123,7 @@ function TiltDeck() {
           <motion.div className="pointer-events-none absolute inset-0 rounded-3xl" style={{ background: glare }} />
         </motion.button>
       </AnimatePresence>
-      <p className="absolute -bottom-8 inset-x-0 text-center text-xs font-bold uppercase tracking-widest text-slate-500">Tap the card · Move to tilt</p>
+      <p className="absolute -bottom-8 inset-x-0 text-center text-xs font-bold uppercase tracking-widest text-blue-800">Fictional athlete · Tap to see another</p>
     </div>
   )
 }
@@ -145,7 +145,7 @@ function TaleOfTheTape() {
     <section className="slash-bg relative overflow-hidden border-y border-slate-200 bg-black py-20">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgb(37_99_235/0.3),transparent_60%)]" />
       <div className="relative mx-auto max-w-5xl px-5">
-        <p className="kicker text-center">Tonight’s matchup</p>
+        <p className="kicker text-center">Fictional matchup preview</p>
         <h2 className="display mt-2 text-center text-6xl md:text-7xl">Tale of the tape</h2>
         <p className="mx-auto mt-3 max-w-lg text-center text-slate-500">Grapplr MMA Connect pairs you with partners who make you better. Shuffle to see who might be across the mat.</p>
 
@@ -205,9 +205,9 @@ function Roster() {
   const list = FIGHTERS.filter((p) => !filter || p.disciplines?.includes(filter)).slice(0, 24)
   return (
     <section className="mx-auto max-w-6xl px-5 py-20">
-      <p className="kicker">The roster</p>
-      <h2 className="display mt-2 text-6xl">Meet the network</h2>
-      <p className="mt-3 max-w-xl text-slate-500">White belts to black belts, hobbyists to amateur fighters. Find your people.</p>
+      <p className="kicker">Profile preview</p>
+      <h2 className="display mt-2 text-6xl">Browse sample athletes</h2>
+      <p className="mt-3 max-w-xl text-slate-500">These fictional profiles show what training partner cards look like. They aren’t Grapplr members.</p>
       <div className="mt-6 flex flex-wrap gap-2">
         {['', ...DISCIPLINES].map((d) => (
           <button
@@ -385,14 +385,9 @@ export default function Landing() {
               </Link>
               <a href="#gyms" className="btn btn-outline px-7 py-4 text-base">For gyms & coaches</a>
             </motion.div>
-            <div className="mt-8 flex items-center gap-3">
-              <div className="flex -space-x-3">
-                {FIGHTERS.slice(14, 20).map((p) => (
-                  <img key={p.uid} src={p.photo} alt="" className="h-10 w-10 rounded-full object-cover ring-2 ring-black" />
-                ))}
-              </div>
-              <p className="text-sm text-slate-500"><span className="font-bold text-slate-900">New athletes join every week.</span> Free forever.</p>
-            </div>
+            <a href="/demo" className="btn btn-outline mt-4 px-5 py-3">
+              Try the gym demo · No sign-in
+            </a>
           </div>
           <TiltDeck />
         </div>

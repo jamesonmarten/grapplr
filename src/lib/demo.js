@@ -1,6 +1,14 @@
 import { DEFAULT_SCHEDULES, SEED_GYMS, SEED_POSTS, SEED_PROFILES, SEED_RATINGS, SEED_SPOTS, seedEvents } from './seed.js'
+import { GYM_DEMO_PATH, isGymDemo } from './gymDemo.js'
 
-const KEY = 'grapplr:demo:v4'
+const KEY = isGymDemo ? 'grapplr:gym-demo:v1' : 'grapplr:demo:v4'
+const storage = isGymDemo ? sessionStorage : localStorage
+const guest = { uid: 'demo-gym-guest', email: 'guest@grapplr.invalid', name: 'Demo Athlete' }
+const guestProfile = {
+  uid: guest.uid, name: guest.name, role: 'member', gymId: 'g-longwood', city: 'Longwood, FL',
+  lat: 28.7, lng: -81.35, belt: 'blue', stripes: 1, years: 3, weight: '170–190 lb',
+  disciplines: ['BJJ'], focus: ['Gi', 'Drilling'], availability: ['Evenings', 'Weekends'],
+}
 const threadListeners = new Map()
 const pendingReplies = new Set()
 const spotListeners = new Set()
@@ -8,7 +16,7 @@ const requestListeners = new Set()
 let authListener = null
 
 function load() {
-  const raw = localStorage.getItem(KEY)
+  const raw = storage.getItem(KEY)
   if (raw) {
     try {
       const db = JSON.parse(raw)
@@ -32,8 +40,8 @@ function load() {
     }
   }
   const db = {
-    session: null,
-    profiles: Object.fromEntries(SEED_PROFILES.map((p) => [p.uid, p])),
+    session: isGymDemo ? guest : null,
+    profiles: Object.fromEntries((isGymDemo ? [guestProfile, ...SEED_PROFILES] : SEED_PROFILES).map((p) => [p.uid, p])),
     gyms: SEED_GYMS,
     events: seedEvents(),
     likes: [],
@@ -55,14 +63,14 @@ function load() {
   return db
 }
 
-const save = (db) => localStorage.setItem(KEY, JSON.stringify(db))
+const save = (db) => storage.setItem(KEY, JSON.stringify(db))
 const newId = (prefix) => `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
 
 export const mode = 'demo'
 
 export function resetDemo() {
-  localStorage.removeItem(KEY)
-  window.location.assign('/')
+  storage.removeItem(KEY)
+  window.location.assign(isGymDemo ? GYM_DEMO_PATH : '/')
 }
 
 // Auth

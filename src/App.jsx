@@ -20,6 +20,7 @@ import Feed from './pages/Feed.jsx'
 import Train from './pages/Train.jsx'
 import ClaimGym from './pages/ClaimGym.jsx'
 import FeatureGym from './pages/FeatureGym.jsx'
+import { isGymDemo } from './lib/gymDemo.js'
 
 const MapPage = lazy(() => import('./pages/MapPage.jsx'))
 
@@ -35,13 +36,13 @@ function RequireAuth({ children, allowIncomplete = false }) {
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={Capacitor.isNativePlatform() ? <Navigate to="/feed" replace /> : <Landing />} />
-      <Route path="/login" element={<Login />} />
+      <Route path="/" element={isGymDemo ? <Navigate to="/discover" replace /> : Capacitor.isNativePlatform() ? <Navigate to="/feed" replace /> : <Landing />} />
+      <Route path="/login" element={isGymDemo ? <Navigate to="/discover" replace /> : <Login />} />
       <Route path="/terms" element={<Legal />} />
       <Route path="/privacy" element={<Legal />} />
       <Route path="/claim" element={<ClaimGym />} />
       <Route path="/claim/:id" element={<ClaimGym />} />
-      {!Capacitor.isNativePlatform() && <Route path="/feature/:id" element={<FeatureGym />} />}
+      {!Capacitor.isNativePlatform() && !isGymDemo && <Route path="/feature/:id" element={<FeatureGym />} />}
       <Route
         path="/onboarding"
         element={

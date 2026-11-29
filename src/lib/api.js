@@ -1,7 +1,8 @@
 import { Capacitor } from '@capacitor/core'
 import { assertClean } from './moderation.js'
+import { isGymDemo } from './gymDemo.js'
 
-export const isLive = Boolean(
+export const isLive = !isGymDemo && Boolean(
   (import.meta.env.VITE_SUPABASE_URL || import.meta.env.NEXT_PUBLIC_SUPABASE_URL) &&
     (import.meta.env.VITE_SUPABASE_ANON_KEY || import.meta.env.NEXT_PUBLIC_SUPABASE_ANON_KEY),
 )
@@ -84,6 +85,7 @@ const api = {
   },
   // Redirects to Stripe Checkout; local dev without Stripe simulates the purchase.
   async startFeaturedCheckout(gym) {
+    if (isGymDemo) throw new Error('Checkout is not available in the gym demo.')
     const r = await fetch(`${API_BASE}/api/checkout`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },

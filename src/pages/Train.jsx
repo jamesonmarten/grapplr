@@ -11,6 +11,7 @@ import { BELTS, POSITIONS } from '../lib/constants.js'
 import { shareRecap } from '../lib/recap.js'
 import { coachReply, insights, summarize } from '../lib/training.js'
 import { Capacitor } from '@capacitor/core'
+import { isGymDemo } from '../lib/gymDemo.js'
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? (Capacitor.isNativePlatform() || import.meta.env.DEV ? 'https://grapplr.org' : '')
 
@@ -134,7 +135,7 @@ function Coach({ s, profile }) {
   const [messages, setMessages] = useState([{ from: 'coach', text: `Oss ${profile.name.split(' ')[0]}! Ask me about escapes, comp prep, your submission leaks, cardio — anything. I use your logged rounds to answer.` }])
   const [q, setQ] = useState('')
   const [busy, setBusy] = useState(false)
-  const [aiConsent, setAiConsent] = useState(() => localStorage.getItem(AI_CONSENT_KEY))
+  const [aiConsent, setAiConsent] = useState(() => isGymDemo ? 'no' : localStorage.getItem(AI_CONSENT_KEY))
   const endRef = useRef(null)
   const decideAi = (value) => {
     localStorage.setItem(AI_CONSENT_KEY, value)
@@ -152,7 +153,7 @@ function Coach({ s, profile }) {
     setMessages((m) => [...m, { from: 'me', text: question }])
     setBusy(true)
     let reply = ''
-    if (aiConsent === 'yes') try {
+    if (!isGymDemo && aiConsent === 'yes') try {
       const { byPartner, days, intensity, ...compact } = s
       const r = await fetch(`${API_BASE}/api/coach`, {
         method: 'POST',
@@ -200,7 +201,8 @@ function Coach({ s, profile }) {
             </div>
           </div>
         )}
-        {aiConsent && (
+        {isGymDemo && <p className="border-t border-slate-200 px-3 py-1 text-[11px] text-slate-500">Demo coach · replies generated on this device</p>}
+        {!isGymDemo && aiConsent && (
           <button type="button" className="border-t border-slate-200 px-3 py-1 text-left text-[11px] text-slate-400" onClick={() => decideAi(aiConsent === 'yes' ? 'no' : 'yes')}>
             {aiConsent === 'yes' ? 'AI coach on (OpenAI) · turn off' : 'Offline coach · turn on AI coach'}
           </button>

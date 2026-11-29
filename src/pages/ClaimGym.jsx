@@ -8,6 +8,7 @@ import { initials } from '../components/Avatar.jsx'
 import api, { loadDirectory } from '../lib/api.js'
 import { FOUNDING_LABEL, SUPPORT_EMAIL } from '../lib/constants.js'
 import { appUrl, isNative, webUrl } from '../lib/links.js'
+import { isGymDemo } from '../lib/gymDemo.js'
 
 const PERKS = [
   { icon: Inbox, title: 'Get every drop-in request', text: 'Visiting athletes request to train with you. Accept or decline in one tap.' },
@@ -279,7 +280,7 @@ function ClaimGymPage({ id }) {
               ) : (
                 <button className="btn btn-primary w-full" onClick={() => navigate('/onboarding')}>Finish your coach profile</button>
               )}
-              {!gym.featured && !isNative && <Link to={`/feature/${id}`} className="btn btn-outline w-full border-amber-400/50 text-amber-300">Get Featured · $4.99/mo</Link>}
+              {!gym.featured && !isNative && !isGymDemo && <Link to={`/feature/${id}`} className="btn btn-outline w-full border-amber-400/50 text-amber-300">Get Featured · $4.99/mo</Link>}
             </div>
           ) : takenByOther ? (
             <div className="card p-5 text-sm text-slate-500">

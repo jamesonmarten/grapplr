@@ -1,6 +1,7 @@
 import { CalendarDays, Dumbbell, Flame, Layers, Map as MapIcon, UserRound, Users } from 'lucide-react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
+import { isGymDemo } from '../lib/gymDemo.js'
 import Avatar from './Avatar.jsx'
 import Logo from './Logo.jsx'
 
@@ -18,7 +19,7 @@ export default function Layout() {
   const { profile } = useAuth()
   return (
     <div className="min-h-dvh bg-slate-50">
-      <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-surface/80 pt-[env(safe-area-inset-top)] backdrop-blur-lg">
+      <header className={`${isGymDemo ? 'relative' : 'sticky top-0'} z-30 border-b border-slate-200/70 bg-surface/80 pt-[env(safe-area-inset-top)] backdrop-blur-lg`}>
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4">
           <Link to="/feed" aria-label="Grapplr MMA Connect home">
             <Logo />

@@ -191,9 +191,10 @@ export default function Login() {
             <Link to="/terms" className="hover:text-slate-600">Terms</Link> · <Link to="/privacy" className="hover:text-slate-600">Privacy</Link>
           </p>
           {showSocial && (
-            <a href="/#install" className="mt-4 block text-center text-sm font-semibold text-blue-600 hover:underline">
-              Install on your phone — no app store needed
-            </a>
+            <div className="mt-4 space-y-3 text-center text-sm font-semibold text-blue-800">
+              <a href="/demo" className="block hover:underline">Try the gym demo without signing in</a>
+              <a href="/#install" className="block hover:underline">Install on your phone — no app store needed</a>
+            </div>
           )}
         </div>
       </div>

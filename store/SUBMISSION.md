@@ -20,6 +20,8 @@ Native builds refuse to run without Supabase keys (`npm run check:native`) becau
 1. Grapplr already uses a live Supabase project. Run `npm run check:native` to verify local native builds point to it.
 2. Before submitting, use `node scripts/create-review-account.mjs` to create a dedicated email/password reviewer account. The script requires a server-side `SUPABASE_SERVICE_ROLE_KEY` locally; never ship it with the app or share it in chat. Verify the account on the signed build, then enter its credentials only in the consoles' private reviewer-access fields.
 
+The web gym demo at `https://grapplr.org/demo` uses fictional athletes in a browser-only session. It is not a reviewer account or part of native onboarding.
+
 ---
 
 ## 1. Build

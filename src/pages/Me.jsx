@@ -8,6 +8,7 @@ import { average } from '../components/Stars.jsx'
 import api, { isLive } from '../lib/api.js'
 import { invite } from '../lib/links.js'
 import { isFounding } from '../lib/constants.js'
+import { isGymDemo } from '../lib/gymDemo.js'
 
 export default function Me() {
   const { user, profile, signOut, deleteAccount } = useAuth()
@@ -61,15 +62,15 @@ export default function Me() {
         <TrainingRequests />
 
         <div className="card p-5">
-          <h2 className="font-semibold">Account</h2>
-          <p className="mt-1 text-sm text-slate-500">{user.email}</p>
-          {!isLive && (
+          <h2 className="font-semibold">{isGymDemo ? 'Demo session' : 'Account'}</h2>
+          {!isGymDemo && <p className="mt-1 text-sm text-slate-500">{user.email}</p>}
+          {!isGymDemo && !isLive && (
             <p className="mt-3 rounded-xl bg-blue-50 px-4 py-3 text-sm text-blue-800">
               Demo mode — everything is saved in this browser. Connect Supabase to go live with real accounts.
             </p>
           )}
           <div className="mt-4 flex flex-wrap gap-2">
-            <button className="btn btn-outline" onClick={signOut}><LogOut className="h-4 w-4" /> Sign out</button>
+            {!isGymDemo && <button className="btn btn-outline" onClick={signOut}><LogOut className="h-4 w-4" /> Sign out</button>}
             {!isLive && (
               <button className="btn btn-ghost" onClick={api.resetDemo}><RotateCcw className="h-4 w-4" /> Reset demo data</button>
             )}
@@ -83,9 +84,9 @@ export default function Me() {
             <Link to="/privacy" className="font-semibold text-blue-600">Privacy Policy</Link>. Report or block anyone from their profile.
           </p>
           {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
-          <button className="btn btn-ghost mt-3 -ml-3 text-red-600 hover:bg-red-50 hover:text-red-700" onClick={remove}>
+          {!isGymDemo && <button className="btn btn-ghost mt-3 -ml-3 text-red-600 hover:bg-red-50 hover:text-red-700" onClick={remove}>
             <Trash2 className="h-4 w-4" /> Delete account
-          </button>
+          </button>}
         </div>
       </div>
     </div>
