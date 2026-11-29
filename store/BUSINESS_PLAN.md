@@ -37,7 +37,7 @@
 
 ## 2. Before you print (this week)
 
-- [ ] **Make sure support@grapplr.org receives email.** The domain has no mail (MX) records yet. Set it up as a domain alias in Google Workspace on devcabin.tech (setup is mid-way in your browser), or with a free forwarding service. Every flyer, letter, and store listing uses this address.
+- [x] **support@grapplr.org and hello@grapplr.org work.** grapplr.org is a secondary domain in your Google Workspace; both addresses are aliases that land in jameson@devcabin.tech (Google MX + SPF in Vercel DNS). To reply *as* support@, add it in Gmail → Settings → Accounts → "Send mail as".
 - [ ] **Upgrade Resend to Pro ($20/mo) before you flyer heavily.** The free plan sends 100 emails a day, and each signup needs a confirmation email.
 - [ ] **Claim your own gym** on Grapplr, add a member offer, and get 10–20 teammates signed up with photos. The first people to arrive should find real members.
 - [ ] **Print** from `store/flyers/longwood/` (PDFs are ready; see section 3 for quantities).
