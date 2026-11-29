@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Check, MapPin, Plus, Users } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
 import Chip from '../components/Chip.jsx'
+import GymPicker from '../components/GymPicker.jsx'
 import LiveEvents from '../components/LiveEvents.jsx'
 import Spinner from '../components/Spinner.jsx'
 import api from '../lib/api.js'
@@ -10,7 +11,7 @@ import { EVENT_TYPES } from '../lib/constants.js'
 const EMPTY_EVENT = { title: '', type: 'Open Mat', start: '', gymId: '', location: '', description: '' }
 
 function EventForm({ gyms, defaultGymId, onCreated, onCancel }) {
-  const { user } = useAuth()
+  const { user, profile } = useAuth()
   const [form, setForm] = useState({ ...EMPTY_EVENT, gymId: defaultGymId ?? '' })
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -38,11 +39,11 @@ function EventForm({ gyms, defaultGymId, onCreated, onCancel }) {
           {EVENT_TYPES.map((t) => <option key={t}>{t}</option>)}
         </select>
         <input className="input" type="datetime-local" value={form.start} onChange={(e) => set('start', e.target.value)} />
-        <select className="input" value={form.gymId} onChange={(e) => set('gymId', e.target.value)}>
-          <option value="">Not at a gym</option>
-          {gyms.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
-        </select>
-        {!form.gymId && <input className="input" placeholder="Location" value={form.location} onChange={(e) => set('location', e.target.value)} />}
+        <div className="min-w-0 sm:col-span-2">
+          <p className="label">Where</p>
+          <GymPicker gyms={gyms} value={form.gymId} onChange={(id) => set('gymId', id)} city={profile?.city} lat={profile?.lat} lng={profile?.lng} emptyLabel="Not at a gym" />
+        </div>
+        {!form.gymId && <input className="input sm:col-span-2" placeholder="Location (park, garage, address…)" value={form.location} onChange={(e) => set('location', e.target.value)} />}
       </div>
       <textarea className="input resize-none" rows={2} maxLength={400} placeholder="Details — cost, gear, who it’s for" value={form.description} onChange={(e) => set('description', e.target.value)} />
       {error && <p className="text-sm text-red-600">{error}</p>}

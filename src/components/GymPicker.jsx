@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Building2, Search, X } from 'lucide-react'
+import { BadgeCheck, Building2, MapPin, Search, X } from 'lucide-react'
 import { distanceMiles, formatMiles } from '../lib/geo.js'
 
 const STATES = {
@@ -21,16 +21,18 @@ export function stateOf(city) {
 const MAX_RESULTS = 40
 
 // Home gym picker: pick a state, then search by gym name or city. Nearest gyms first when we know where the athlete is.
-export default function GymPicker({ gyms, value, onChange, city, lat, lng }) {
+export default function GymPicker({ gyms, value, onChange, city, lat, lng, emptyLabel = 'I’m looking for a gym' }) {
   const selected = gyms.find((g) => g.id === value)
-  const [state, setState] = useState(() => stateOf(selected?.city) || stateOf(city))
+  const homeState = stateOf(city)
+  const [picked, setPicked] = useState('')
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
+  // Follow the athlete's home state unless they deliberately browse another one.
+  const state = picked || homeState || stateOf(selected?.city)
 
-  // Gyms load async and the city may be filled in later; default the state once we know it.
   useEffect(() => {
-    if (!state) setState(stateOf(selected?.city) || stateOf(city))
-  }, [selected?.city, city, state])
+    setQuery('')
+  }, [homeState])
 
   const states = useMemo(() => {
     const counts = {}
@@ -46,7 +48,7 @@ export default function GymPicker({ gyms, value, onChange, city, lat, lng }) {
     const q = query.trim().toLowerCase()
     const here = lat != null && lng != null ? { lat, lng } : null
     return gyms
-      .filter((g) => stateOf(g.city) === state && (!q || g.name.toLowerCase().includes(q) || (g.city ?? '').toLowerCase().includes(q)))
+      .filter((g) => stateOf(g.city) === state && (!q || [g.name, g.city, g.address, g.zip].some((f) => String(f ?? '').toLowerCase().includes(q))))
       .map((g) => ({ g, miles: here && g.lat != null ? distanceMiles(here, g) : null }))
       .sort((a, b) => (a.miles != null && b.miles != null ? a.miles - b.miles : a.g.name.localeCompare(b.g.name)))
       .slice(0, MAX_RESULTS)
@@ -64,7 +66,7 @@ export default function GymPicker({ gyms, value, onChange, city, lat, lng }) {
         <Building2 className="h-4 w-4 shrink-0 text-blue-500" />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold">{selected.name}</p>
-          {selected.city && <p className="truncate text-xs text-slate-500">{selected.city}</p>}
+          <p className="truncate text-xs text-slate-500">{[selected.address, selected.city].filter(Boolean).join(', ')}</p>
         </div>
         <button type="button" className="btn btn-ghost px-2 py-1 text-xs" onClick={() => setOpen(true)}>Change</button>
         <button type="button" className="btn btn-ghost px-2 py-1" onClick={() => onChange('')} aria-label="Clear home gym"><X className="h-4 w-4" /></button>
@@ -74,7 +76,8 @@ export default function GymPicker({ gyms, value, onChange, city, lat, lng }) {
 
   return (
     <div className="min-w-0 space-y-2">
-      <select id="gym-state" className="input" value={state} onChange={(e) => { setState(e.target.value); setQuery('') }} aria-label="Gym state">
+      {!homeState && !picked && <p className="text-xs text-slate-500">Enter your city above to see gyms in your state, or pick a state.</p>}
+      <select id="gym-state" className="input" value={state} onChange={(e) => { setPicked(e.target.value); setQuery('') }} aria-label="Gym state">
         <option value="">Choose a state…</option>
         {states.map(([st, n]) => (
           <option key={st} value={st}>{STATES[st]} ({n.toLocaleString()})</option>
@@ -84,15 +87,22 @@ export default function GymPicker({ gyms, value, onChange, city, lat, lng }) {
         <>
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input id="gym" className="input pl-9" placeholder="Search gym name or city" value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off" />
+            <input id="gym" className="input pl-9" placeholder={`Search ${STATES[state]} gyms by name, city, or ZIP`} value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off" />
           </div>
           <ul className="max-h-64 overflow-y-auto rounded-xl border border-slate-200" role="listbox" aria-label="Gyms">
             {results.map(({ g, miles }) => (
               <li key={g.id}>
                 <button type="button" role="option" aria-selected={g.id === value} onClick={() => choose(g.id)} className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-blue-50 ${g.id === value ? 'bg-blue-50' : ''}`}>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium">{g.name}</span>
-                    <span className="block truncate text-xs text-slate-500">{g.city}{g.disciplines?.length ? ` · ${g.disciplines.slice(0, 3).join(', ')}` : ''}</span>
+                    <span className="flex items-center gap-1 font-medium">
+                      <span className="truncate">{g.name}</span>
+                      {(g.source === 'claimed' || g.ownerUid) && <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-blue-500" aria-label="Verified gym" />}
+                    </span>
+                    <span className="flex items-center gap-1 text-xs text-slate-500">
+                      <MapPin className="h-3 w-3 shrink-0" />
+                      <span className="truncate">{[g.address, g.city?.replace(/,\s*[A-Z]{2}$/, '')].filter(Boolean).join(', ') || 'Address not listed'}</span>
+                    </span>
+                    {!!g.disciplines?.length && <span className="block truncate text-xs text-blue-400">{g.disciplines.slice(0, 4).join(' · ')}</span>}
                   </span>
                   {miles != null && <span className="shrink-0 text-xs text-slate-400">{formatMiles(miles)}</span>}
                 </button>
@@ -103,7 +113,7 @@ export default function GymPicker({ gyms, value, onChange, city, lat, lng }) {
           {results.length === MAX_RESULTS && <p className="text-xs text-slate-400">Showing the {MAX_RESULTS} {lat != null ? 'closest' : 'first'} matches. Type to narrow down.</p>}
         </>
       )}
-      <button type="button" className="text-xs font-semibold text-slate-500 hover:text-blue-500" onClick={() => choose('')}>I’m looking for a gym</button>
+      <button type="button" className="text-xs font-semibold text-slate-500 hover:text-blue-500" onClick={() => choose('')}>{emptyLabel}</button>
     </div>
   )
 }

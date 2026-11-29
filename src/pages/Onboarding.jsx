@@ -176,10 +176,6 @@ export default function Onboarding() {
                 {WEIGHTS.map((w) => <option key={w}>{w}</option>)}
               </select>
             </div>
-            <div className="min-w-0 sm:col-span-2">
-              <label className="label" htmlFor="gym">Home gym</label>
-              <GymPicker gyms={gyms} value={form.gymId} onChange={(id) => set('gymId', id)} city={form.city} lat={form.lat} lng={form.lng} />
-            </div>
           </div>
         </Section>
 
@@ -238,8 +234,12 @@ export default function Onboarding() {
           />
         </Section>
 
-        <Section title="Location" hint="Used to show distance to partners and gyms. Rounded so your exact address is never stored.">
+        <Section title="Where you train" hint="Your city shows distance to partners and gyms. It's rounded so your exact address is never stored.">
           <CityInput city={form.city} lat={form.lat} onChange={(loc) => setForm((f) => ({ ...f, ...loc }))} />
+          <div className="mt-4 min-w-0">
+            <label className="label" htmlFor="gym">Home gym</label>
+            <GymPicker gyms={gyms} value={form.gymId} onChange={(id) => set('gymId', id)} city={form.city} lat={form.lat} lng={form.lng} />
+          </div>
         </Section>
 
         <Section title="Contact (optional)" hint="Shown to your crew so you can link up off the app.">
