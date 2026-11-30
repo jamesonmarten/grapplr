@@ -1,3 +1,5 @@
+import ProfilePhoto from './ProfilePhoto.jsx'
+
 const GRADIENTS = [
   'from-blue-600 to-blue-950',
   'from-sky-500 to-blue-900',
@@ -21,15 +23,20 @@ export const initials = (name) =>
     .join('')
 
 export default function Avatar({ name, photo, size = 'md', className = '' }) {
-  if (photo) {
-    return <img src={photo} alt={name ?? ''} loading="lazy" className={`shrink-0 rounded-full object-cover ${SIZES[size]} ${className}`} />
-  }
   const hash = [...(name || '')].reduce((h, c) => h + c.charCodeAt(0), 0)
   return (
-    <span
-      className={`inline-grid shrink-0 place-items-center rounded-full bg-linear-to-br font-bold text-white ${GRADIENTS[hash % GRADIENTS.length]} ${SIZES[size]} ${className}`}
-    >
-      {initials(name)}
-    </span>
+    <ProfilePhoto
+      src={photo}
+      alt={name ?? ''}
+      loading="lazy"
+      className={`shrink-0 rounded-full object-cover ${SIZES[size]} ${className}`}
+      fallback={
+        <span
+          className={`inline-grid shrink-0 place-items-center rounded-full bg-linear-to-br font-bold text-white ${GRADIENTS[hash % GRADIENTS.length]} ${SIZES[size]} ${className}`}
+        >
+          {initials(name)}
+        </span>
+      }
+    />
   )
 }

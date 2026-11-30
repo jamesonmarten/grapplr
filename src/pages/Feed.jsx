@@ -3,11 +3,12 @@ import { motion } from 'framer-motion'
 import { ArrowRight, CalendarDays, Flame, Star, UserPlus, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
-import Avatar from '../components/Avatar.jsx'
+import Avatar, { initials } from '../components/Avatar.jsx'
 import BeltBadge from '../components/BeltBadge.jsx'
 import { CountUp, JournalGrid, QuoteMarquee } from '../components/Media.jsx'
 import Spinner from '../components/Spinner.jsx'
 import Posts from '../components/Posts.jsx'
+import ProfilePhoto from '../components/ProfilePhoto.jsx'
 import Stars, { average } from '../components/Stars.jsx'
 import api from '../lib/api.js'
 import { quoteOfTheDay } from '../lib/content.js'
@@ -177,7 +178,13 @@ export default function Feed() {
         <div className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2">
           {view.coaches.slice(0, 12).map((c) => (
             <Link key={c.uid} to={`/athletes/${c.uid}`} className="group relative h-72 w-52 shrink-0 snap-start overflow-hidden rounded-2xl border border-slate-200">
-              <img src={c.photo} alt={c.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-110" />
+              <ProfilePhoto
+                src={c.photo}
+                alt={c.name}
+                loading="lazy"
+                className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-110"
+                fallback={<span className="absolute inset-0 grid place-items-center bg-linear-to-br from-blue-600 to-blue-950 font-display text-6xl text-white/90">{initials(c.name)}</span>}
+              />
               <div className="absolute inset-0 bg-linear-to-t from-black via-black/30 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 p-4">
                 {c.avg != null && <p className="flex items-center gap-1 text-xs text-white/80"><Stars value={c.avg} size="h-3 w-3" /> {c.avg.toFixed(1)} ({c.count})</p>}

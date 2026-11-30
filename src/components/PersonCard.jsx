@@ -5,6 +5,7 @@ import { initials } from './Avatar.jsx'
 import BeltBadge from './BeltBadge.jsx'
 import FoundingBadge from './FoundingBadge.jsx'
 import CoachBadge from './CoachBadge.jsx'
+import ProfilePhoto from './ProfilePhoto.jsx'
 import Stars from './Stars.jsx'
 
 function Stat({ label, value }) {
@@ -22,11 +23,13 @@ export default function PersonCard({ person, gym, miles, teammate, rating }) {
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200 bg-surface shadow-2xl shadow-black/50">
       <div className="relative h-[56%] min-h-56 shrink-0 overflow-hidden bg-linear-to-br from-blue-600 to-blue-950">
-        {person.photo ? (
-          <img src={person.photo} alt={person.name} draggable={false} className="h-full w-full object-cover" />
-        ) : (
-          <span className="absolute inset-0 grid place-items-center font-display text-8xl text-white/90">{initials(person.name)}</span>
-        )}
+        <ProfilePhoto
+          src={person.photo}
+          alt={person.name}
+          draggable={false}
+          className="h-full w-full object-cover"
+          fallback={<span className="absolute inset-0 grid place-items-center font-display text-8xl text-white/90">{initials(person.name)}</span>}
+        />
         <div className="absolute inset-0 bg-linear-to-t from-[#0d1422] via-[#0d1422]/30 to-transparent" />
         <div className="absolute left-4 top-4 flex flex-wrap gap-1.5">
           {person.role === 'instructor' && <CoachBadge />}
