@@ -300,7 +300,11 @@ function TechniquePage({ disc, tech }) {
   const prev = list[idx - 1]
   const next = list[idx + 1]
   const path = learnPath(disc.slug, tech.id)
-  useSeo(`How to Do the ${tech.title} (${disc.short}) with ${tech.video.coach} | Grapplr`, `${tech.why} Key details, common mistakes, a drill, and a quick check for the ${disc.short} ${tech.title.toLowerCase()}.`, path)
+  useSeo(
+    `${tech.title} — ${disc.short} Lesson with ${tech.video.coach} | Grapplr`,
+    `${tech.why} ${disc.short} lesson: key details, common mistakes, a timed drill, and a quick check.`,
+    path,
+  )
 
   useEffect(() => {
     window.scrollTo(0, 0)
