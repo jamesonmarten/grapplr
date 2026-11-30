@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Activity, Bot, Brain, Clock, Flame, Mic, Pencil, Plus, Send, Share2, Swords, Target, Trash2, Trophy } from 'lucide-react'
+import { Activity, Bot, Brain, Clock, Flame, GraduationCap, Mic, Pencil, Plus, Send, Share2, Swords, Target, Trash2, Trophy } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import BeltBadge from '../components/BeltBadge.jsx'
@@ -241,7 +241,8 @@ export default function Train() {
           <p className="kicker">Training log</p>
           <h1 className="display text-5xl">Your game, tracked</h1>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <Link to="/learn" className="btn btn-outline"><GraduationCap className="h-4 w-4" /> Technique library</Link>
           <button className="btn btn-outline" onClick={() => setEditing({ voice: true })}><Mic className="h-4 w-4" /> Voice</button>
           <button className="btn btn-primary" onClick={() => setEditing({})}><Plus className="h-4 w-4" /> Log session</button>
         </div>

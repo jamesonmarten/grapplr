@@ -71,6 +71,7 @@ The provider-side callback for Grapplr is `https://yuojzzbnqqgkqdmsjovg.supabase
 ## Organic growth (SEO + referrals)
 
 - **Public gym directory:** `/martial-arts` → `/martial-arts/{state}` → `/martial-arts/{state}/{city}` (+ `/bjj`, `/mma`, `/muay-thai`, …) and `/gym/{id}/{slug}` for every gym. Server-rendered by `api/seo.js` (no login, cached at the edge) with structured data, so search engines can index ~41k pages.
+- **Technique library:** `/learn` → `/learn/{discipline}` → `/learn/{discipline}/{technique}` is public (no login) and shareable. Lessons for BJJ, wrestling, judo, Muay Thai, boxing, kickboxing, and MMA embed credited coaches' YouTube videos (click-to-load, `youtube-nocookie`) with key details, mistakes, a drill timer, and a quick check. Progress is saved on the device. Lesson content lives in `src/lib/techniques.js`. Run `npm run videos:check` after editing it, and periodically, to confirm each video still exists and allows embedding. Share links add `utm_source=technique-share` and the sharer's `ref`.
 - **Sitemaps:** `npm run build` writes `dist/sitemap.xml` plus `dist/sitemaps/*`.
 - **Referrals:** `?ref=` / `utm_source` / referring site are captured on first visit and saved to the profile as `joinedVia` at signup. Invite, recap, and gym-share links include the sharer's id (`referredBy`).
 - **Gym member invites:** `/claim#invite-members` has a message owners can copy into their gym chat. Its link opens account creation and tags first-touch signups `gym-invite`; athletes complete their own profiles.

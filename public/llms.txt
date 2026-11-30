@@ -10,6 +10,7 @@ Athlete accounts and basic gym pages are free. Optional featured gym promotions 
 
 - [Home](https://grapplr.org/): Find training partners and learn about Grapplr.
 - [Gym directory](https://grapplr.org/martial-arts): 33,000+ BJJ, MMA, Muay Thai, boxing, kickboxing, wrestling, and judo gyms by state and city, e.g. [Orlando, FL](https://grapplr.org/martial-arts/fl/orlando) or [BJJ gyms in Orlando](https://grapplr.org/martial-arts/fl/orlando/bjj). Each gym has a page at /gym/{id}/{slug} with address, phone, website, schedule, and member-reported drop-in prices.
+- [Technique library](https://grapplr.org/learn): Free lessons for BJJ, wrestling, judo, Muay Thai, boxing, kickboxing, and MMA. Each lesson at /learn/{discipline}/{technique} embeds a credited coach's YouTube video with key details, common mistakes, a timed drill, and a quick check.
 - [For gyms](https://grapplr.org/claim): Find and claim a gym listing.
 - [Terms](https://grapplr.org/terms)
 - [Privacy](https://grapplr.org/privacy)

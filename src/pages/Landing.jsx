@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from 'framer-motion'
-import { ArrowRight, Brain, Building2, CalendarDays, Check, Flame, Handshake, Map as MapIcon, MessagesSquare, Mic, Share2, Shuffle, ShieldCheck, Smartphone, Star, Target, Trophy, Users } from 'lucide-react'
+import { ArrowRight, Brain, Building2, CalendarDays, Check, Flame, GraduationCap, Handshake, Map as MapIcon, MessagesSquare, Mic, Play, Share2, Shuffle, ShieldCheck, Smartphone, Star, Target, Trophy, Users } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import Logo from '../components/Logo.jsx'
@@ -11,6 +11,7 @@ import { QUOTES } from '../lib/content.js'
 import { DISCIPLINES, beltById } from '../lib/constants.js'
 import { SEED_GYMS, SEED_PROFILES } from '../lib/seed.js'
 import gymStats from '../data/gyms-stats.json'
+import { LEARN_DISCIPLINES, TECHNIQUES, learnPath, ytThumb } from '../lib/techniques.js'
 
 const gymOf = (p) => SEED_GYMS.find((g) => g.id === p.gymId)
 const FIGHTERS = SEED_PROFILES.filter((p) => p.photo)
@@ -327,6 +328,7 @@ export default function Landing() {
         <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-5">
           <Logo />
           <div className="flex items-center gap-2">
+            <Link to="/learn" className="btn btn-ghost"><GraduationCap className="h-4 w-4" /> Learn</Link>
             {!user && <Link to="/login" className="btn btn-ghost">Sign in</Link>}
             <Link to={cta} className="btn btn-primary">{user ? 'Open app' : 'Join free'}</Link>
           </div>
@@ -471,6 +473,33 @@ export default function Landing() {
 
       <QuoteRotator />
 
+      <section className="mx-auto max-w-6xl px-5 pb-20" aria-labelledby="learn-title">
+        <p className="kicker">Technique library</p>
+        <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
+          <h2 id="learn-title" className="display text-6xl">Learn legit technique</h2>
+          <Link to="/learn" className="btn btn-outline"><GraduationCap className="h-4 w-4" /> Browse all {TECHNIQUES.length} lessons</Link>
+        </div>
+        <p className="mt-3 max-w-2xl text-slate-500">Free lessons from world champions and respected coaches, with key details, common mistakes, a drill timer, and a quick check for every technique.</p>
+        <div className="mt-6 flex flex-wrap gap-2">
+          {LEARN_DISCIPLINES.map((d) => (
+            <Link key={d.slug} to={learnPath(d.slug)} className="rounded-full border border-slate-200 bg-surface px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-blue-500 hover:text-white">{d.name}</Link>
+          ))}
+        </div>
+        <div className="-mx-5 mt-6 flex snap-x gap-3 overflow-x-auto px-5 pb-2">
+          {TECHNIQUES.filter((t) => t.video.short).map((t) => (
+            <Link key={t.id} to={learnPath(t.disc, t.id)} className="group relative aspect-[9/16] w-40 shrink-0 snap-start overflow-hidden rounded-2xl border border-slate-200 bg-black sm:w-48">
+              <img src={ytThumb(t.video.id)} alt="" loading="lazy" className="h-full w-full object-cover opacity-80 transition group-hover:scale-105 group-hover:opacity-100" />
+              <span className="absolute inset-0 bg-linear-to-t from-black via-black/20 to-transparent" />
+              <Play className="absolute right-3 top-3 h-5 w-5 fill-white text-white" />
+              <span className="absolute inset-x-0 bottom-0 p-3">
+                <span className="display block text-xl leading-none text-white">{t.title}</span>
+                <span className="mt-1 block text-[11px] text-white/60">{t.video.coach}</span>
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       <section className="mx-auto max-w-6xl px-5 pb-20">
         <p className="kicker">Fight journal</p>
         <h2 className="display mt-2 text-6xl">Level up off the mats</h2>
@@ -528,6 +557,7 @@ export default function Landing() {
           <Logo />
           <nav className="flex gap-5">
             <a href="/martial-arts" className="hover:text-slate-900">Gym directory</a>
+            <Link to="/learn" className="hover:text-slate-900">Technique library</Link>
             <Link to="/claim" className="hover:text-slate-900">For gyms</Link>
             <Link to="/terms" className="hover:text-slate-900">Terms</Link>
             <Link to="/privacy" className="hover:text-slate-900">Privacy</Link>

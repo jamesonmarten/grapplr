@@ -2,6 +2,7 @@
 // Runs after `vite build` (web only) so native app bundles don't carry them.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { MIN_CITY, SITE, buildDirectory, cityUrl, discPages, gymUrl, stateUrl } from '../api/_lib/directory.js'
+import { learnPaths } from '../src/lib/techniques.js'
 
 const dir = buildDirectory(JSON.parse(readFileSync('public/data/gyms.json', 'utf8')))
 const today = new Date().toISOString().slice(0, 10)
@@ -11,7 +12,7 @@ const urlset = (urls) =>
     .map((u) => `<url><loc>${esc(SITE + u)}</loc><lastmod>${today}</lastmod></url>`)
     .join('\n')}\n</urlset>\n`
 
-const core = ['/', '/martial-arts', '/claim', '/terms', '/privacy']
+const core = ['/', '/martial-arts', '/claim', '/terms', '/privacy', ...learnPaths()]
 const places = []
 for (const s of dir.states.values()) {
   places.push(stateUrl(s.st))

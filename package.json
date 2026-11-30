@@ -15,7 +15,8 @@
     "check:native": "node scripts/check-native-env.mjs",
     "android:bundle": "npm run check:native && vite build && cap sync android && cd android && ./gradlew bundleRelease",
     "indexnow": "node scripts/indexnow.mjs",
-    "flyers": "node scripts/flyers.mjs"
+    "flyers": "node scripts/flyers.mjs",
+    "videos:check": "node scripts/check-videos.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.2",

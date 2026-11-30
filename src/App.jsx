@@ -23,6 +23,7 @@ import FeatureGym from './pages/FeatureGym.jsx'
 import { isGymDemo } from './lib/gymDemo.js'
 
 const MapPage = lazy(() => import('./pages/MapPage.jsx'))
+const Learn = lazy(() => import('./pages/Learn.jsx'))
 
 function RequireAuth({ children, allowIncomplete = false }) {
   const { loading, user, profile } = useAuth()
@@ -41,6 +42,9 @@ export default function App() {
       <Route path="/terms" element={<Legal />} />
       <Route path="/privacy" element={<Legal />} />
       <Route path="/claim" element={<ClaimGym />} />
+      {['/learn', '/learn/:disc', '/learn/:disc/:tech'].map((path) => (
+        <Route key={path} path={path} element={<Suspense fallback={<Spinner fullScreen />}><Learn /></Suspense>} />
+      ))}
       <Route path="/claim/:id" element={<ClaimGym />} />
       {!Capacitor.isNativePlatform() && !isGymDemo && <Route path="/feature/:id" element={<FeatureGym />} />}
       <Route
