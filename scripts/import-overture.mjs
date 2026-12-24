@@ -3,6 +3,7 @@
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import { METROS } from '../src/lib/metros.js'
+import { applyGymOverrides } from './lib/gym-overrides.mjs'
 
 const SKIP_STYLES = /karate|taekwondo|tae kwon do|kung fu|tai chi|aikido|kendo|ninja|hapkido|kenpo|kempo|wing chun|capoeira|fencing|yoga|dance|cheer|tang soo|shotokan|kids? academy|church|ministr|pilates|barre\b/i
 const GRAPPLING = /jiu|jitsu|\bbjj\b|grappl|gracie|10th planet|\bsubmission|\bmma\b|mixed martial|\bmuay|thai box|kickbox|\bboxing\b|\bjudo\b|wrestl|\bsambo\b|\bcombat\b|\bfight(ing|ers?)?\b/i
@@ -149,7 +150,11 @@ const packed = merged.map((g) => [
   g.hours,
 ])
 fs.mkdirSync('public/data', { recursive: true })
-fs.writeFileSync('public/data/gyms.json', JSON.stringify({ disciplines: DISCIPLINES, metros, cities, rows: packed }))
+// Gym-requested corrections (data/gym-overrides.json) win over imported data on every rebuild.
+const { json: directory, applied, missing } = applyGymOverrides({ disciplines: DISCIPLINES, metros, cities, rows: packed })
+if (missing.length) console.warn(`gym overrides not found in this import: ${missing.join(', ')}`)
+console.log(`gym overrides applied: ${applied}`)
+fs.writeFileSync('public/data/gyms.json', JSON.stringify(directory))
 const states = new Set(merged.map((g) => g.city.split(', ').pop()).filter((s) => /^[A-Z]{2}$/.test(s)))
 fs.writeFileSync(
   'src/data/gyms-stats.json',

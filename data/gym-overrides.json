@@ -1,0 +1,22 @@
+{
+  "ov-099448c6-3b7e-4e": {
+    "_note": "Roots Mixed Martial Arts asked (Dec 14, 2026) for its new website and disciplines, and to keep its email off public pages, marketing lists and data exports.",
+    "website": "https://rootsmartialarts.com/",
+    "disciplines": ["BJJ", "MMA", "Muay Thai", "Boxing"],
+    "email": ""
+  },
+  "ov-c9ca0056-4667-46": {
+    "_note": "10th Planet Jiu Jitsu - Newark moved to Heath, OH (gym's request, Dec 19, 2026). Keep Newark in the name.",
+    "city": "Heath, OH",
+    "address": "409 S 22nd St, Suite 6",
+    "zip": "43056",
+    "phone": "7405200112",
+    "website": "https://10thplanetnewark.com/",
+    "lat": 40.0356,
+    "lng": -82.4304
+  },
+  "ov-3b49b615-2836-4c": {
+    "_note": "Coalition Combat Sports owner asked (Dec 24, 2026) to remove the phone number for good. Public contact is the gym email and website.",
+    "phone": ""
+  }
+}
