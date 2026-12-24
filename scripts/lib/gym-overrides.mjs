@@ -1,6 +1,7 @@
 // Gym-requested corrections that must survive every directory rebuild.
 // data/gym-overrides.json maps a directory id to the fields to replace. An empty string removes a field
-// (for example a phone number the gym asked us to take down). Keys starting with "_" are notes.
+// (for example a phone number the gym asked us to take down). "hidden": true leaves the gym out of the
+// public directory without deleting it (delete the entry to bring it back). Keys starting with "_" are notes.
 // Applied to the packed public/data/gyms.json format: [id, name, cityIdx, metroIdx, address, zip, phone,
 // email, website, instagram, facebook, lat, lng, disciplineMask, hours].
 import fs from 'node:fs'
@@ -20,10 +21,15 @@ export function applyGymOverrides(json, overrides = loadGymOverrides()) {
   const { disciplines, cities, metros, rows } = json
   const byId = new Map(rows.map((r) => [r[0], r]))
   const missing = []
+  const hidden = new Set()
   for (const [id, patch] of Object.entries(overrides)) {
     const row = byId.get(id)
     if (!row) {
-      missing.push(id)
+      if (!patch.hidden) missing.push(id)
+      continue
+    }
+    if (patch.hidden) {
+      hidden.add(id)
       continue
     }
     for (const [key, value] of Object.entries(patch)) {
@@ -49,5 +55,6 @@ export function applyGymOverrides(json, overrides = loadGymOverrides()) {
       }
     }
   }
-  return { json, applied: Object.keys(overrides).length - missing.length, missing }
+  if (hidden.size) json.rows = rows.filter((r) => !hidden.has(r[0]))
+  return { json, applied: Object.keys(overrides).length - missing.length, missing, hidden: [...hidden] }
 }
