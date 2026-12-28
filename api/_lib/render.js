@@ -42,6 +42,7 @@ function page({ title, description, path, body, jsonLd = [], noindex = false }) 
 <style>${CSS}</style>
 <script>try{if(!localStorage.getItem('grapplr.ref')){var h=document.referrer?new URL(document.referrer).hostname:'',q=new URLSearchParams(location.search);localStorage.setItem('grapplr.ref',JSON.stringify({ref:q.get('ref')||'seo',utm:q.get('utm_source'),referrer:h!==location.hostname?h:'',landing:location.pathname,at:Date.now()}))}}catch(e){}</script>
 ${jsonLd.map((j) => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...j }).replace(/</g, '\\u003c')}</script>`).join('')}
+<script defer src="/_vercel/insights/script.js"></script>
 </head><body>
 <header><div class="wrap"><a class="logo" href="/"><b>G</b>GRAPPLR</a><a class="btn" href="${join('seo-header')}">Join free</a></div></header>
 <main class="wrap">${body}</main>
