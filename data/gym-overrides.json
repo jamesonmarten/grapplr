@@ -27,5 +27,15 @@
   "ov-66eba696-4d37-43": {
     "_note": "Duplicate of 10th Planet Jiu Jitsu Newark (ov-c9ca0056-4667-46) at the same Heath, OH address and phone. Hidden at Jameson's request, Dec 24, 2026. Delete this entry to show it again.",
     "hidden": true
+  },
+  "ov-c1fb2c73-2af0-41": {
+    "_note": "Owner Michael Stinson (michael@centerlinejiujitsu.com, same domain as the listed email) asked Dec 27, 2026 to rename to its current name, formerly Gracie Jiu-Jitsu Chandler. Gym's own site confirms the rename and address. Keep the same id.",
+    "name": "Centerline Jiu-Jitsu Chandler",
+    "address": "3016 N Dobson Rd, Suite 12",
+    "zip": "85224",
+    "phone": "4807562323",
+    "email": "info@centerlinejiujitsu.com",
+    "website": "https://centerlinejiujitsuchandler.com",
+    "hours": "Sunday open mat 1:30-3:00 PM, ages 13+, free. Not a student? Call ahead to confirm."
   }
 }
