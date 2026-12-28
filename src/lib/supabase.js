@@ -310,3 +310,54 @@ export const subscribeMessages = (threadId, cb) =>
 
 export const sendMessage = async (threadId, from, text) =>
   must(await supabase.from('messages').insert({ thread_id: threadId, from_uid: from, text }))
+
+// Rewards points. All balance changes run in database functions (supabase/rewards.sql).
+const toClaim2 = (r) => ({
+  id: r.id, sessionId: r.session_id, uid: r.uid, confirmerUid: r.confirmer_uid, gymId: r.gym_id, day: r.day, status: r.status,
+  points: r.points, note: r.note, summary: r.summary ?? {}, requestedAt: r.requested_at, decidedAt: r.decided_at,
+})
+const toItem = (r) => ({ id: r.id, kind: r.kind, gymId: r.gym_id, title: r.title, description: r.description, cost: r.cost, days: r.days, stock: r.stock, icon: r.icon, active: r.active })
+const toRedemption = (r) => {
+  const expired = r.status === 'issued' && r.expires_at && r.expires_at < Date.now()
+  return {
+    id: r.id, uid: r.uid, itemId: r.item_id, kind: r.kind, gymId: r.gym_id, title: r.title, cost: r.cost, code: r.code,
+    status: expired ? 'expired' : r.status, startsAt: r.starts_at, expiresAt: r.expires_at, usedAt: r.used_at, at: r.at,
+  }
+}
+
+export const subscribeRewards = (uid, cb) =>
+  live(
+    [['session_confirmations'], ['point_ledger', `uid=eq.${uid}`], ['redemptions']],
+    async () => {
+      const [points, claims, redemptions] = await Promise.all([
+        supabase.rpc('my_points'),
+        supabase.from('session_confirmations').select('*').order('requested_at', { ascending: false }).limit(200),
+        supabase.from('redemptions').select('*').order('at', { ascending: false }).limit(200),
+      ])
+      const all = must(claims).map(toClaim2)
+      return {
+        points: must(points),
+        mine: all.filter((c) => c.uid === uid),
+        toConfirm: all.filter((c) => c.uid !== uid),
+        redemptions: must(redemptions).map(toRedemption),
+      }
+    },
+    cb,
+  )
+
+export async function requestSessionPoints(_uid, sessionId, { partnerUid = null, gymId = null } = {}) {
+  return toClaim2(must(await supabase.rpc('request_session_points', { p_session_id: sessionId, p_partner: partnerUid, p_gym: gymId })))
+}
+export const decideSessionPoints = async (_uid, id, approve) =>
+  toClaim2(must(await supabase.rpc('decide_session_points', { p_id: id, p_approve: approve })))
+export const listRewardItems = async () => must(await supabase.from('reward_items').select('*').eq('active', true).order('cost')).map(toItem)
+export const isRewardsStaff = async (_uid, gymId) => (gymId ? Boolean(must(await supabase.rpc('rewards_gym_staff', { gid: gymId }))) : false)
+export const redeemReward = async (_uid, itemId) => toRedemption(must(await supabase.rpc('redeem_reward', { p_item: itemId })))
+export const listFeaturedMembers = async () => must(await supabase.rpc('featured_members')).map((r) => (typeof r === 'string' ? r : r.featured_members))
+export const listBadges = async (uid) => must(await supabase.rpc('member_badges', { p_uid: uid })) ?? []
+export async function createPerk(uid, gymId, { title, description = '', cost, stock = null }) {
+  const row = { kind: 'perk', gym_id: gymId, title, description, cost: Number(cost), stock: stock === '' || stock == null ? null : Number(stock), icon: '🎁', created_by: uid }
+  return toItem(must(await supabase.from('reward_items').insert(row).select().single()))
+}
+export const updatePerk = async (_uid, id, patch) => toItem(must(await supabase.from('reward_items').update(patch).eq('id', id).select().single()))
+export const useRedemption = async (_uid, code) => toRedemption(must(await supabase.rpc('use_redemption', { p_code: code })))

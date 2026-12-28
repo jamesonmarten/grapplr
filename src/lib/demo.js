@@ -1,5 +1,6 @@
 import { DEFAULT_SCHEDULES, SEED_GYMS, SEED_POSTS, SEED_PROFILES, SEED_RATINGS, SEED_SPOTS, seedEvents } from './seed.js'
 import { GYM_DEMO_PATH, isGymDemo } from './gymDemo.js'
+import { makeCode, PLATFORM_ITEMS, pointsFor, RULES, sessionProblem } from './rewards.js'
 
 const KEY = isGymDemo ? 'grapplr:gym-demo:v1' : 'grapplr:demo:v4'
 const storage = isGymDemo ? sessionStorage : localStorage
@@ -28,6 +29,7 @@ function load() {
       db.schedules ??= {}
       db.checkins ??= []
       db.claims ??= []
+      db.rewards ??= freshRewards()
       // Keep demo athletes' headshots in sync with the current seed (photos were upgraded).
       const seedPhotos = new Map(SEED_PROFILES.map((p) => [p.uid, p]))
       for (const p of Object.values(db.profiles)) {
@@ -58,6 +60,7 @@ function load() {
     schedules: {},
     checkins: [],
     claims: [],
+    rewards: freshRewards(),
   }
   save(db)
   return db
@@ -443,4 +446,199 @@ export async function sendMessage(threadId, from, text) {
       pushMessage(threadId, otherUid, other.reply ?? "Oss! I'm in — let's get some rounds in this week.")
     }, 1400)
   }
+}
+
+// Rewards points (demo). Seed athletes confirm on their own after a moment so the flow can be tried end to end.
+function freshRewards() {
+  return {
+    claims: [],
+    ledger: [],
+    redemptions: [],
+    seededFor: [],
+    items: [
+      ...PLATFORM_ITEMS.map((i) => ({ ...i, gymId: null, active: true })),
+      { id: 'perk-longwood-dropin', kind: 'perk', gymId: 'g-longwood', title: 'Free drop-in for a friend', description: 'Bring a friend to any class, on us.', cost: 100, stock: null, icon: '🤝', active: true },
+      { id: 'perk-longwood-rashguard', kind: 'perk', gymId: 'g-longwood', title: '10% off a rashguard', description: 'At the front desk.', cost: 150, stock: 20, icon: '👕', active: true },
+    ],
+  }
+}
+const rewardListeners = new Set()
+const emitRewards = () => rewardListeners.forEach((fn) => fn())
+const balanceOf = (db, uid) => db.rewards.ledger.filter((l) => l.uid === uid).reduce((n, l) => n + l.delta, 0)
+const demoGymStaff = (db, uid, gymId) => !!gymId && db.gyms.some((g) => g.id === gymId && g.ownerUid === uid)
+const rewardsFail = (message) => {
+  throw new Error(message)
+}
+
+function rewardsState(db, uid) {
+  const r = db.rewards
+  const now = Date.now()
+  const mine = r.ledger.filter((l) => l.uid === uid)
+  const todayIso = new Date().toISOString().slice(0, 10)
+  return {
+    points: {
+      balance: mine.reduce((n, l) => n + l.delta, 0),
+      earned: mine.filter((l) => l.delta > 0).reduce((n, l) => n + l.delta, 0),
+      spent: -mine.filter((l) => l.delta < 0).reduce((n, l) => n + l.delta, 0),
+      todaySessions: r.claims.filter((c) => c.uid === uid && c.day === todayIso && c.status === 'confirmed' && c.points > 0).length,
+    },
+    mine: r.claims.filter((c) => c.uid === uid),
+    toConfirm: r.claims.filter((c) => c.uid !== uid && (c.confirmerUid === uid || demoGymStaff(db, uid, c.gymId))),
+    redemptions: r.redemptions.filter((x) => x.uid === uid || demoGymStaff(db, uid, x.gymId)).map((x) => (x.expiresAt && x.expiresAt < now && x.status === 'issued' ? { ...x, status: 'expired' } : x)),
+  }
+}
+
+export function subscribeRewards(uid, cb) {
+  const db = load()
+  if (!db.rewards.seededFor.includes(uid)) {
+    // One teammate asks you to confirm their session so you can try the confirmer side too.
+    const day = new Date(Date.now() - 864e5).toISOString().slice(0, 10)
+    db.rewards.claims.push({ id: newId('rc'), sessionId: null, uid: 'p-sara', confirmerUid: uid, gymId: null, day, status: 'pending', points: 0, note: '', summary: { type: 'Open mat', duration: 90, gymName: 'Longwood Jiu-Jitsu Collective' }, requestedAt: Date.now() })
+    db.rewards.seededFor.push(uid)
+    save(db)
+  }
+  const emit = () => cb(rewardsState(load(), uid))
+  rewardListeners.add(emit)
+  emit()
+  return () => rewardListeners.delete(emit)
+}
+
+function decideDemo(db, claim, by, approve) {
+  if (!approve) Object.assign(claim, { status: 'declined', decidedAt: Date.now(), decidedBy: by })
+  else {
+    const { points, note } = pointsFor(claim, db.rewards.claims.filter((c) => c.id !== claim.id))
+    Object.assign(claim, { status: 'confirmed', points, note, decidedAt: Date.now(), decidedBy: by })
+    if (points) db.rewards.ledger.push({ id: newId('pl'), uid: claim.uid, delta: points, reason: 'session', ref: claim.id, at: Date.now() })
+  }
+}
+
+export async function requestSessionPoints(uid, sessionId, { partnerUid = null, gymId = null } = {}) {
+  const db = load()
+  const session = db.sessions.find((x) => x.id === sessionId && x.uid === uid)
+  if (!session) rewardsFail('Session not found.')
+  if (!partnerUid === !gymId) rewardsFail('Pick a training partner or your gym to confirm this session.')
+  const problem = sessionProblem(session)
+  if (problem) rewardsFail(problem)
+  if (partnerUid === uid) rewardsFail('You can’t confirm your own session.')
+  if (partnerUid && !db.profiles[partnerUid]) rewardsFail('That partner isn’t on Grapplr.')
+  if (partnerUid && db.blocks.some((b) => [b.from, b.to].includes(uid) && [b.from, b.to].includes(partnerUid))) rewardsFail('That partner can’t confirm this session.')
+  const gym = gymId && db.gyms.find((g) => g.id === gymId)
+  if (gymId && gymId !== session.gymId) rewardsFail('Only the gym you trained at can confirm this session.')
+  if (gymId && !gym) rewardsFail('This gym hasn’t claimed its Grapplr listing yet. Ask a training partner instead.')
+  const existing = db.rewards.claims.find((c) => c.sessionId === sessionId)
+  if (existing?.status === 'confirmed') rewardsFail('This session already earned its points.')
+  if (existing?.status === 'pending') rewardsFail('This session is already waiting on a confirmation.')
+  const claim = Object.assign(existing ?? { id: newId('rc') }, {
+    sessionId, uid, confirmerUid: partnerUid, gymId, day: session.date, status: 'pending', points: 0, note: '',
+    summary: { type: session.type, duration: Number(session.duration), gymName: session.gymName || gym?.name || '' }, requestedAt: Date.now(), decidedAt: null,
+  })
+  if (!existing) db.rewards.claims.push(claim)
+  save(db)
+  emitRewards()
+  // Seed athletes, and seed gyms nobody owns in the demo, confirm after a moment.
+  const autoConfirmer = partnerUid ? db.profiles[partnerUid]?.seed && partnerUid : !gym.ownerUid && `gym:${gymId}`
+  if (autoConfirmer) {
+    setTimeout(() => {
+      const next = load()
+      const c = next.rewards.claims.find((x) => x.id === claim.id)
+      if (c?.status !== 'pending') return
+      decideDemo(next, c, autoConfirmer, true)
+      save(next)
+      emitRewards()
+    }, 1600)
+  }
+  return claim
+}
+
+export async function decideSessionPoints(uid, id, approve) {
+  const db = load()
+  const claim = db.rewards.claims.find((c) => c.id === id)
+  if (!claim) rewardsFail('Request not found.')
+  if (claim.uid === uid) rewardsFail('You can’t confirm your own session.')
+  if (claim.confirmerUid !== uid && !demoGymStaff(db, uid, claim.gymId)) rewardsFail('This request isn’t yours to confirm.')
+  if (claim.status !== 'pending') rewardsFail('This request was already answered.')
+  if (approve && claim.confirmerUid) {
+    const recent = db.rewards.claims.filter((c) => c.decidedBy === uid && c.confirmerUid === uid && c.status === 'confirmed' && c.decidedAt > Date.now() - 864e5)
+    if (recent.length >= RULES.confirmsPerDay) rewardsFail(`You’ve confirmed ${RULES.confirmsPerDay} sessions in the last 24 hours. Try again tomorrow.`)
+  }
+  decideDemo(db, claim, uid, approve)
+  save(db)
+  emitRewards()
+  return claim
+}
+
+export const listRewardItems = async () => load().rewards.items.filter((i) => i.active)
+export const isRewardsStaff = async (uid, gymId) => demoGymStaff(load(), uid, gymId)
+
+export async function redeemReward(uid, itemId) {
+  const db = load()
+  const item = db.rewards.items.find((i) => i.id === itemId && i.active)
+  if (!item) rewardsFail('That reward isn’t available.')
+  const mine = db.rewards.redemptions.filter((x) => x.uid === uid && x.itemId === itemId)
+  if (item.kind === 'badge' && mine.length) rewardsFail('You already have this badge.')
+  if (item.kind === 'perk' && mine.some((x) => x.status === 'issued' && x.expiresAt > Date.now())) rewardsFail('Use your current code for this perk first.')
+  if (item.kind === 'perk' && item.stock != null && item.stock <= 0) rewardsFail('This perk is sold out.')
+  const balance = balanceOf(db, uid)
+  if (balance < item.cost) rewardsFail(`You need ${item.cost - balance} more points.`)
+  const now = Date.now()
+  const startsAt = item.kind === 'featured'
+    ? Math.max(now, ...db.rewards.redemptions.filter((x) => x.uid === uid && x.kind === 'featured' && x.expiresAt > now).map((x) => x.expiresAt))
+    : now
+  if (item.kind === 'perk' && item.stock != null) item.stock--
+  const redemption = {
+    id: newId('rd'), uid, itemId, kind: item.kind, gymId: item.gymId ?? null, title: item.title, cost: item.cost,
+    code: item.kind === 'perk' ? makeCode() : null, status: 'issued', startsAt,
+    expiresAt: item.kind === 'featured' ? startsAt + item.days * 864e5 : item.kind === 'perk' ? now + RULES.codeDays * 864e5 : null, at: now,
+  }
+  db.rewards.redemptions.push(redemption)
+  db.rewards.ledger.push({ id: newId('pl'), uid, delta: -item.cost, reason: 'redeem', ref: redemption.id, at: now })
+  save(db)
+  emitRewards()
+  return redemption
+}
+
+export async function listFeaturedMembers() {
+  const now = Date.now()
+  return [...new Set(load().rewards.redemptions.filter((x) => x.kind === 'featured' && x.startsAt <= now && x.expiresAt > now).map((x) => x.uid))]
+}
+
+export async function listBadges(uid) {
+  const db = load()
+  return db.rewards.redemptions.filter((x) => x.uid === uid && x.kind === 'badge').map((x) => {
+    const item = db.rewards.items.find((i) => i.id === x.itemId)
+    return { id: x.itemId, title: x.title, icon: item?.icon ?? '' }
+  })
+}
+
+export async function createPerk(uid, gymId, { title, description = '', cost, stock = null }) {
+  const db = load()
+  if (!demoGymStaff(db, uid, gymId)) rewardsFail('Only the gym’s owner can add perks.')
+  const item = { id: newId('perk'), kind: 'perk', gymId, title, description, cost: Number(cost), stock: stock === '' || stock == null ? null : Number(stock), icon: '🎁', active: true, createdBy: uid }
+  db.rewards.items.push(item)
+  save(db)
+  emitRewards()
+  return item
+}
+
+export async function updatePerk(uid, id, patch) {
+  const db = load()
+  const item = db.rewards.items.find((i) => i.id === id && i.kind === 'perk')
+  if (!item || !demoGymStaff(db, uid, item.gymId)) rewardsFail('Only the gym’s owner can change this perk.')
+  Object.assign(item, patch)
+  save(db)
+  emitRewards()
+  return item
+}
+
+export async function useRedemption(uid, code) {
+  const db = load()
+  const r = db.rewards.redemptions.find((x) => x.code === code.trim().toUpperCase())
+  if (!r || !demoGymStaff(db, uid, r.gymId)) rewardsFail('No code like that for your gym.')
+  if (r.uid === uid) rewardsFail('You can’t mark your own code as used.')
+  if (r.status === 'used') rewardsFail('That code was already used.')
+  if (r.expiresAt < Date.now()) rewardsFail('That code has expired.')
+  Object.assign(r, { status: 'used', usedAt: Date.now(), usedBy: uid })
+  save(db)
+  emitRewards()
+  return r
 }

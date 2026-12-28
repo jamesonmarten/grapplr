@@ -6,6 +6,8 @@ import Chip from './Chip.jsx'
 import api from '../lib/api.js'
 import { BELTS, POSITIONS, RESULTS, SESSION_TYPES, SUBMISSIONS } from '../lib/constants.js'
 import { parseVoice } from '../lib/training.js'
+import { isRewardsOff } from '../lib/rewards.js'
+import { ConfirmerSelect, confirmOptions, parseConfirmer } from './EarnPoints.jsx'
 
 const today = () => new Date().toISOString().slice(0, 10)
 const EMPTY_ROUND = { partnerUid: '', partnerName: '', partnerBelt: '', result: 'draw', submission: '', takedowns: 0, sweeps: 0, passes: 0, wonAt: [], struggledAt: [] }
@@ -75,7 +77,7 @@ function RoundEditor({ round, index, partners, onChange, onRemove }) {
   )
 }
 
-export default function SessionForm({ initial, partners, onClose, onSaved, startWithVoice = false }) {
+export default function SessionForm({ initial, partners, onClose, onSaved, startWithVoice = false, rewardsOn = false, gymName = '' }) {
   const { user, profile } = useAuth()
   const [form, setForm] = useState(() => ({
     date: today(),
@@ -93,10 +95,13 @@ export default function SessionForm({ initial, partners, onClose, onSaved, start
   const [listening, setListening] = useState(false)
   const [heard, setHeard] = useState('')
   const [saving, setSaving] = useState(false)
+  const [confirmer, setConfirmer] = useState(null)
   const recognizer = useRef(null)
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }))
 
   const partnerOptions = useMemo(() => partners.filter((p) => p.name), [partners])
+  const earnOptions = useMemo(() => confirmOptions({ ...form, gymId: form.gymId ?? profile.gymId ?? '' }, partnerOptions, gymName), [form, partnerOptions, gymName, profile.gymId])
+  const earnWith = confirmer ?? earnOptions[0]?.value ?? ''
 
   function applyVoice(text) {
     const parsed = parseVoice(text)
@@ -163,6 +168,12 @@ export default function SessionForm({ initial, partners, onClose, onSaved, start
         })
         .catch((err) => alert(`Session saved, but it wasn’t shared: ${err.message}`))
     }
+    if (rewardsOn && !initial?.id && parseConfirmer(earnWith)) {
+      session.rewardClaim = await api.requestSessionPoints(user.uid, session.id, parseConfirmer(earnWith)).catch((err) => {
+        if (!isRewardsOff(err)) alert(`Session saved, but points weren’t requested: ${err.message}`)
+        return null
+      })
+    }
     onSaved(session)
   }
 
@@ -225,6 +236,9 @@ export default function SessionForm({ initial, partners, onClose, onSaved, start
         </div>
 
         <textarea className="input mt-4 resize-none" rows={3} maxLength={2000} placeholder="Notes — what worked, what didn’t, what to drill next" value={form.notes} onChange={(e) => set('notes', e.target.value)} />
+        {rewardsOn && !initial?.id && (
+          <div className="mt-4 rounded-2xl border border-slate-200 p-3"><ConfirmerSelect options={earnOptions} value={earnWith} onChange={setConfirmer} /></div>
+        )}
         {!initial?.id && (
           <label className="mt-3 flex items-center gap-2 text-sm text-slate-600">
             <input type="checkbox" className="h-4 w-4 accent-blue-600" checked={form.share} onChange={(e) => set('share', e.target.checked)} />

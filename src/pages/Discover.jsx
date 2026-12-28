@@ -80,12 +80,13 @@ export default function Discover() {
 
   useEffect(() => {
     let alive = true
-    Promise.all([api.listProfiles(), api.getSwipedIds(user.uid), api.listGyms()])
-      .then(([all, swiped, gymList]) => {
+    Promise.all([api.listProfiles(), api.getSwipedIds(user.uid), api.listGyms(), api.listFeaturedMembers?.().catch(() => []) ?? []])
+      .then(([all, swiped, gymList, featured]) => {
         if (!alive) return
         const seen = new Set(swiped)
         setGyms(Object.fromEntries(gymList.map((g) => [g.id, g])))
-        setPeople(all.filter((p) => p.uid !== user.uid && p.name && !seen.has(p.uid) && !blocked.has(p.uid)))
+        const boosted = new Set(featured)
+        setPeople(all.filter((p) => p.uid !== user.uid && p.name && !seen.has(p.uid) && !blocked.has(p.uid)).map((p) => (boosted.has(p.uid) ? { ...p, featured: true } : p)))
       })
       .catch((err) => {
         console.error(err)
@@ -107,7 +108,7 @@ export default function Discover() {
           (!filters.focus || p.focus?.includes(filters.focus)) &&
           (!filters.miles || p.miles == null || p.miles <= filters.miles),
       )
-      .sort((a, b) => b.teammate - a.teammate || (a.miles ?? 1e9) - (b.miles ?? 1e9))
+      .sort((a, b) => !!b.featured - !!a.featured || b.teammate - a.teammate || (a.miles ?? 1e9) - (b.miles ?? 1e9))
   }, [people, filters, profile])
 
   async function handleSwipe(person, liked) {

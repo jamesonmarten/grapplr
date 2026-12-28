@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Activity, Bot, Brain, Clock, Flame, GraduationCap, Mic, Pencil, Plus, Send, Share2, Swords, Target, Trash2, Trophy } from 'lucide-react'
+import { Activity, Bot, Brain, Clock, Coins, Flame, GraduationCap, Mic, Pencil, Plus, Send, Share2, Swords, Target, Trash2, Trophy } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import BeltBadge from '../components/BeltBadge.jsx'
 import SessionForm from '../components/SessionForm.jsx'
+import EarnPoints from '../components/EarnPoints.jsx'
+import { isRewardsOff, sessionProblem, STATUS_LABEL } from '../lib/rewards.js'
 import Spinner from '../components/Spinner.jsx'
 import api from '../lib/api.js'
 import { BELTS, POSITIONS } from '../lib/constants.js'
@@ -222,6 +224,23 @@ export default function Train() {
   const [partners, setPartners] = useState([])
   const [tab, setTab] = useState('log')
   const [editing, setEditing] = useState(null)
+  const [earning, setEarning] = useState(null)
+  const [rewards, setRewards] = useState(null)
+  const [gymName, setGymName] = useState('')
+
+  useEffect(() => {
+    let unsub = () => {}
+    api.listRewardItems()
+      .then(() => {
+        unsub = api.subscribeRewards(user.uid, setRewards)
+      })
+      .catch((err) => !isRewardsOff(err) && console.error(err))
+    return () => unsub()
+  }, [user.uid])
+
+  useEffect(() => {
+    if (profile.gymId) api.getGym(profile.gymId).then((g) => setGymName(g?.name ?? '')).catch(() => {})
+  }, [profile.gymId])
 
   useEffect(() => {
     api.listSessions(user.uid).then(setSessions).catch(() => setSessions([]))
@@ -233,6 +252,7 @@ export default function Train() {
   const s = useMemo(() => summarize(sessions ?? []), [sessions])
   if (!sessions) return <Spinner />
   const sorted = [...sessions].sort((a, b) => b.date.localeCompare(a.date) || b.at - a.at)
+  const claimFor = new Map((rewards?.mine ?? []).filter((c) => c.sessionId).map((c) => [c.sessionId, c]))
 
   return (
     <div className="space-y-5">
@@ -242,6 +262,7 @@ export default function Train() {
           <h1 className="display text-5xl">Your game, tracked</h1>
         </div>
         <div className="flex flex-wrap gap-2">
+          {rewards && <Link to="/rewards" className="btn btn-outline"><Coins className="h-4 w-4" /> {rewards.points.balance} points</Link>}
           <Link to="/learn" className="btn btn-outline"><GraduationCap className="h-4 w-4" /> Technique library</Link>
           <button className="btn btn-outline" onClick={() => setEditing({ voice: true })}><Mic className="h-4 w-4" /> Voice</button>
           <button className="btn btn-primary" onClick={() => setEditing({})}><Plus className="h-4 w-4" /> Log session</button>
@@ -304,6 +325,18 @@ export default function Train() {
                   </div>
                   {!!x.techniques?.length && <div className="mt-2 flex flex-wrap gap-1">{x.techniques.map((t) => <span key={t} className="rounded-full border border-slate-200 px-2 py-0.5 text-xs text-slate-600">{t}</span>)}</div>}
                   {x.notes && <p className="mt-2 line-clamp-3 whitespace-pre-wrap text-sm text-slate-600">{x.notes}</p>}
+                  {rewards && (() => {
+                    const claim = claimFor.get(x.id)
+                    const canAsk = !sessionProblem(x) && (!claim || ['declined', 'expired'].includes(claim.status))
+                    if (!claim && !canAsk) return null
+                    return (
+                      <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-200 pt-3 text-xs">
+                        <Coins className="h-4 w-4 text-blue-500" />
+                        {claim && <span className="text-slate-500">{STATUS_LABEL[claim.status]}{claim.status === 'confirmed' && ` · +${claim.points} points`}</span>}
+                        {canAsk && <button className="btn btn-outline px-2.5 py-1 text-xs" onClick={() => setEarning(x)}>{claim ? 'Ask someone else' : 'Get points'}</button>}
+                      </div>
+                    )
+                  })()}
                 </li>
               )
             })}
@@ -319,6 +352,8 @@ export default function Train() {
             initial={editing.session}
             startWithVoice={editing.voice}
             partners={partners}
+            rewardsOn={!!rewards}
+            gymName={gymName}
             onClose={() => setEditing(null)}
             onSaved={(session) => {
               setSessions((list) => [...list.filter((y) => y.id !== session.id), session])
@@ -326,6 +361,7 @@ export default function Train() {
             }}
           />
         )}
+        {earning && <EarnPoints session={earning} partners={partners} gymName={gymName} onClose={() => setEarning(null)} onSent={() => setEarning(null)} />}
       </AnimatePresence>
     </div>
   )
