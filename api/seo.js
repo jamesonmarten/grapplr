@@ -81,7 +81,7 @@ export default async function handler(req, res) {
   if (q.st !== st.toLowerCase() || (q.city && q.city !== String(q.city).toLowerCase()) || (q.disc && q.disc !== String(q.disc).toLowerCase())) {
     return redirect(req, res, q.city ? cityUrl(st, String(q.city).toLowerCase(), q.disc && String(q.disc).toLowerCase()) : stateUrl(st))
   }
-  const out = q.city ? cityPage(d, st, q.city, q.disc, featured) : statePage(d, st)
+  const out = q.city ? cityPage(d, st, q.city, q.disc, featured) : statePage(d, st, featured)
   if (!out) return send(res, 404, notFoundPage(), 3600)
   if (out.redirect) return redirect(req, res, out.redirect)
   return send(res, 200, out, 86400)

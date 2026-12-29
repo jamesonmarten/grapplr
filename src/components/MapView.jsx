@@ -49,6 +49,7 @@ export default function MapView({ places, me, center, zoom = 11, placing, onSele
   const el = useRef(null)
   const map = useRef(null)
   const layer = useRef(null)
+  const topLayer = useRef(null)
   const meMarker = useRef(null)
   const handlers = useRef({})
   handlers.current = { onSelect, onPlace, onMove, placing }
@@ -70,6 +71,8 @@ export default function MapView({ places, me, center, zoom = 11, placing, onSele
     } else fallback()
     L.control.zoom({ position: 'bottomright' }).addTo(m)
     layer.current = L.markerClusterGroup({ showCoverageOnHover: false, maxClusterRadius: 50, chunkedLoading: true, iconCreateFunction: clusterIcon }).addTo(m)
+    // Featured gyms never hide inside a cluster: their pins sit on their own layer, above the rest.
+    topLayer.current = L.layerGroup().addTo(m)
     m.on('click', (e) => handlers.current.placing && handlers.current.onPlace?.({ lat: e.latlng.lat, lng: e.latlng.lng }))
     m.on('moveend', () => {
       const b = m.getBounds()
@@ -84,12 +87,12 @@ export default function MapView({ places, me, center, zoom = 11, placing, onSele
 
   useEffect(() => {
     const group = layer.current
+    const top = topLayer.current
     group.clearLayers()
-    group.addLayers(
-      places.map((p) =>
-        L.marker([p.lat, p.lng], { icon: ICONS[p.pin] ?? ICONS.gym, title: p.name }).on('click', () => handlers.current.onSelect?.(p)),
-      ),
-    )
+    top.clearLayers()
+    const marker = (p) => L.marker([p.lat, p.lng], { icon: ICONS[p.pin] ?? ICONS.gym, title: p.name, ...(p.pin === 'featured' && { zIndexOffset: 500 }) }).on('click', () => handlers.current.onSelect?.(p))
+    group.addLayers(places.filter((p) => p.pin !== 'featured').map(marker))
+    places.filter((p) => p.pin === 'featured').forEach((p) => marker(p).addTo(top))
   }, [places])
 
   useEffect(() => {

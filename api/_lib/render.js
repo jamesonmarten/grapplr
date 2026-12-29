@@ -100,12 +100,12 @@ ${cta('Need training partners?', 'Grapplr matches you with athletes near you by 
   })
 }
 
-export function statePage(dir, st) {
+export function statePage(dir, st, featured = new Set()) {
   const state = dir.states.get(st)
   if (!state) return null
   const cities = [...state.cities.values()].sort((a, b) => b.gyms.length - a.gyms.length)
   const big = cities.filter((c) => c.gyms.length >= MIN_CITY)
-  const small = cities.filter((c) => c.gyms.length < MIN_CITY).sort((a, b) => a.name.localeCompare(b.name))
+  const small = cities.filter((c) => c.gyms.length < MIN_CITY).sort((a, b) => featured.has(b.gyms[0].id) - featured.has(a.gyms[0].id) || a.name.localeCompare(b.name))
   const loose = state.gyms.filter((g) => !g.city)
   const counts = countsLine(state.gyms)
   const path = stateUrl(st)
@@ -119,7 +119,7 @@ export function statePage(dir, st) {
 <h1>Martial arts gyms in ${esc(state.name)}</h1>
 <p class="lead">${plural(state.gyms.length, 'gym')} across ${plural(cities.length, 'city', 'cities')} in ${esc(state.name)}${counts.length ? `: ${esc(list(counts))}` : ''}. Choose a city to compare gyms and get directions.</p>
 <h2>Cities in ${esc(state.name)}</h2><div class="cols">${big.map((c) => `<a href="${cityUrl(st, c.slug)}">${esc(c.name)} <span class="muted">(${c.gyms.length})</span></a>`).join('')}</div>
-${small.length ? `<h2>More gyms in ${esc(state.name)}</h2><div class="cols">${small.map((c) => `<a href="${gymUrl(c.gyms[0])}">${esc(c.gyms[0].name)} <span class="muted">· ${esc(c.name)}</span></a>`).join('')}${loose.map((g) => `<a href="${gymUrl(g)}">${esc(g.name)}</a>`).join('')}</div>` : ''}
+${small.length ? `<h2>More gyms in ${esc(state.name)}</h2><div class="cols">${small.map((c) => `<a href="${gymUrl(c.gyms[0])}">${featured.has(c.gyms[0].id) ? '★ ' : ''}${esc(c.gyms[0].name)} <span class="muted">· ${esc(c.name)}${featured.has(c.gyms[0].id) ? ' · Featured' : ''}</span></a>`).join('')}${loose.map((g) => `<a href="${gymUrl(g)}">${esc(g.name)}</a>`).join('')}</div>` : ''}
 ${cta(`Train in ${state.name}?`, `Find partners at your belt and weight in ${state.name}, RSVP to open mats, and log every round. Free.`, `seo-state-${st.toLowerCase()}`)}`,
   })
 }
@@ -172,7 +172,10 @@ export function gymPage(dir, g, extra = {}, featured = new Set()) {
   const where = g.city ? `${g.city}, ${g.st}` : g.st ? STATES[g.st] : 'the United States'
   const discs = g.disciplines.filter((d) => d !== 'Martial Arts')
   const kind = discs.length ? `${list(discs)} gym` : 'martial arts gym'
-  const nearby = nearest(dir.gyms, g, 8, g)
+  // Featured gyms within ~50 miles lead the nearby list, even if a few plain listings are closer.
+  const pool = nearest(dir.gyms, g, 60, g)
+  const boosted = pool.filter(([n, mi]) => featured.has(n.id) && mi <= 50).slice(0, 4)
+  const nearby = [...boosted, ...pool.filter(([n]) => !boosted.some(([b]) => b.id === n.id)).slice(0, 8 - boosted.length)]
   const claimed = extra.claimed
   const classes = (extra.classes ?? []).slice().sort((a, b) => DAY_ORDER.indexOf(a.day?.slice(0, 3)) - DAY_ORDER.indexOf(b.day?.slice(0, 3)))
   const prices = extra.prices ?? []
