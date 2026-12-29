@@ -147,30 +147,15 @@ export async function getMatches(uid) {
 }
 
 // Gyms
-const FREE_PREFIX = /^(founding|comp)-/
-function featuredInfo(rows) {
-  const paid = rows.filter((r) => !FREE_PREFIX.test(r.id))
-  const free = rows.filter((r) => FREE_PREFIX.test(r.id))
-  if (!rows.length) return null
-  return { paid: paid.length > 0, freeUntil: free.length ? Math.max(...free.map((r) => r.until)) : null }
-}
 export async function listFeatured() {
   const rows = must(
     await supabase.from('featured_gyms').select('gym_id').in('status', ['active', 'trialing', 'past_due']).gt('current_period_end', Date.now()),
   )
   return [...new Set(rows.map((r) => r.gym_id))]
 }
-// Featured status for one gym: when it ends, and whether it is a free (founding/comp) period with no billing behind it.
+// Featured status for one gym (RPC, so billing ids stay private): whether it is paid, and when a free founding/comp period ends.
 export async function getFeaturedInfo(gymId) {
-  const rows = must(
-    await supabase
-      .from('featured_gyms')
-      .select('stripe_subscription_id, status, current_period_end')
-      .eq('gym_id', gymId)
-      .in('status', ['active', 'trialing', 'past_due'])
-      .gt('current_period_end', Date.now()),
-  )
-  return featuredInfo(rows.map((r) => ({ id: r.stripe_subscription_id, until: r.current_period_end })))
+  return must(await supabase.rpc('featured_info', { gid: gymId })) ?? null
 }
 export const listGyms = async () => must(await supabase.from('gyms').select('*')).map(toGym)
 export const getGym = async (id) => toGym(must(await supabase.from('gyms').select('*').eq('id', id).maybeSingle()))
