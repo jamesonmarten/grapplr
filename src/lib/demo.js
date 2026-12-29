@@ -141,6 +141,11 @@ export async function getMatches(uid) {
 // Gyms
 export const listFeatured = async () => (load().featured ?? []).filter((f) => f.until > Date.now()).map((f) => f.gymId)
 
+export async function getFeaturedInfo(gymId) {
+  const f = (load().featured ?? []).find((x) => x.gymId === gymId && x.until > Date.now())
+  return f ? { paid: true, freeUntil: null } : null
+}
+
 // Local preview of a paid Featured listing (dev only; production uses Stripe).
 export async function featureGym(gymId) {
   const db = load()

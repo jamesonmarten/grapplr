@@ -1,5 +1,6 @@
 // POST /api/checkout { gymId, gymName } → { url } for a $4.99/month Featured listing (Stripe Checkout).
 import Stripe from 'stripe'
+import { createClient } from '@supabase/supabase-js'
 
 const SITE = process.env.SITE_URL ?? 'https://grapplr.org'
 
@@ -18,6 +19,20 @@ export default async function handler(req, res) {
   if (!/^[\w-]{1,64}$/.test(gymId)) return res.status(400).json({ error: 'Invalid gym' })
 
   const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
+  // A gym in a free Featured period (founding or comp) renews without overlap: billing starts when the free period ends.
+  let trialEnd
+  const supabaseUrl = process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL
+  if (supabaseUrl) {
+    const db = createClient(supabaseUrl, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } })
+    const { data } = await db
+      .from('featured_gyms')
+      .select('stripe_subscription_id, current_period_end')
+      .eq('gym_id', gymId)
+      .eq('status', 'active')
+      .gt('current_period_end', Date.now() + 3 * 86400000)
+    const free = (data ?? []).filter((r) => /^(founding|comp)-/.test(r.stripe_subscription_id)).map((r) => r.current_period_end)
+    if (free.length) trialEnd = Math.floor(Math.max(...free) / 1000)
+  }
   const page = `${SITE}/feature/${encodeURIComponent(gymId)}`
   const metadata = { gymId, gymName }
   const session = await stripe.checkout.sessions
@@ -37,7 +52,7 @@ export default async function handler(req, res) {
             },
       ],
       metadata,
-      subscription_data: { metadata },
+      subscription_data: { metadata, ...(trialEnd && { trial_end: trialEnd }) },
       allow_promotion_codes: true,
       success_url: `${page}?status=success`,
       cancel_url: `${page}?status=cancelled`,
