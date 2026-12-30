@@ -389,3 +389,10 @@ begin
     end if;
   end loop;
 end $$;
+
+-- Tidy-ups from the Supabase security advisor.
+alter function public.rewards_rule(text) set search_path = public;
+alter function public.lock_points(uuid) set search_path = public;
+revoke execute on function public.featured_members() from public, anon;
+revoke execute on function public.member_badges(uuid) from public, anon;
+revoke execute on function public.rewards_gym_staff(text) from public, anon;
