@@ -26,7 +26,7 @@ export default function SwipeCard({ person, gym, index, onSwipe }) {
       variants={{ exit: (dir) => ({ x: dir * 600, opacity: 0, transition: { duration: 0.3 } }) }}
       transition={{ type: 'spring', stiffness: 300, damping: 30 }}
     >
-      <PersonCard person={person} gym={gym} miles={person.miles} teammate={person.teammate} />
+      <PersonCard person={person} gym={gym} miles={person.miles} teammate={person.teammate} featured={person.featured} />
       <motion.span
         style={{ opacity: rollOpacity }}
         className="pointer-events-none absolute left-6 top-24 -rotate-12 rounded-xl border-4 border-blue-500 bg-black/60 px-4 py-1 font-display text-5xl tracking-widest text-blue-400 backdrop-blur"

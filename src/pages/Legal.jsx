@@ -5,7 +5,7 @@ import Logo from '../components/Logo.jsx'
 import { SUPPORT_EMAIL } from '../lib/constants.js'
 import PHOTO_CREDITS from '../data/photo-credits.json'
 
-const UPDATED = 'November 29, 2026'
+const UPDATED = 'December 30, 2026'
 
 function Section({ id, title, children }) {
   return (
@@ -43,6 +43,16 @@ export default function Legal() {
           </ul>
         </Section>
 
+        <Section id="rewards" title="Grapplr Rewards Points">
+          <ul>
+            <li>You earn points when a training partner or your gym confirms a session you logged. Daily and per-partner limits apply, and they’re shown in the app.</li>
+            <li><strong>Points have no cash value.</strong> They can’t be bought, sold, cashed out, exchanged for money, or transferred to another member. They are not a currency, a security, or a crypto token.</li>
+            <li>Only confirm sessions you actually trained. We may remove points, rewards, or accounts tied to false confirmations or other abuse.</li>
+            <li>Gym perks are offered and honored by each gym, not by Grapplr. Perk codes expire 60 days after you get them.</li>
+            <li>We may change the ways to earn, the rewards on offer, or end the program. Points are removed if you delete your account.</li>
+          </ul>
+        </Section>
+
         <Section id="privacy" title="Privacy Policy">
           <p>We collect only what is needed to help you find training partners:</p>
           <ul>
@@ -51,6 +61,7 @@ export default function Legal() {
             <li><strong>Approximate location:</strong> rounded to about 1 km, used only to show nearby partners, gyms, and distance. Your exact location is never stored.</li>
             <li><strong>User content:</strong> posts, comments, messages, ratings, training spots, gym schedules and prices, and training requests you create.</li>
             <li><strong>Training log:</strong> sessions, rounds, techniques, and notes you log. These are private to you unless you share a recap.</li>
+            <li><strong>Rewards:</strong> points, confirmation requests, and rewards you redeem. When you ask someone to confirm a session, they see its date, type, length, and gym name. A gym sees the codes its members redeem there.</li>
             <li><strong>Activity:</strong> likes, passes, RSVPs, check-ins, blocks, and reports, plus how you found Grapplr (for example, the website or invite link that referred you).</li>
           </ul>
           <p><strong>Device permissions.</strong> Location, camera, photo library, microphone, and speech recognition are used only when you start the related feature (finding partners nearby, adding a profile photo, or voice-logging a session). Voice is transcribed by your device’s built-in speech service and is not recorded or stored by Grapplr.</p>
@@ -60,7 +71,7 @@ export default function Legal() {
         </Section>
 
         <Section id="delete-account" title="Delete your Grapplr MMA Connect account">
-          <p>In Grapplr, go to <em>Me → Delete account</em>. This permanently removes your account, profile, photo, posts, comments, messages, training log, and ratings you wrote.</p>
+          <p>In Grapplr, go to <em>Me → Delete account</em>. This permanently removes your account, profile, photo, posts, comments, messages, training log, rewards points, and ratings you wrote.</p>
           <p>
             No longer have the app?{' '}
             <a className="font-semibold text-blue-600" href={`mailto:${SUPPORT_EMAIL}?subject=Grapplr%20account%20deletion%20request`}>Request deletion by email</a>{' '}

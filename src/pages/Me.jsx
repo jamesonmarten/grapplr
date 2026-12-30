@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { LogOut, Pencil, RotateCcw, Share2, Trash2 } from 'lucide-react'
+import { Coins, LogOut, Pencil, RotateCcw, Share2, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import PersonCard from '../components/PersonCard.jsx'
@@ -16,6 +16,8 @@ export default function Me() {
   const [ratings, setRatings] = useState([])
   const [error, setError] = useState('')
   const [recruits, setRecruits] = useState(null)
+  const [rewards, setRewards] = useState(null)
+  const [badges, setBadges] = useState([])
 
   useEffect(() => {
     if (profile.gymId) api.getGym(profile.gymId).then(setGym).catch(console.error)
@@ -30,6 +32,17 @@ export default function Me() {
     api.listRatings(user.uid).then(setRatings).catch(console.error)
   }, [user.uid])
 
+  useEffect(() => {
+    let unsub = () => {}
+    api.listRewardItems()
+      .then(() => {
+        unsub = api.subscribeRewards(user.uid, setRewards)
+        api.listBadges(user.uid).then(setBadges).catch(() => {})
+      })
+      .catch(() => setRewards(null))
+    return () => unsub()
+  }, [user.uid])
+
   async function remove() {
     if (!window.confirm('Permanently delete your Grapplr MMA Connect account, profile, and ratings you wrote? This can’t be undone.')) return
     try {
@@ -42,7 +55,7 @@ export default function Me() {
   return (
     <div className="grid gap-6 md:grid-cols-[minmax(0,380px)_1fr]">
       <div className="h-[560px]">
-        <PersonCard person={profile} gym={gym} rating={{ avg: average(ratings), count: ratings.length }} />
+        <PersonCard person={profile} gym={gym} rating={{ avg: average(ratings), count: ratings.length }} badges={badges} />
       </div>
 
       <div className="space-y-4">
@@ -58,6 +71,19 @@ export default function Me() {
             {isFounding(profile) && ' You’re a Founding Member.'}
           </p>
         </div>
+
+        {rewards && (
+          <div className="card flex flex-wrap items-center justify-between gap-3 p-5">
+            <div>
+              <h2 className="flex items-center gap-2 font-semibold"><Coins className="h-4 w-4 text-blue-500" /> Grapplr Rewards</h2>
+              <p className="mt-1 text-sm text-slate-500">
+                {rewards.points.balance} points
+                {rewards.toConfirm.some((c) => c.status === 'pending') && ` · ${rewards.toConfirm.filter((c) => c.status === 'pending').length} to confirm for partners`}
+              </p>
+            </div>
+            <Link to="/rewards" className="btn btn-outline">Open rewards</Link>
+          </div>
+        )}
 
         <TrainingRequests />
 

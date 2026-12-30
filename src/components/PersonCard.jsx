@@ -17,7 +17,7 @@ function Stat({ label, value }) {
   )
 }
 
-export default function PersonCard({ person, gym, miles, teammate, rating }) {
+export default function PersonCard({ person, gym, miles, teammate, rating, featured = false, badges = [] }) {
   const belt = beltById(person.belt)
   const [first, ...rest] = (person.name ?? '').split(' ')
   return (
@@ -34,6 +34,8 @@ export default function PersonCard({ person, gym, miles, teammate, rating }) {
         <div className="absolute left-4 top-4 flex flex-wrap gap-1.5">
           {person.role === 'instructor' && <CoachBadge />}
           {teammate && <span className="rounded-md bg-white px-2 py-1 text-xs font-bold uppercase tracking-wide text-blue-600">Teammate</span>}
+          {featured && <span className="rounded-md bg-amber-400 px-2 py-1 text-xs font-bold uppercase tracking-wide text-black">⭐ Featured</span>}
+          {badges.map((b) => <span key={b.id} className="rounded-md bg-black/50 px-2 py-1 text-xs font-bold text-white backdrop-blur" title="Grapplr Rewards badge">{b.icon} {b.title}</span>)}
         </div>
         {miles != null && (
           <span className="absolute right-4 top-4 inline-flex items-center gap-1 rounded-full bg-black/50 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur">

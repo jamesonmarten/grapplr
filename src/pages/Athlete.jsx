@@ -106,11 +106,11 @@ export default function Athlete() {
 
   useEffect(() => {
     if (uid === user.uid) return
-    Promise.all([api.getProfile(uid), api.listRatings(uid), api.getMatches(user.uid), api.listProfiles()])
-      .then(async ([person, ratings, matches, all]) => {
+    Promise.all([api.getProfile(uid), api.listRatings(uid), api.getMatches(user.uid), api.listProfiles(), api.listBadges(uid).catch(() => [])])
+      .then(async ([person, ratings, matches, all, badges]) => {
         const gym = person?.gymId ? await api.getGym(person.gymId) : null
         const names = Object.fromEntries(all.map((p) => [p.uid, p]))
-        setData({ person, gym, ratings, names, matched: matches.some((m) => m.uid === uid) })
+        setData({ person, gym, ratings, names, badges, matched: matches.some((m) => m.uid === uid) })
       })
       .catch((err) => {
         console.error(err)
@@ -122,7 +122,7 @@ export default function Athlete() {
   if (!data) return <Spinner />
   if (!data.person || blocked.has(uid)) return <p className="py-20 text-center text-slate-500">This athlete isn’t available.</p>
 
-  const { person, gym, ratings, names, matched } = data
+  const { person, gym, ratings, names, matched, badges } = data
   const teammate = !!profile.gymId && person.gymId === profile.gymId
   const connected = matched || teammate
   const mine = ratings.find((r) => r.from === user.uid)
@@ -136,7 +136,7 @@ export default function Athlete() {
       </button>
       <div className="grid gap-6 md:grid-cols-[minmax(0,380px)_1fr]">
         <div className="h-[560px]">
-          <PersonCard person={person} gym={gym} miles={distanceMiles(profile, person)} teammate={teammate} rating={{ avg, count: ratings.length }} />
+          <PersonCard person={person} gym={gym} miles={distanceMiles(profile, person)} teammate={teammate} rating={{ avg, count: ratings.length }} badges={badges ?? []} />
         </div>
 
         <div className="space-y-4">

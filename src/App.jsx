@@ -20,6 +20,7 @@ import Feed from './pages/Feed.jsx'
 import Train from './pages/Train.jsx'
 import ClaimGym from './pages/ClaimGym.jsx'
 import FeatureGym from './pages/FeatureGym.jsx'
+import Rewards from './pages/Rewards.jsx'
 import { isGymDemo } from './lib/gymDemo.js'
 
 const MapPage = lazy(() => import('./pages/MapPage.jsx'))
@@ -73,6 +74,7 @@ export default function App() {
         <Route path="/gyms/:id" element={<GymDetail />} />
         <Route path="/events" element={<Events />} />
         <Route path="/me" element={<Me />} />
+        <Route path="/rewards" element={<Rewards />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

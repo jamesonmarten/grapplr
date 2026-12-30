@@ -49,6 +49,7 @@ The importer skips contacts without consent (including addresses with conflictin
 
 1. Create a free project at https://supabase.com/dashboard.
 2. **SQL Editor** → paste `supabase/schema.sql` → Run (tables, row-level security, realtime; safe to re-run).
+   Then paste `supabase/rewards.sql` → Run to switch on Grapplr Rewards points (see `docs/rewards.md`). Until then the app shows rewards as coming soon.
 3. **Authentication → URL Configuration**: Site URL = your domain; add `https://<domain>/login` and `http://localhost:5173/login` to Redirect URLs.
 4. **Authentication → Sign In / Providers**: Email is on by default. To enable the web login buttons, [configure Google and Facebook](#web-social-sign-in).
 5. **Project Settings → API**: copy the Project URL and anon key into `.env` (see `.env.example`) and into Vercel:
