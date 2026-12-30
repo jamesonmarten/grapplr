@@ -81,7 +81,9 @@ const api = {
       const listing = dir.find((g) => g.id === id)
       return listing && own ? { ...listing, ...own, source: 'claimed' } : listing ?? own
     })()
-    return gym && featured.has(gym.id) ? { ...gym, featured: true } : gym
+    if (!gym || !featured.has(gym.id)) return gym
+    const info = await base.getFeaturedInfo?.(gym.id).catch(() => null)
+    return { ...gym, featured: true, featuredPaid: info?.paid ?? false, featuredFreeUntil: info?.paid ? null : info?.freeUntil ?? null }
   },
   // Redirects to Stripe Checkout; local dev without Stripe simulates the purchase.
   async startFeaturedCheckout(gym) {

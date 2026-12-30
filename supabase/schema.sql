@@ -237,6 +237,18 @@ begin
   end if;
 end $$;
 
+-- Public, minimal Featured status for one gym: whether it is paid, and when any free (founding/comp) period ends.
+create or replace function public.featured_info(gid text) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select case when count(*) = 0 then null else jsonb_build_object(
+    'paid', bool_or(stripe_subscription_id !~ '^(founding|comp)-'),
+    'freeUntil', max(current_period_end) filter (where stripe_subscription_id ~ '^(founding|comp)-')
+  ) end
+  from featured_gyms
+  where gym_id = gid and status in ('active', 'trialing', 'past_due') and current_period_end > public.now_ms()
+$$;
+grant execute on function public.featured_info(text) to anon, authenticated;
+
 revoke execute on function public.approve_gym_claim(text) from public, anon, authenticated;
 revoke execute on function public.delete_my_account() from public, anon;
 grant execute on function public.delete_my_account() to authenticated;

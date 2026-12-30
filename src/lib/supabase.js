@@ -153,6 +153,10 @@ export async function listFeatured() {
   )
   return [...new Set(rows.map((r) => r.gym_id))]
 }
+// Featured status for one gym (RPC, so billing ids stay private): whether it is paid, and when a free founding/comp period ends.
+export async function getFeaturedInfo(gymId) {
+  return must(await supabase.rpc('featured_info', { gid: gymId })) ?? null
+}
 export const listGyms = async () => must(await supabase.from('gyms').select('*')).map(toGym)
 export const getGym = async (id) => toGym(must(await supabase.from('gyms').select('*').eq('id', id).maybeSingle()))
 

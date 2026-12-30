@@ -9,6 +9,7 @@ import { SUPPORT_EMAIL } from '../lib/constants.js'
 import { Shell } from './ClaimGym.jsx'
 
 const PORTAL = import.meta.env.VITE_STRIPE_PORTAL_URL
+const longDate = (ms) => new Date(ms).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
 const ROWS = [
   ['Listed in the gym directory and live map', true, true],
   ['Address, phone, website, and directions', true, true],
@@ -57,6 +58,11 @@ export default function FeatureGym() {
       <p className="kicker">Featured listings</p>
       <h1 className="display mt-1 text-5xl sm:text-6xl">Put {gym.name} in front of every athlete nearby.</h1>
 
+      {gym.featured && gym.featuredFreeUntil && status !== 'success' && (
+        <p className="mt-4 rounded-2xl border border-amber-400/50 bg-amber-400/10 p-4 text-amber-200">
+          <strong className="text-amber-300">{gym.name} is Featured free until {longDate(gym.featuredFreeUntil)}.</strong> You’re shown first in nearby gym results, with a gold map pin and a Featured badge. It expires on that date unless you renew.
+        </p>
+      )}
       {status === 'success' && (
         <p className="mt-4 rounded-2xl border border-amber-400/50 bg-amber-400/10 p-4 font-semibold text-amber-300">
           Payment received — you’re Featured! It can take a minute to show everywhere.
@@ -95,7 +101,18 @@ export default function FeatureGym() {
                 <p className="flex items-center gap-1 truncate text-sm text-slate-500"><MapPin className="h-3.5 w-3.5" /> {gym.city}</p>
               </div>
             </div>
-            {gym.featured ? (
+            {gym.featured && gym.featuredFreeUntil ? (
+              <>
+                <p className="mt-4 flex items-center gap-2 font-semibold text-amber-300"><Crown className="h-5 w-5" /> Featured free until {longDate(gym.featuredFreeUntil)}</p>
+                <p className="mt-2 text-sm text-slate-500">After that, your Featured spot ends and the listing goes back to standard, unless you renew. Renewing is $4.99/month, and you won’t be charged until {longDate(gym.featuredFreeUntil)}.</p>
+                {!Capacitor.isNativePlatform() && (
+                  <button className="btn mt-3 w-full bg-amber-400 py-3 text-base font-bold text-black hover:bg-amber-300" onClick={checkout} disabled={busy}>
+                    <Crown className="h-5 w-5" /> {busy ? 'Opening checkout…' : 'Keep Featured after it ends'}
+                  </button>
+                )}
+                {error && <p className="mt-2 text-sm text-red-500">{error}</p>}
+              </>
+            ) : gym.featured ? (
               <>
                 <p className="mt-4 flex items-center gap-2 font-semibold text-amber-300"><Crown className="h-5 w-5" /> This gym is Featured</p>
                 {PORTAL && <a className="mt-2 inline-block text-sm text-blue-500" href={PORTAL} target="_blank" rel="noopener noreferrer">Manage or cancel billing</a>}

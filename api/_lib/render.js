@@ -63,7 +63,8 @@ const crumbLd = (items) => ({
 const cta = (title, text, ref) => `<section class="cta"><h2>${esc(title)}</h2><p>${esc(text)}</p>
 <a class="btn" href="${join(ref)}">Join Grapplr free</a> <a class="btn ghost" href="/claim">Own a gym? Claim it free</a></section>`
 
-const gymCard = (g, miles) => `<article class="card"><h3><a href="${gymUrl(g)}">${esc(g.name)}</a></h3>
+const gymCard = (g, miles, featured) => `<article class="card"${featured ? ' style="border-color:#f59e0b;background:#1a1408"' : ''}><h3><a href="${gymUrl(g)}">${esc(g.name)}</a></h3>
+${featured ? '<p style="margin:4px 0 0;color:#fbbf24;font-size:12px;font-weight:800;letter-spacing:.12em">★ FEATURED GYM</p>' : ''}
 ${g.disciplines.length ? `<div class="tags">${g.disciplines.map((d) => `<span class="tag">${esc(d)}</span>`).join('')}</div>` : ''}
 ${g.address ? `<p class="meta">${esc(g.address)}${g.city ? `, ${esc(g.city)}` : ''}</p>` : g.city ? `<p class="meta">${esc(g.city)}, ${g.st}</p>` : ''}
 ${g.phone ? `<p class="meta">${esc(g.phone)}</p>` : ''}${miles != null ? `<p class="muted">${miles < 1 ? '<1' : Math.round(miles)} mi away</p>` : ''}</article>`
@@ -99,12 +100,12 @@ ${cta('Need training partners?', 'Grapplr matches you with athletes near you by 
   })
 }
 
-export function statePage(dir, st) {
+export function statePage(dir, st, featured = new Set()) {
   const state = dir.states.get(st)
   if (!state) return null
   const cities = [...state.cities.values()].sort((a, b) => b.gyms.length - a.gyms.length)
   const big = cities.filter((c) => c.gyms.length >= MIN_CITY)
-  const small = cities.filter((c) => c.gyms.length < MIN_CITY).sort((a, b) => a.name.localeCompare(b.name))
+  const small = cities.filter((c) => c.gyms.length < MIN_CITY).sort((a, b) => featured.has(b.gyms[0].id) - featured.has(a.gyms[0].id) || a.name.localeCompare(b.name))
   const loose = state.gyms.filter((g) => !g.city)
   const counts = countsLine(state.gyms)
   const path = stateUrl(st)
@@ -118,18 +119,19 @@ export function statePage(dir, st) {
 <h1>Martial arts gyms in ${esc(state.name)}</h1>
 <p class="lead">${plural(state.gyms.length, 'gym')} across ${plural(cities.length, 'city', 'cities')} in ${esc(state.name)}${counts.length ? `: ${esc(list(counts))}` : ''}. Choose a city to compare gyms and get directions.</p>
 <h2>Cities in ${esc(state.name)}</h2><div class="cols">${big.map((c) => `<a href="${cityUrl(st, c.slug)}">${esc(c.name)} <span class="muted">(${c.gyms.length})</span></a>`).join('')}</div>
-${small.length ? `<h2>More gyms in ${esc(state.name)}</h2><div class="cols">${small.map((c) => `<a href="${gymUrl(c.gyms[0])}">${esc(c.gyms[0].name)} <span class="muted">· ${esc(c.name)}</span></a>`).join('')}${loose.map((g) => `<a href="${gymUrl(g)}">${esc(g.name)}</a>`).join('')}</div>` : ''}
+${small.length ? `<h2>More gyms in ${esc(state.name)}</h2><div class="cols">${small.map((c) => `<a href="${gymUrl(c.gyms[0])}">${featured.has(c.gyms[0].id) ? '★ ' : ''}${esc(c.gyms[0].name)} <span class="muted">· ${esc(c.name)}${featured.has(c.gyms[0].id) ? ' · Featured' : ''}</span></a>`).join('')}${loose.map((g) => `<a href="${gymUrl(g)}">${esc(g.name)}</a>`).join('')}</div>` : ''}
 ${cta(`Train in ${state.name}?`, `Find partners at your belt and weight in ${state.name}, RSVP to open mats, and log every round. Free.`, `seo-state-${st.toLowerCase()}`)}`,
   })
 }
 
-export function cityPage(dir, st, citySlug, disc) {
+export function cityPage(dir, st, citySlug, disc, featured = new Set()) {
   const city = dir.states.get(st)?.cities.get(citySlug)
   if (!city) return null
   if (disc && !DISCIPLINES[disc]) return null
   const available = discPages(city)
   if (disc && !available.includes(disc)) return { redirect: cityUrl(st, citySlug) }
-  const gyms = disc ? city.gyms.filter((g) => g.discSlugs.includes(disc)) : city.gyms
+  const all = disc ? city.gyms.filter((g) => g.discSlugs.includes(disc)) : city.gyms
+  const gyms = [...all.filter((g) => featured.has(g.id)), ...all.filter((g) => !featured.has(g.id))]
   const where = `${city.name}, ${st}`
   const d = disc && DISCIPLINES[disc]
   const noun = d ? d.noun : 'martial arts gyms'
@@ -154,7 +156,7 @@ export function cityPage(dir, st, citySlug, disc) {
 <p class="lead">${plural(gyms.length, d ? noun.replace(/s$/, '') : 'gym')} in ${esc(where)}${!d && counts.length ? `, including ${esc(list(counts))}` : ''}. Tap a gym for contact info, schedule, and drop-in details, or join Grapplr to find training partners nearby.</p>
 ${available.length ? `<div class="chips"><a href="${cityUrl(st, citySlug)}"${d ? '' : ' class="on"'}>All (${city.gyms.length})</a>${available.map((x) => `<a href="${cityUrl(st, citySlug, x)}"${x === disc ? ' class="on"' : ''}>${DISCIPLINES[x].name} (${city.discCounts[x]})</a>`).join('')}</div>` : ''}
 <h2>${gyms.length} ${esc(noun)} in ${esc(city.name)}</h2>
-<div class="grid">${gyms.map((g) => gymCard(g)).join('')}</div>
+<div class="grid">${gyms.map((g) => gymCard(g, null, featured.has(g.id))).join('')}</div>
 ${cta(`Looking for training partners in ${city.name}?`, `Grapplr shows athletes near ${city.name} by belt, weight class, and schedule, plus open mats and drop-in requests.`, `seo-city-${st.toLowerCase()}-${citySlug}`)}
 ${nearbyCities.length ? `<h2>Gyms near ${esc(city.name)}</h2><div class="cols">${nearbyCities.map(([c, mi]) => `<a href="${cityUrl(st, c.slug, disc && discPages(c).includes(disc) ? disc : undefined)}">${esc(c.name)} <span class="muted">(${c.gyms.length} · ${Math.round(mi)} mi)</span></a>`).join('')}</div>` : ''}`,
   })
@@ -166,11 +168,14 @@ const median = (xs) => {
   return v.length ? v[Math.floor(v.length / 2)] : null
 }
 
-export function gymPage(dir, g, extra = {}) {
+export function gymPage(dir, g, extra = {}, featured = new Set()) {
   const where = g.city ? `${g.city}, ${g.st}` : g.st ? STATES[g.st] : 'the United States'
   const discs = g.disciplines.filter((d) => d !== 'Martial Arts')
   const kind = discs.length ? `${list(discs)} gym` : 'martial arts gym'
-  const nearby = nearest(dir.gyms, g, 8, g)
+  // Featured gyms within ~50 miles lead the nearby list, even if a few plain listings are closer.
+  const pool = nearest(dir.gyms, g, 60, g)
+  const boosted = pool.filter(([n, mi]) => featured.has(n.id) && mi <= 50).slice(0, 4)
+  const nearby = [...boosted, ...pool.filter(([n]) => !boosted.some(([b]) => b.id === n.id)).slice(0, 8 - boosted.length)]
   const claimed = extra.claimed
   const classes = (extra.classes ?? []).slice().sort((a, b) => DAY_ORDER.indexOf(a.day?.slice(0, 3)) - DAY_ORDER.indexOf(b.day?.slice(0, 3)))
   const prices = extra.prices ?? []
@@ -214,7 +219,7 @@ export function gymPage(dir, g, extra = {}) {
     jsonLd: [crumbLd(trail), ld],
     body: `${crumbs(trail.slice(0, -1).concat([[g.name]]))}
 <h1>${esc(g.name)}</h1>
-<p class="lead">${claimed ? '<span class="tag">✓ Verified by the gym</span> ' : ''}${esc(kind[0].toUpperCase() + kind.slice(1))} in ${esc(where)}.</p>
+<p class="lead">${extra.featured ? '<span class="tag" style="background:#f59e0b;color:#000">★ Featured gym</span> ' : ''}${claimed ? '<span class="tag">✓ Verified by the gym</span> ' : ''}${esc(kind[0].toUpperCase() + kind.slice(1))} in ${esc(where)}.</p>
 ${extra.perk ? `<div class="card" style="border-color:#f59e0b;margin-bottom:12px"><p style="margin:0;color:#fbbf24;font-size:12px;font-weight:800;letter-spacing:.12em">🎁 GRAPPLR MEMBER OFFER</p><p style="margin:4px 0 0;color:#fff;font-weight:700">${esc(extra.perk)}</p><p class="muted" style="margin:4px 0 0">Join Grapplr free, then show your profile at the front desk. <a href="${join('seo-perk')}">Join free</a></p></div>` : ''}
 <div class="card"><dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
 <p style="margin:16px 0 0"><a class="btn" href="${directions}" rel="nofollow noopener" target="_blank">Directions</a> <a class="btn ghost" href="/gyms/${encodeURIComponent(g.id)}?ref=seo-gym">Request a drop-in</a></p></div>
@@ -222,7 +227,7 @@ ${classes.length ? `<h2>Class schedule</h2><div class="card"><table>${classes.ma
 ${prices.length ? `<h2>Prices reported by members</h2><div class="card"><dl>${[['Drop-in', dropIn], ['Open mat', openMat], ['Monthly', monthly]].filter(([, v]) => v != null).map(([k, v]) => `<dt>${k}</dt><dd>$${v}</dd>`).join('')}</dl><p class="muted">Median of ${plural(prices.length, 'report')} from Grapplr members. Confirm with the gym before visiting.</p></div>` : ''}
 ${cta(`Train at ${g.name}?`, `Find training partners who train at ${g.name} and nearby, see open mats, and request drop-ins. Free on Grapplr.`, 'seo-gym')}
 ${claimed ? '' : `<p class="muted">Own or manage ${esc(g.name)}? <a href="/claim/${encodeURIComponent(g.id)}">Claim this listing free</a> to update details, post your schedule, and answer drop-in requests. Claims approved before ${FOUNDING_LABEL} get 90 days of Featured placement free, with no automatic charge.</p>`}
-${nearby.length ? `<h2>Other gyms near ${esc(g.name)}</h2><div class="grid">${nearby.map(([n, mi]) => gymCard(n, mi)).join('')}</div>` : ''}`,
+${nearby.length ? `<h2>Other gyms near ${esc(g.name)}</h2><div class="grid">${nearby.map(([n, mi]) => gymCard(n, mi, featured.has(n.id))).join('')}</div>` : ''}`,
   })
 }
 

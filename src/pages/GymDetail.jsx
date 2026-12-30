@@ -176,7 +176,13 @@ export default function GymDetail() {
               {gym.source === 'claimed' && <span className="inline-flex items-center gap-1 rounded-md bg-blue-600/15 px-2 py-1 text-xs font-bold uppercase tracking-wide text-blue-500"><BadgeCheck className="h-3.5 w-3.5" /> Verified gym</span>}
               {gym.featured ? (
                 <span className="inline-flex items-center gap-1 rounded-md bg-amber-400 px-2 py-1 text-xs font-bold uppercase tracking-wide text-black"><Crown className="h-3.5 w-3.5" /> Featured</span>
-              ) : (
+              ) : null}
+              {gym.featured && gym.featuredFreeUntil && !isNative && !isGymDemo && (directoryOnly || gym.ownerUid === user.uid) && (
+                <Link to={`/feature/${gym.id}`} className="rounded-md border border-amber-400/50 px-2 py-1 text-xs font-semibold text-amber-300 hover:bg-amber-400/10">
+                  Own this gym? Featured free until {new Date(gym.featuredFreeUntil).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} · Keep it
+                </Link>
+              )}
+              {gym.featured ? null : (
                 !isNative && !isGymDemo && (directoryOnly || gym.ownerUid === user.uid) && <Link to={`/feature/${gym.id}`} className="rounded-md border border-amber-400/50 px-2 py-1 text-xs font-semibold text-amber-300 hover:bg-amber-400/10">Own this gym? Get Featured</Link>
               )}
             </div>

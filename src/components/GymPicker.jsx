@@ -50,7 +50,9 @@ export default function GymPicker({ gyms, value, onChange, city, lat, lng, empty
     return gyms
       .filter((g) => stateOf(g.city) === state && (!q || [g.name, g.city, g.address, g.zip].some((f) => String(f ?? '').toLowerCase().includes(q))))
       .map((g) => ({ g, miles: here && g.lat != null ? distanceMiles(here, g) : null }))
-      .sort((a, b) => (a.miles != null && b.miles != null ? a.miles - b.miles : a.g.name.localeCompare(b.g.name)))
+      // Featured gyms lead within ~50 miles (or anywhere in the state when we don't know where the athlete is).
+      .map((r) => ({ ...r, boosted: Boolean(r.g.featured && (r.miles == null || r.miles <= 50)) }))
+      .sort((a, b) => b.boosted - a.boosted || (a.miles != null && b.miles != null ? a.miles - b.miles : a.g.name.localeCompare(b.g.name)))
       .slice(0, MAX_RESULTS)
   }, [gyms, state, query, lat, lng])
 
