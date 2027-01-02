@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/build-sitemaps.mjs",
+    "build": "vite build && node scripts/build-sitemaps.mjs && node scripts/prerender-pages.mjs",
     "preview": "vite preview",
     "gyms": "node scripts/fetch-gyms.mjs",
     "icons": "node scripts/icons.mjs && capacitor-assets generate --ios --android --iconBackgroundColor '#2563eb' --splashBackgroundColor '#2563eb'",
