@@ -168,6 +168,24 @@ const median = (xs) => {
   return v.length ? v[Math.floor(v.length / 2)] : null
 }
 
+// Website links carry UTM tags so gyms see Grapplr visits in their own analytics.
+const utm = (url) => {
+  try {
+    const u = new URL(/^https?:\/\//i.test(url) ? url : `https://${url}`)
+    if (!u.searchParams.has('utm_source')) {
+      u.searchParams.set('utm_source', 'grapplr')
+      u.searchParams.set('utm_medium', 'referral')
+      u.searchParams.set('utm_campaign', 'gym_listing')
+    }
+    return u.toString()
+  } catch {
+    return url
+  }
+}
+// Counts the page view and contact clicks for the gym owner's stats (daily counters only).
+const trackScript = (id) =>
+  `<script>(function(){var g=${JSON.stringify(String(id)).replace(/</g, '\\u003c')};function t(k){try{var b=JSON.stringify({gym:g,kind:k,src:'web'});if(!(navigator.sendBeacon&&navigator.sendBeacon('/api/track',new Blob([b],{type:'application/json'}))))fetch('/api/track',{method:'POST',body:b,headers:{'content-type':'application/json'},keepalive:true})}catch(e){}}t('view');document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-track]');if(a)t(a.getAttribute('data-track'))})})()</script>`
+
 export function gymPage(dir, g, extra = {}, featured = new Set()) {
   const where = g.city ? `${g.city}, ${g.st}` : g.st ? STATES[g.st] : 'the United States'
   const discs = g.disciplines.filter((d) => d !== 'Martial Arts')
@@ -192,9 +210,9 @@ export function gymPage(dir, g, extra = {}, featured = new Set()) {
     [g.name, gymUrl(g)],
   ]
   const rows = [
-    place && ['Address', `<a href="${directions}" rel="nofollow noopener" target="_blank">${esc(place)}</a>`],
-    g.phone && ['Phone', `<a href="tel:${esc(g.phone.replace(/[^\d+]/g, ''))}">${esc(g.phone)}</a>`],
-    g.website && ['Website', `<a href="${esc(g.website)}" rel="nofollow noopener" target="_blank">${esc(g.website.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''))}</a>`],
+    place && ['Address', `<a href="${directions}" data-track="directions" rel="nofollow noopener" target="_blank">${esc(place)}</a>`],
+    g.phone && ['Phone', `<a href="tel:${esc(g.phone.replace(/[^\d+]/g, ''))}" data-track="phone">${esc(g.phone)}</a>`],
+    g.website && ['Website', `<a href="${esc(utm(g.website))}" data-track="website" rel="nofollow noopener" target="_blank">${esc(g.website.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''))}</a>`],
     g.instagram && ['Instagram', `<a href="${esc(g.instagram)}" rel="nofollow noopener" target="_blank">Instagram</a>`],
     g.facebook && ['Facebook', `<a href="${esc(g.facebook)}" rel="nofollow noopener" target="_blank">Facebook</a>`],
     g.hours && ['Hours', esc(g.hours)],
@@ -222,11 +240,12 @@ export function gymPage(dir, g, extra = {}, featured = new Set()) {
 <p class="lead">${extra.featured ? '<span class="tag" style="background:#f59e0b;color:#000">★ Featured gym</span> ' : ''}${claimed ? '<span class="tag">✓ Verified by the gym</span> ' : ''}${esc(kind[0].toUpperCase() + kind.slice(1))} in ${esc(where)}.</p>
 ${extra.perk ? `<div class="card" style="border-color:#f59e0b;margin-bottom:12px"><p style="margin:0;color:#fbbf24;font-size:12px;font-weight:800;letter-spacing:.12em">🎁 GRAPPLR MEMBER OFFER</p><p style="margin:4px 0 0;color:#fff;font-weight:700">${esc(extra.perk)}</p><p class="muted" style="margin:4px 0 0">Join Grapplr free, then show your profile at the front desk. <a href="${join('seo-perk')}">Join free</a></p></div>` : ''}
 <div class="card"><dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
-<p style="margin:16px 0 0"><a class="btn" href="${directions}" rel="nofollow noopener" target="_blank">Directions</a> <a class="btn ghost" href="/gyms/${encodeURIComponent(g.id)}?ref=seo-gym">Request a drop-in</a></p></div>
+<p style="margin:16px 0 0"><a class="btn" href="${directions}" data-track="directions" rel="nofollow noopener" target="_blank">Directions</a> <a class="btn ghost" href="/gyms/${encodeURIComponent(g.id)}?ref=seo-gym">Request a drop-in</a></p></div>
 ${classes.length ? `<h2>Class schedule</h2><div class="card"><table>${classes.map((c) => `<tr><td>${esc(c.day)}</td><td>${esc(c.time)}</td><td>${esc(c.title)}</td></tr>`).join('')}</table></div>` : ''}
 ${prices.length ? `<h2>Prices reported by members</h2><div class="card"><dl>${[['Drop-in', dropIn], ['Open mat', openMat], ['Monthly', monthly]].filter(([, v]) => v != null).map(([k, v]) => `<dt>${k}</dt><dd>$${v}</dd>`).join('')}</dl><p class="muted">Median of ${plural(prices.length, 'report')} from Grapplr members. Confirm with the gym before visiting.</p></div>` : ''}
 ${cta(`Train at ${g.name}?`, `Find training partners who train at ${g.name} and nearby, see open mats, and request drop-ins. Free on Grapplr.`, 'seo-gym')}
 ${claimed ? '' : `<p class="muted">Own or manage ${esc(g.name)}? <a href="/claim/${encodeURIComponent(g.id)}">Claim this listing free</a> to update details, post your schedule, and answer drop-in requests. Claims approved before ${FOUNDING_LABEL} get 90 days of Featured placement free, with no automatic charge.</p>`}
+${trackScript(g.id)}
 ${nearby.length ? `<h2>Other gyms near ${esc(g.name)}</h2><div class="grid">${nearby.map(([n, mi]) => gymCard(n, mi, featured.has(n.id))).join('')}</div>` : ''}`,
   })
 }

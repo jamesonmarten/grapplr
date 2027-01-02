@@ -59,4 +59,9 @@ export const RESULTS = [
 // Launch incentives: members who join and gyms that claim before this date are "Founding".
 export const FOUNDING_CUTOFF = Date.UTC(2027, 2, 1)
 export const FOUNDING_LABEL = 'March 1, 2027'
+// Gym owners need a short member profile (name, headshot, belt) to claim, so they also show in Discover.
+// Owners who finish it get Featured free through this date.
+export const PROFILE_REWARD_UNTIL = Date.UTC(2027, 6, 2, 23, 59, 59)
+export const PROFILE_REWARD_LABEL = 'July 2, 2027'
+export const claimProfileReady = (p) => Boolean(p?.name?.trim() && p?.photo && p?.belt)
 export const isFounding = (person) => Boolean(person?.acceptedTermsAt && person.acceptedTermsAt < FOUNDING_CUTOFF)

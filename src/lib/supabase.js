@@ -154,6 +154,10 @@ export async function listFeatured() {
   return [...new Set(rows.map((r) => r.gym_id))]
 }
 // Featured status for one gym (RPC, so billing ids stay private): whether it is paid, and when a free founding/comp period ends.
+// Gym owners with a finished claim profile get Featured free through July 2, 2027 (no-op otherwise).
+export const claimProfileReward = async () => must(await supabase.rpc('claim_profile_reward')) ?? 0
+// Owner-only daily counts for a gym: [{ day, kind, src, n }].
+export const getGymStats = async (gymId, days = 90) => must(await supabase.rpc('gym_stats_for', { gid: gymId, days })) ?? []
 export async function getFeaturedInfo(gymId) {
   return must(await supabase.rpc('featured_info', { gid: gymId })) ?? null
 }

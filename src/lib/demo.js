@@ -144,6 +144,9 @@ export async function getMatches(uid) {
 // Gyms
 export const listFeatured = async () => (load().featured ?? []).filter((f) => f.until > Date.now()).map((f) => f.gymId)
 
+export const claimProfileReward = async () => 0
+export const getGymStats = async () => []
+
 export async function getFeaturedInfo(gymId) {
   const f = (load().featured ?? []).find((x) => x.gymId === gymId && x.until > Date.now())
   return f ? { paid: true, freeUntil: null } : null
