@@ -5,6 +5,8 @@ import RequestTrainModal from '../components/RequestTrainModal.jsx'
 import GymPricing from '../components/GymPricing.jsx'
 import GymSchedule from '../components/GymSchedule.jsx'
 import MemberOffer from '../components/MemberOffer.jsx'
+import GymStats from '../components/GymStats.jsx'
+import { trackGym, withUtm } from '../lib/track.js'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import Avatar, { initials } from '../components/Avatar.jsx'
@@ -24,10 +26,10 @@ function ContactCard({ gym }) {
   const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(gym.address ? `${gym.name} ${place}` : `${gym.lat},${gym.lng}`)}`
   const ig = gym.instagram?.startsWith('http') ? gym.instagram : instagramUrl(gym.instagram)
   const rows = [
-    place && { icon: MapPin, label: place, href: directions, external: true },
-    gym.phone && { icon: Phone, label: gym.phone, href: `tel:${gym.phone.replace(/[^\d+]/g, '')}` },
+    place && { icon: MapPin, label: place, href: directions, external: true, kind: 'directions' },
+    gym.phone && { icon: Phone, label: gym.phone, href: `tel:${gym.phone.replace(/[^\d+]/g, '')}`, kind: 'phone' },
     EMAIL_RE.test(gym.email ?? '') && { icon: Mail, label: gym.email, href: `mailto:${gym.email}` },
-    webUrl(gym.website) && { icon: ExternalLink, label: gym.website.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''), href: webUrl(gym.website), external: true },
+    webUrl(gym.website) && { icon: ExternalLink, label: gym.website.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''), href: withUtm(webUrl(gym.website)), external: true, kind: 'website' },
     ig && { icon: AtSign, label: 'Instagram', href: ig, external: true },
     gym.facebook?.startsWith('http') && { icon: Globe, label: 'Facebook', href: gym.facebook, external: true },
     gym.hours && { icon: Clock, label: gym.hours },
@@ -37,11 +39,11 @@ function ContactCard({ gym }) {
     <section className="card p-5">
       <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-slate-400">Contact</h2>
       <ul className="space-y-2.5">
-        {rows.map(({ icon: Icon, label, href, external }) => (
+        {rows.map(({ icon: Icon, label, href, external, kind }) => (
           <li key={label} className="flex items-start gap-2.5 text-sm">
             <Icon className="mt-0.5 h-4 w-4 shrink-0 text-blue-500" />
             {href ? (
-              <a href={href} {...(external && { target: '_blank', rel: 'noopener noreferrer' })} className="break-all text-slate-700 hover:text-blue-500">{label}</a>
+              <a href={href} onClick={kind ? () => trackGym(gym.id, kind) : undefined} {...(external && { target: '_blank', rel: 'noopener noreferrer' })} className="break-all text-slate-700 hover:text-blue-500">{label}</a>
             ) : (
               <span className="text-slate-600">{label}</span>
             )}
@@ -50,7 +52,7 @@ function ContactCard({ gym }) {
         {rows.length === 0 && <li className="text-sm text-slate-500">No contact info listed yet.</li>}
       </ul>
       {gym.lat != null && (
-        <a href={directions} target="_blank" rel="noopener noreferrer" className="btn btn-primary mt-4 w-full">
+        <a href={directions} onClick={() => trackGym(gym.id, 'directions')} target="_blank" rel="noopener noreferrer" className="btn btn-primary mt-4 w-full">
           <Navigation className="h-4 w-4" /> Directions
         </a>
       )}
@@ -100,6 +102,13 @@ export default function GymDetail() {
       })
   }, [id, user.uid, blocked])
 
+  // One view per visit, not counting the owner looking at their own page.
+  const ownerUid = data?.gym?.ownerUid
+  const loaded = Boolean(data?.gym)
+  useEffect(() => {
+    if (loaded && ownerUid !== user.uid) trackGym(id, 'view')
+  }, [id, loaded, ownerUid, user.uid])
+
   if (!data) return <Spinner />
   if (!data.gym) return <p className="py-20 text-center text-slate-500">Gym not found.</p>
 
@@ -109,7 +118,8 @@ export default function GymDetail() {
     (a, b) =>
       (b.role === 'instructor') - (a.role === 'instructor') || BELT_ORDER.indexOf(a.belt) - BELT_ORDER.indexOf(b.belt),
   )
-  const site = webUrl(gym.website)
+  const site = withUtm(webUrl(gym.website))
+  const owner = gym.ownerUid && gym.ownerUid === user.uid
   const directoryOnly = gym.source === 'osm' || gym.source === 'overture'
 
   async function makeHome() {
@@ -140,7 +150,7 @@ export default function GymDetail() {
                 <span className="inline-flex items-center gap-1"><MapPin className="h-4 w-4" /> {gym.city}</span>
                 {gym.openMats && <span className="inline-flex items-center gap-1"><CalendarClock className="h-4 w-4" /> Open mat {gym.openMats}</span>}
                 {site && (
-                  <a href={site} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-blue-600 hover:underline">
+                  <a href={site} onClick={() => trackGym(gym.id, 'website')} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-blue-600 hover:underline">
                     <ExternalLink className="h-4 w-4" /> Website
                   </a>
                 )}
@@ -189,6 +199,8 @@ export default function GymDetail() {
           )}
         </div>
       </div>
+
+      {owner && !isGymDemo && <GymStats gymId={gym.id} />}
 
       <MemberOffer gym={gym} uid={user.uid} onSaved={(memberPerk) => setData((d) => ({ ...d, gym: { ...d.gym, memberPerk } }))} />
 

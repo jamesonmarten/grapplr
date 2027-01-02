@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, BadgeCheck, CalendarClock, Check, DollarSign, Inbox, MapPin, Megaphone, Phone, Search, ShieldCheck, Users, Gift } from 'lucide-react'
+import { ArrowLeft, BadgeCheck, CalendarClock, Camera, Check, DollarSign, Inbox, MapPin, Megaphone, Phone, Search, ShieldCheck, Users, Gift } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
 import Logo from '../components/Logo.jsx'
 import Spinner from '../components/Spinner.jsx'
-import { initials } from '../components/Avatar.jsx'
+import Avatar, { initials } from '../components/Avatar.jsx'
 import api, { loadDirectory } from '../lib/api.js'
-import { FOUNDING_LABEL, SUPPORT_EMAIL } from '../lib/constants.js'
+import { BELTS, FOUNDING_LABEL, PROFILE_REWARD_LABEL, SUPPORT_EMAIL, claimProfileReady } from '../lib/constants.js'
+import { toHeadshot } from '../lib/photo.js'
 import { appUrl, isNative, webUrl } from '../lib/links.js'
 import { isGymDemo } from '../lib/gymDemo.js'
 
@@ -151,6 +152,93 @@ function Perks() {
   )
 }
 
+// Short member profile every claimant needs: name, headshot and belt. It puts them in Discover.
+function QuickProfile({ gym, title, note, onDone }) {
+  const { user, profile, saveProfile } = useAuth()
+  const [form, setForm] = useState({ name: profile?.name ?? user?.name ?? '', photo: profile?.photo ?? '', belt: profile?.belt ?? '' })
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const set = (k, v) => setForm((f) => ({ ...f, [k]: v }))
+
+  async function pickPhoto(e) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    try {
+      set('photo', await toHeadshot(file))
+    } catch {
+      setError('That image couldn’t be read. Try a JPG or PNG.')
+    }
+  }
+
+  async function submit(e) {
+    e.preventDefault()
+    if (!form.name.trim()) return setError('Add your name.')
+    if (!form.photo) return setError('Add a headshot so athletes know who runs the gym.')
+    if (!form.belt) return setError('Pick your belt.')
+    setBusy(true)
+    setError('')
+    try {
+      const patch = { name: form.name.trim(), photo: form.photo, belt: form.belt }
+      if (!profile?.role) patch.role = 'instructor'
+      if (!profile?.gymId) patch.gymId = gym.id
+      await saveProfile(patch)
+      await api.claimProfileReward().catch(() => 0)
+      onDone?.()
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="card space-y-4 p-5">
+      <div>
+        <h2 className="text-lg font-semibold">{title}</h2>
+        <p className="mt-1 text-sm text-slate-500">{note}</p>
+      </div>
+      <div className="flex items-center gap-4">
+        <Avatar name={form.name} photo={form.photo} size="xl" className="ring-4 ring-blue-600" />
+        <label className="btn btn-outline cursor-pointer">
+          <Camera className="h-4 w-4" /> {form.photo ? 'Change headshot' : 'Add a headshot'}
+          <input type="file" accept="image/*" className="hidden" onChange={pickPhoto} />
+        </label>
+      </div>
+      <div>
+        <label className="label" htmlFor="qpname">Your name</label>
+        <input id="qpname" className="input" maxLength={80} value={form.name} onChange={(e) => set('name', e.target.value)} placeholder="First and last name" />
+      </div>
+      <div>
+        <p className="label">Your belt</p>
+        <div className="flex flex-wrap gap-2">
+          {BELTS.map((b) => (
+            <button
+              key={b.id}
+              type="button"
+              onClick={() => set('belt', b.id)}
+              className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium transition ${form.belt === b.id ? 'border-blue-600 ring-4 ring-blue-500/10' : 'border-slate-200 hover:border-blue-300'}`}
+            >
+              <span className="h-3 w-6 rounded-sm border" style={{ background: b.color, borderColor: b.border ?? b.color }} />
+              {b.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      {error && <p className="text-sm text-red-500">{error}</p>}
+      <button className="btn btn-primary w-full py-3" disabled={busy}>{busy ? 'Saving…' : 'Save profile'}</button>
+      <p className="text-xs text-slate-400">You can fill in the rest of your profile later from Me.</p>
+    </form>
+  )
+}
+
+function ProfileReward() {
+  return (
+    <p className="rounded-xl border border-amber-400/50 bg-amber-400/10 p-3 text-sm text-slate-600">
+      Gym owners with a profile get <strong>Featured free through {PROFILE_REWARD_LABEL}</strong>. No card needed.
+    </p>
+  )
+}
+
 function ClaimForm({ gym, onClaimed }) {
   const { user, profile } = useAuth()
   const [form, setForm] = useState({ name: profile?.name ?? '', role: ROLES[0], email: user.email ?? '', phone: '', authorized: false })
@@ -247,6 +335,8 @@ function ClaimGymPage({ id }) {
 
   const mine = gym.ownerUid && gym.ownerUid === user?.uid
   const takenByOther = gym.ownerUid && !mine
+  const ready = claimProfileReady(profile)
+  const refresh = async () => setGym(await api.getGym(id))
 
   return (
     <>
@@ -271,7 +361,17 @@ function ClaimGymPage({ id }) {
         </div>
 
         <div className="space-y-4">
-          {mine ? (
+          {mine && !ready ? (
+            <>
+              <QuickProfile
+                gym={gym}
+                title="Create your profile to keep this gym"
+                note={`You manage ${gym.name}. Add your name, a headshot and your belt so athletes can find you in Discover. It takes a minute.`}
+                onDone={refresh}
+              />
+              <ProfileReward />
+            </>
+          ) : mine ? (
             <div className="card space-y-3 p-5">
               <p className="flex items-center gap-2 font-semibold text-blue-500"><BadgeCheck className="h-5 w-5" /> You manage this gym</p>
               <p className="text-sm text-slate-500">Drop-in requests land in <strong>Me → Training requests</strong>. Post your class schedule from your gym page.</p>
@@ -287,6 +387,15 @@ function ClaimGymPage({ id }) {
               This gym has already been claimed. If that’s a mistake, email{' '}
               <a className="text-blue-500" href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`Ownership dispute: ${gym.name} (${gym.id})`)}`}>{SUPPORT_EMAIL}</a>.
             </div>
+          ) : claim?.status === 'pending' && !ready ? (
+            <>
+              <QuickProfile
+                gym={gym}
+                title="Create your profile to keep your claim"
+                note={`Your claim for ${gym.name} is in. Add your name, a headshot and your belt so we can finish it and list you in Discover.`}
+              />
+              <ProfileReward />
+            </>
           ) : claim?.status === 'pending' ? (
             <div className="card space-y-2 p-5">
               <p className="flex items-center gap-2 font-semibold"><Check className="h-5 w-5 text-blue-500" /> Claim received</p>
@@ -294,6 +403,15 @@ function ClaimGymPage({ id }) {
                 We’ll verify with {gym.name}’s public contact info{claim.domainMatch ? ' (your email domain already matches their website)' : ''}, usually within one business day. You’ll get access to every request waiting for you.
               </p>
             </div>
+          ) : user && !ready ? (
+            <>
+              <QuickProfile
+                gym={gym}
+                title="Step 1 of 2: your profile"
+                note="Every gym owner on Grapplr has a short profile. Athletes see who runs the gym, and you show up in Discover."
+              />
+              <ProfileReward />
+            </>
           ) : user ? (
             <ClaimForm gym={gym} onClaimed={onClaimed} />
           ) : (
